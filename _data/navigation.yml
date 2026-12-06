@@ -3,61 +3,62 @@ groups:
     items:
       - title: Introduction
         url: /docs/getting-started/
-      - title: Install a library
-        url: /docs/installation/
-  - title: Libraries
+  - id: libraries
+    title: Libraries
     items:
       - title: FTCUtils
+        id: ftcutils
         description: Reusable math, control, telemetry, and FTC utilities.
         url: /docs/ftcutils/
         repository: https://github.com/shlok-k720/FTCUtils
-        sections:
-          - title: Overview
-            anchor: overview
-          - title: Modules
-            anchor: modules
-          - title: Installation
-            anchor: installation
-          - title: Quick start
-            anchor: quick-start
-          - title: Features
-            anchor: features
-          - title: Versions and changelog
-            anchor: versions-and-changelog
+        old_anchors: {quick-start: [setup-and-usage], math: [features], changelog: [versions-and-changelog]}
+        chapters:
+          - title: Get started
+            topics: [index, modules, installation, quick-start]
+          - title: Core reference
+            topics: [math, statistics, matrices, units, geometry, filters, kalman-filters, controllers, configuration, blackboard, clocks]
+          - title: FTC and telemetry
+            topics: [logging, selection-menus, motors-and-drive, storage, daemons]
+          - title: Support
+            topics: [troubleshooting, changelog]
       - title: BehaviorArchitectures
+        id: behavior-architectures
         description: State machines, commands, and behavior trees.
         url: /docs/behavior-architectures/
         repository: https://github.com/shlok-k720/BehaviorArchitectures
-        sections:
-          - title: Overview
-            anchor: overview
-          - title: Modules
-            anchor: modules
-          - title: Installation
-            anchor: installation
-          - title: Quick start
-            anchor: quick-start
-          - title: Choosing an architecture
-            anchor: choosing-an-architecture
-          - title: Versions and changelog
-            anchor: versions-and-changelog
+        old_anchors: {choosing-an-architecture: [modules, features], quick-start: [setup-and-usage], changelog: [versions-and-changelog]}
+        chapters:
+          - title: Get started
+            topics: [index, installation, choosing-an-architecture, quick-start]
+          - title: State machines
+            topics: [state-machines, cases, transitions]
+          - title: Commands
+            topics: [command-lifecycle, scheduling, requirements, command-groups, triggers]
+          - title: Behavior trees
+            topics: [behavior-trees, leaf-nodes, composite-nodes, decorators]
+          - title: FTC integration
+            topics: [architecture-manager, architectural-opmode, shared-state, architecture-converter]
+          - title: Support
+            topics: [troubleshooting, changelog]
       - title: FtcAutoPark
+        id: ftc-auto-park
         description: Automated parking and leaving for the BIOBUZZ season.
         url: /docs/ftc-auto-park/
         repository: https://github.com/shlok-k720/FtcAutoPark
-        sections:
-          - title: Overview
-            anchor: overview
-          - title: Modules
-            anchor: modules
-          - title: Installation
-            anchor: installation
-          - title: Quick start
-            anchor: quick-start
-          - title: Algorithms and planners
-            anchor: algorithms-and-planners
-          - title: Versions and changelog
-            anchor: versions-and-changelog
+        old_anchors: {quick-start: [setup-and-usage], parking-algorithms: [algorithms-and-planners, features], changelog: [versions-and-changelog]}
+        chapters:
+          - title: Get started
+            topics: [index, modules, installation, quick-start]
+          - title: Field model
+            topics: [waypoints, robot-dimensions, biobuzz-field, obstacles, field-perimeter]
+          - title: Parking and leaving
+            topics: [parking-algorithms, a-star, dijkstra, leaving, loading-zones]
+          - title: Target following
+            topics: [target-routing, weaver-routing, camera-detections, follow-results]
+          - title: Pedro Pathing integration
+            topics: [pose-conversions, pedro-paths, autopark-facade]
+          - title: Support
+            topics: [troubleshooting, changelog]
   - title: Guides
     items:
       - title: Create a library

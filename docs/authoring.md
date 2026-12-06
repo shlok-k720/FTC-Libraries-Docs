@@ -18,9 +18,13 @@ previous:
 
 ## Pages and navigation
 
-Write content in `docs/` using Markdown and the `page` layout. Give each page a stable `permalink` and a `toc` list in its front matter. The homepage cards, grouped sidebar, and library section links come from `_data/navigation.yml`; add or update those entries when adding a library.
+Keep all pages directly in `docs/`, named `<library>-<topic>.md` for library content. Set `layout: page`, `library`, `topic`, `title`, `description`, and `permalink` in front matter. Use `topic: index` for a library's overview. Register its topic IDs under the appropriate `chapters` entry in `_data/navigation.yml`; that order sets the selected library's sidebar, topic directory, and previous/next links.
 
-Use ordinary Markdown `##` and `###` headings for sections and subsections. GitHub-flavored Markdown generates anchors from headings; make each heading match the corresponding table-of-contents `anchor`. For custom sections, capture Markdown content and include it:
+The documentation dropdown switches between library overviews; only that library's chapters appear in the sidebar. File placement does not determine public URLs. The search bar indexes all documentation pages from `search.json`.
+
+Write installation and examples for the specific library and version, not as reusable generic guides. Link to other libraries only when a dependency or API relationship calls for it.
+
+Use ordinary Markdown `##` and `###` headings within a page. For longer pages, add a `toc` list with `title` and `anchor` entries matching the generated heading IDs. For custom sections, capture Markdown content and include it:
 
 {% raw %}
 ```liquid

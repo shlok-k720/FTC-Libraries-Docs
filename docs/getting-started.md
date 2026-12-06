@@ -11,18 +11,15 @@ toc:
     anchor: before-you-begin
   - title: Suggested path
     anchor: suggested-path
-next:
-  title: Install a library
-  url: /docs/installation/
 ---
 
 ## Choose a library
 
-| Library | Use it for | Start with |
+| Library | Use it for | Installation |
 | --- | --- | --- |
-| [FTCUtils]({{ '/docs/ftcutils/' | relative_url }}) | Common utilities: math, filters, controllers, configuration, telemetry, and FTC helpers. | [Modules and features]({{ '/docs/ftcutils/#modules' | relative_url }}) |
-| [BehaviorArchitectures]({{ '/docs/behavior-architectures/' | relative_url }}) | Organizing robot logic as state machines, commands, or behavior trees. | [Choosing an architecture]({{ '/docs/behavior-architectures/#choosing-an-architecture' | relative_url }}) |
-| [FtcAutoPark]({{ '/docs/ftc-auto-park/' | relative_url }}) | BIOBUZZ-season leaving, parking, and target-following routes. | [Algorithms and planners]({{ '/docs/ftc-auto-park/#algorithms-and-planners' | relative_url }}) |
+| [FTCUtils]({{ '/docs/ftcutils/' | relative_url }}) | Math, filters, controllers, configuration, telemetry, and FTC helpers. | [Install FTCUtils]({{ '/docs/ftcutils/installation/' | relative_url }}) |
+| [BehaviorArchitectures]({{ '/docs/behavior-architectures/' | relative_url }}) | State machines, commands, and behavior trees. | [Install BehaviorArchitectures]({{ '/docs/behavior-architectures/installation/' | relative_url }}) |
+| [FtcAutoPark]({{ '/docs/ftc-auto-park/' | relative_url }}) | BIOBUZZ-season leaving, parking, and target-following routes. | [Install FtcAutoPark]({{ '/docs/ftc-auto-park/installation/' | relative_url }}) |
 
 These pages are practical entry points, not substitutes for the source repositories. Confirm the library version, Quickstart compatibility, and required dependencies before adding a library to a robot project.
 
@@ -32,8 +29,8 @@ You should have an FTC Android Studio project that builds successfully. These li
 
 ## Suggested path
 
-1. [Install a library]({{ '/docs/installation/' | relative_url }}) in the TeamCode module.
-2. Open that library's overview and follow its module-specific setup notes.
+1. Choose a library and follow its installation page.
+2. Open its quick start and use the sidebar to find feature-specific guides.
 3. Use the upstream release notes and source links to confirm current APIs.
 4. Build and test the robot project before trying it on the field.
 

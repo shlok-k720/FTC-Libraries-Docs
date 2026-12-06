@@ -1,30 +1,40 @@
 ---
 layout: default
 ---
+{% if page.library %}
+  {% assign library_group = site.data.navigation.groups | where: "id", "libraries" | first %}
+  {% assign library_meta = library_group.items | where: "id", page.library | first %}
+{% endif %}
 <article class="doc-page">
   <div class="page-heading">
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <a href="{{ '/' | relative_url }}">Docs</a><span aria-hidden="true">/</span>
-      <span>{{ page.eyebrow | default: "Guide" | escape }}</span>
+      {% if library_meta and page.url != library_meta.url %}
+        <a href="{{ library_meta.url | relative_url }}">{{ library_meta.title | escape }}</a>
+      {% elsif library_meta %}
+        <span>Libraries</span>
+      {% else %}
+        <span>{{ page.eyebrow | default: "Guide" | escape }}</span>
+      {% endif %}
     </nav>
     <h1>{{ page.title | escape }}</h1>
     {% if page.description %}<p class="lead">{{ page.description | escape }}</p>{% endif %}
-    {% if page.repository %}
+    {% if library_meta %}
       <div class="page-meta">
         <span class="page-kind"><span aria-hidden="true">◈</span> Library reference</span>
-        <a class="source-link" href="{{ page.repository | escape }}">Repository <span aria-hidden="true">↗</span></a>
+        <a class="source-link" href="{{ library_meta.repository | escape }}">Repository <span aria-hidden="true">↗</span></a>
       </div>
     {% endif %}
   </div>
-  <details class="mobile-toc">
-    <summary>On this page</summary>
-    {% include toc.html %}
-  </details>
-  <div class="prose">{{ content }}</div>
-  {% if page.previous or page.next %}
-    <nav class="page-pagination" aria-label="Page navigation">
-      {% if page.previous %}<a class="pagination-link previous" href="{{ page.previous.url | relative_url }}"><span>Previous</span><strong>← {{ page.previous.title | escape }}</strong></a>{% endif %}
-      {% if page.next %}<a class="pagination-link next" href="{{ page.next.url | relative_url }}"><span>Next</span><strong>{{ page.next.title | escape }} →</strong></a>{% endif %}
-    </nav>
+  {% if page.toc %}
+    <details class="mobile-toc">
+      <summary>On this page</summary>
+      {% include toc.html %}
+    </details>
   {% endif %}
+  <div class="prose">{{ content }}</div>
+  {% if library_meta and page.url == library_meta.url %}
+    {% include library-chapters.html library=library_meta directory=true %}
+  {% endif %}
+  {% include pagination.html library=library_meta %}
 </article>

@@ -4,6 +4,7 @@ url: "https://shlok-k720.github.io"
 baseurl: "/FTC-Libraries-Docs"
 markdown: kramdown
 highlighter: rouge
+permalink: pretty
 kramdown:
   input: GFM
   syntax_highlighter: rouge

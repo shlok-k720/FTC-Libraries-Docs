@@ -32,8 +32,9 @@ Alternatively, choose **Deploy from a branch**, select the publishing branch and
 
 ## Repository map
 
-- `docs/` contains the library documentation and authoring guide.
-- `_data/navigation.yml` controls the sidebar and home-page library cards.
+- `docs/` contains flat `<library>-<topic>.md` files and the site guides. Front matter preserves the public page URLs independently of file placement.
+- `_data/navigation.yml` controls the documentation selector, each library's chapter order, and home-page cards.
+- `search.json` builds the site-wide search index without an external service.
 - `_layouts/`, `_includes/`, and `assets/` contain the site presentation.
 - `_config.yml` and `Gemfile` configure the Jekyll build.
 - `.github/workflows/pages.yml` builds and deploys the site with Actions.

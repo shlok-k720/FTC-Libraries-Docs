@@ -1,0 +1,21 @@
+---
+layout: null
+permalink: /search.json
+---
+{% assign entries = site.pages | where: "layout", "page" | sort: "url" %}
+{% assign libraries_group = site.data.navigation.groups | where: "id", "libraries" | first %}
+[
+{% for entry in entries %}
+  {% assign entry_library = nil %}
+  {% if entry.library %}
+    {% assign entry_library = libraries_group.items | where: "id", entry.library | first %}
+  {% endif %}
+  {
+    "title": {{ entry.title | jsonify }},
+    "library": {{ entry_library.title | default: "Site guides" | jsonify }},
+    "description": {{ entry.description | default: "" | jsonify }},
+    "url": {{ entry.url | relative_url | jsonify }},
+    "content": {{ entry.content | markdownify | strip_html | normalize_whitespace | jsonify }}
+  }{% unless forloop.last %},{% endunless %}
+{% endfor %}
+]

@@ -1,0 +1,26 @@
+{% assign chapter_pages = site.pages | where: "library", include.library.id %}
+<div class="library-chapters{% if include.directory %} library-directory{% endif %}">
+  {% for chapter in include.library.chapters %}
+    <div class="library-chapter">
+      {% if include.directory %}
+        <h2>{{ chapter.title | escape }}</h2>
+      {% else %}
+        <p class="chapter-label">{{ chapter.title | escape }}</p>
+      {% endif %}
+      <ul>
+        {% for topic in chapter.topics %}
+          {% if include.directory and topic == "index" %}{% continue %}{% endif %}
+          {% assign topic_page = chapter_pages | where: "topic", topic | first %}
+          <li>
+            {% if include.directory %}
+              {% for anchor in include.library.old_anchors[topic] %}
+                <span id="{{ anchor | escape }}"></span>
+              {% endfor %}
+            {% endif %}
+            <a{% if include.directory %} id="{{ topic | escape }}"{% endif %}{% if topic_page.url == page.url %} class="active" aria-current="page"{% endif %} href="{{ topic_page.url | relative_url }}">{% if topic == "index" %}Overview{% else %}{{ topic_page.title | escape }}{% endif %}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endfor %}
+</div>

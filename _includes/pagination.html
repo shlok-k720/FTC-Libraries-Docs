@@ -1,0 +1,29 @@
+{% assign previous_page = page.previous %}
+{% assign next_page = page.next %}
+{% if include.library %}
+  {% assign ordered_topics = "" | split: "," %}
+  {% for chapter in include.library.chapters %}
+    {% assign ordered_topics = ordered_topics | concat: chapter.topics %}
+  {% endfor %}
+  {% assign library_pages = site.pages | where: "library", include.library.id %}
+  {% for topic in ordered_topics %}
+    {% if topic == page.topic %}
+      {% unless forloop.first %}
+        {% assign previous_index = forloop.index0 | minus: 1 %}
+        {% assign previous_topic = ordered_topics[previous_index] %}
+        {% assign previous_page = library_pages | where: "topic", previous_topic | first %}
+      {% endunless %}
+      {% unless forloop.last %}
+        {% assign next_topic = ordered_topics[forloop.index] %}
+        {% assign next_page = library_pages | where: "topic", next_topic | first %}
+      {% endunless %}
+      {% break %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+{% if previous_page or next_page %}
+  <nav class="page-pagination" aria-label="Page navigation">
+    {% if previous_page %}<a class="pagination-link previous" href="{{ previous_page.url | relative_url }}"><span>Previous</span><strong>← {{ previous_page.title | escape }}</strong></a>{% endif %}
+    {% if next_page %}<a class="pagination-link next" href="{{ next_page.url | relative_url }}"><span>Next</span><strong>{{ next_page.title | escape }} →</strong></a>{% endif %}
+  </nav>
+{% endif %}

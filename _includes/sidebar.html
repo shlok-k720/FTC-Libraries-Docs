@@ -1,21 +1,33 @@
 <nav class="sidebar" aria-label="Documentation">
   <div class="sidebar-inner">
-    <a class="nav-home{% if page.url == '/' %} active{% endif %}" href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}><span aria-hidden="true">⌂</span> Documentation home</a>
-    {% for group in site.data.navigation.groups %}
-      <div class="nav-group">
-        <p class="nav-label">{{ group.title | escape }}</p>
-        {% for item in group.items %}
-          <a class="nav-item{% if page.url == item.url %} active{% endif %}" href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title | escape }}</a>
-          {% if page.url == item.url and item.sections %}
-            <div class="nav-sections" aria-label="{{ item.title | escape }} sections">
-              {% for section in item.sections %}
-                <a href="#{{ section.anchor | escape }}">{{ section.title | escape }}</a>
-              {% endfor %}
-            </div>
-          {% endif %}
+    {% assign library_group = site.data.navigation.groups | where: "id", "libraries" | first %}
+    {% assign selected_library = nil %}
+    {% if page.library %}
+      {% assign selected_library = library_group.items | where: "id", page.library | first %}
+    {% endif %}
+    <label class="documentation-picker">
+      <span>Documentation</span>
+      <select class="documentation-switcher" aria-label="Switch documentation">
+        <option value="{{ '/' | relative_url }}"{% unless page.library %} selected{% endunless %}>All documentation</option>
+        {% for library in library_group.items %}
+          <option value="{{ library.url | relative_url }}"{% if page.library == library.id %} selected{% endif %}>{{ library.title | escape }}</option>
         {% endfor %}
-      </div>
-    {% endfor %}
+      </select>
+    </label>
+    <a class="nav-home{% if page.url == '/' %} active{% endif %}" href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}><span aria-hidden="true">⌂</span> Documentation home</a>
+    {% if selected_library %}
+      {% include library-chapters.html library=selected_library %}
+    {% else %}
+      {% for group in site.data.navigation.groups %}
+        {% if group.id == "libraries" %}{% continue %}{% endif %}
+        <div class="nav-group">
+          <p class="nav-label">{{ group.title | escape }}</p>
+          {% for item in group.items %}
+            <a class="nav-item{% if page.url == item.url %} active{% endif %}" href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title | escape }}</a>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    {% endif %}
     <div class="sidebar-footer">
       <span>FTC Libraries</span>
       <a href="https://github.com/shlok-k720/FTC-Libraries-Docs">Contribute to the docs ↗</a>

@@ -1,19 +1,10 @@
-{% assign toc_items = page.toc %}
-{% for group in site.data.navigation.groups %}
-  {% for item in group.items %}
-    {% if page.url == item.url and item.sections %}
-      {% assign toc_items = item.sections %}
-    {% endif %}
-  {% endfor %}
-{% endfor %}
-{% if toc_items %}
+{% if page.toc %}
   <nav class="toc" aria-label="On this page">
     <p class="toc-title">On this page</p>
     <ul>
-      {% for item in toc_items %}
+      {% for item in page.toc %}
         <li><a href="#{{ item.anchor | default: item.id | escape }}">{{ item.title | escape }}</a></li>
       {% endfor %}
     </ul>
-    {% if page.repository %}<a class="toc-feedback" href="{{ page.repository }}">View source on GitHub <span aria-hidden="true">↗</span></a>{% endif %}
   </nav>
 {% endif %}

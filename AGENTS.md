@@ -5,9 +5,10 @@
 - Keep documentation in `docs/`, presentation in `_layouts/`, `_includes/`, and `assets/`, and navigation metadata in `_data/navigation.yml`.
 - This is a GitHub Pages project site. Use `relative_url` for internal links and assets so the `/FTC-Libraries-Docs` base path works. Keep permalinks stable.
 - GitHub Actions deploys pushes to `main` through `.github/workflows/pages.yml`; Pages must be configured to use GitHub Actions. Branch-based Pages builds are also supported.
-- Documentation pages use the `page` layout and a front-matter `toc` list. Keep its anchors aligned with Markdown headings. Library landing pages also appear in `_data/navigation.yml`; preserve stable page URLs and update the sidebar and home cards there when adding or moving a library.
+- Keep all documentation files directly in `docs/`, named `<library>-<topic>.md`. Set `layout: page`, `library`, `topic`, and a stable `permalink` in front matter. Register topic IDs under the library's `chapters` in `_data/navigation.yml`; this order drives its sidebar, overview directory, and previous/next links.
+- The documentation selector switches between independent library navigation trees; do not render all library chapters together in one sidebar. Search uses the Jekyll-generated `search.json` index across libraries and site guides.
+- Keep installation, tutorials, examples, and troubleshooting specific to the library and version they describe. Use an optional front-matter `toc` for headings within a single long page, not for the library's chapter links. Preserve published URLs and anchors when moving content.
 - Treat library repositories, tags, build files, and release notes as the source of truth. Verify coordinates, versions, APIs, and compatibility before publishing instructions. Clearly label incomplete content and placeholders; link upstream rather than inventing details.
-- When adding a library, add its page and navigation entry together. Keep the overview, modules, installation, quick start, features, and version/changelog information useful and accurate for that library.
 
 ## Authoring
 
