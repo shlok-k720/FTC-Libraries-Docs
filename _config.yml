@@ -1,0 +1,16 @@
+title: FTC Libraries
+description: Documentation for FTC libraries and building your own.
+url: "https://shlok-k720.github.io"
+baseurl: "/FTC-Libraries-Docs"
+markdown: kramdown
+highlighter: rouge
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - AGENTS.md
+  - vendor
+  - .github

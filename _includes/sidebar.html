@@ -1,0 +1,24 @@
+<nav class="sidebar" aria-label="Documentation">
+  <div class="sidebar-inner">
+    <a class="nav-home{% if page.url == '/' %} active{% endif %}" href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}><span aria-hidden="true">⌂</span> Documentation home</a>
+    {% for group in site.data.navigation.groups %}
+      <div class="nav-group">
+        <p class="nav-label">{{ group.title | escape }}</p>
+        {% for item in group.items %}
+          <a class="nav-item{% if page.url == item.url %} active{% endif %}" href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title | escape }}</a>
+          {% if page.url == item.url and item.sections %}
+            <div class="nav-sections" aria-label="{{ item.title | escape }} sections">
+              {% for section in item.sections %}
+                <a href="#{{ section.anchor | escape }}">{{ section.title | escape }}</a>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endfor %}
+    <div class="sidebar-footer">
+      <span>FTC Libraries</span>
+      <a href="https://github.com/shlok-k720/FTC-Libraries-Docs">Contribute to the docs ↗</a>
+    </div>
+  </div>
+</nav>

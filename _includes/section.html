@@ -1,0 +1,9 @@
+{% assign section_id = include.id | default: include.title | slugify %}
+<section class="doc-section" aria-labelledby="{{ section_id | escape }}">
+  {% if include.level == 3 %}
+    <h3 id="{{ section_id | escape }}">{{ include.title | escape }}</h3>
+  {% else %}
+    <h2 id="{{ section_id | escape }}">{{ include.title | escape }}</h2>
+  {% endif %}
+  {{ include.content | markdownify }}
+</section>

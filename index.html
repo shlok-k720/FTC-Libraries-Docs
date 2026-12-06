@@ -1,0 +1,27 @@
+---
+layout: default
+title: Home
+hide_toc: true
+---
+<div class="home">
+  <p class="eyebrow">FTC Libraries · Documentation</p>
+  <h1>Tools for the robot.<br><span>Guides for the team.</span></h1>
+  <p class="lead">Browse practical references for FTC libraries, from installation and first use to the features behind your autonomous.</p>
+  <a class="button" href="{{ '/docs/getting-started/' | relative_url }}">Start here <span aria-hidden="true">→</span></a>
+  <div class="section-heading"><div><p class="eyebrow">Library reference</p><h2>Explore the libraries</h2></div><p>Pick a library to find setup, usage, and feature notes.</p></div>
+  <div class="card-grid">
+    {% assign library_group = site.data.navigation.groups | where: "title", "Libraries" | first %}
+    {% for library in library_group.items %}
+      <a class="card" href="{{ library.url | relative_url }}">
+        <span class="card-icon" aria-hidden="true">LIBRARY / 0{{ forloop.index }}</span>
+        <h3>{{ library.title | escape }}</h3>
+        <p>{{ library.description | escape }}</p>
+        <span class="card-link">Open reference <span aria-hidden="true">→</span></span>
+      </a>
+    {% endfor %}
+  </div>
+  <div class="guide-banner">
+    <div><p class="eyebrow">Build something reusable</p><h2>Creating your own FTC library</h2><p>Learn the project structure, testing approach, and publishing workflow.</p></div>
+    <a href="{{ '/docs/create-a-library/' | relative_url }}">Read the guide <span aria-hidden="true">→</span></a>
+  </div>
+</div>

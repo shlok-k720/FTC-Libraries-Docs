@@ -1,0 +1,9 @@
+{% assign code_language = include.language | default: "text" %}
+{% capture code_markdown %}```{{ code_language }}
+{{ include.code }}
+```
+{% endcapture %}
+<div class="code-example">
+  {% if include.title %}<div class="code-title">{{ include.title | escape }}</div>{% endif %}
+  {{ code_markdown | markdownify }}
+</div>

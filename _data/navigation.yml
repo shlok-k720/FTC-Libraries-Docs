@@ -1,0 +1,66 @@
+groups:
+  - title: Get started
+    items:
+      - title: Introduction
+        url: /docs/getting-started/
+      - title: Install a library
+        url: /docs/installation/
+  - title: Libraries
+    items:
+      - title: FTCUtils
+        description: Reusable math, control, telemetry, and FTC utilities.
+        url: /docs/ftcutils/
+        repository: https://github.com/shlok-k720/FTCUtils
+        sections:
+          - title: Overview
+            anchor: overview
+          - title: Modules
+            anchor: modules
+          - title: Installation
+            anchor: installation
+          - title: Quick start
+            anchor: quick-start
+          - title: Features
+            anchor: features
+          - title: Versions and changelog
+            anchor: versions-and-changelog
+      - title: BehaviorArchitectures
+        description: State machines, commands, and behavior trees.
+        url: /docs/behavior-architectures/
+        repository: https://github.com/shlok-k720/BehaviorArchitectures
+        sections:
+          - title: Overview
+            anchor: overview
+          - title: Modules
+            anchor: modules
+          - title: Installation
+            anchor: installation
+          - title: Quick start
+            anchor: quick-start
+          - title: Choosing an architecture
+            anchor: choosing-an-architecture
+          - title: Versions and changelog
+            anchor: versions-and-changelog
+      - title: FtcAutoPark
+        description: Automated parking and leaving for the BIOBUZZ season.
+        url: /docs/ftc-auto-park/
+        repository: https://github.com/shlok-k720/FtcAutoPark
+        sections:
+          - title: Overview
+            anchor: overview
+          - title: Modules
+            anchor: modules
+          - title: Installation
+            anchor: installation
+          - title: Quick start
+            anchor: quick-start
+          - title: Algorithms and planners
+            anchor: algorithms-and-planners
+          - title: Versions and changelog
+            anchor: versions-and-changelog
+  - title: Guides
+    items:
+      - title: Create a library
+        url: /docs/create-a-library/
+      - title: Writing documentation
+        url: /docs/authoring/
