@@ -19,6 +19,7 @@ P' = F P Fᵀ + Q
 z  = H x                (measurement)
 ```
 
+{% raw %}
 ```java
 import com.rmsftc.utils.filter.KalmanFilter;
 import com.rmsftc.utils.math.Matrix;
@@ -36,6 +37,7 @@ filter.predict();
 filter.update(new double[]{measuredPosition});
 double position = filter.getState()[0];
 ```
+{% endraw %}
 
 | Constructor / method | Behavior |
 | --- | --- |
@@ -55,6 +57,7 @@ The `Filter` scalar step `update(newInput, covariance, oldOutput)` is a 1-D conv
 
 `ExtendedKalmanFilter` is for nonlinear models. It requires functions for the process and measurement models and their Jacobians, evaluated at the current state; the filter linearizes around the estimate each step. Verify each Jacobian with small numerical perturbations and replay a recorded sample sequence before using the output in a controller.
 
+{% raw %}
 ```java
 import com.rmsftc.utils.filter.ExtendedKalmanFilter;
 import com.rmsftc.utils.math.Matrix;
@@ -71,6 +74,7 @@ ExtendedKalmanFilter ekf = new ExtendedKalmanFilter(
 ekf.predict(new double[]{0.0});
 ekf.update(new double[]{measuredSquared});
 ```
+{% endraw %}
 
 | Constructor argument | Meaning |
 | --- | --- |
