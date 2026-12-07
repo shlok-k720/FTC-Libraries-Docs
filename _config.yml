@@ -2,6 +2,7 @@ title: FTC Libraries
 description: Documentation for FTC libraries and building your own.
 url: "https://shlok-k720.github.io"
 baseurl: "/FTC-Libraries-Docs"
+google_analytics: G-493ST25Y9Y
 markdown: kramdown
 highlighter: rouge
 permalink: pretty
