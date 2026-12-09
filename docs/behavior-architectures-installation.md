@@ -13,18 +13,27 @@ There are two steps: tell Android Studio where to download the library from, the
 
 Open `build.dependencies.gradle` and add these two lines inside the `repositories { }` block:
 
-```groovy
+{% capture java_code %}
 maven { url 'https://jitpack.io' }
 maven { url 'https://repo.dairy.foundation/releases' }
-```
+{% endcapture %}
+{% capture kotlin_code %}
+maven { url = uri("https://jitpack.io") }
+maven { url = uri("https://repo.dairy.foundation/releases") }
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code java_label="Groovy" kotlin_label="Kotlin DSL" java_language="groovy" kotlin_language="kotlin" %}
 
 ## Step 2: Add the library
 
 Open `TeamCode/build.gradle` and add this line inside the `dependencies { }` block:
 
-```groovy
+{% capture java_code %}
 implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v0.2.4'
-```
+{% endcapture %}
+{% capture kotlin_code %}
+implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v0.2.4")
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code java_label="Groovy" kotlin_label="Kotlin DSL" java_language="groovy" kotlin_language="kotlin" %}
 
 This one line brings in everything: state machines, commands, and behavior trees. You do not need to add anything else.
 

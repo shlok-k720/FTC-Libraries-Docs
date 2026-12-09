@@ -15,9 +15,13 @@ One thing to know: the `AutoPark` class on this page is not in a release yet. It
 
 ## Step 1: Set up the planner
 
-```java
+{% capture java_code %}
 AutoPark park = AutoPark.biobuzz(() -> currentPose, robot);
-```
+{% endcapture %}
+{% capture kotlin_code %}
+val park = AutoPark.biobuzz({ currentPose }, robot)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 `currentPose` is where your robot is now, from your Pedro setup. A pose is a place on the field plus which way the robot faces. `robot` is your robot's size, from [Field and robot size]({{ '/docs/ftc-auto-park/biobuzz-field/' | relative_url }}). `biobuzz` means the planner is set up for the BIOBUZZ field and its obstacles.
 
@@ -25,25 +29,39 @@ AutoPark park = AutoPark.biobuzz(() -> currentPose, robot);
 
 A path is a route in the form Pedro understands. Ask for the one you need:
 
-```java
+{% capture java_code %}
 Path toPark = park.parkPath(new Pose(120.0, 72.0, 0.0)); // park at this spot
 Path leave = park.leavePath();                           // leave the starting wall
 Path route = park.routePath(targets);                    // drive through these places
-```
+{% endcapture %}
+{% capture kotlin_code %}
+val toPark = park.parkPath(Pose(120.0, 72.0, 0.0)) // park at this spot
+val leave = park.leavePath()                       // leave the starting wall
+val route = park.routePath(targets)                // drive through these places
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 Each route starts from wherever your robot is now.
 
 ## Step 3: Drive it
 
-```java
+{% capture java_code %}
 follower.follow(toPark);
-```
+{% endcapture %}
+{% capture kotlin_code %}
+follower.follow(toPark)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 Keep running your Follower in your loop the way you already do with Pedro. The robot faces the way it is travelling. To check whether it has arrived:
 
-```java
+{% capture java_code %}
 follower.atParametricEnd()
-```
+{% endcapture %}
+{% capture kotlin_code %}
+follower.atParametricEnd()
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 It returns `true` at the end of the path.
 
@@ -59,10 +77,15 @@ The `biobuzz` setup does not include the field's middle line as an obstacle. In 
 
 You rarely need this. The planner already speaks in Pedro poses. But if you use the camera route from [Follow targets]({{ '/docs/ftc-auto-park/target-routing/' | relative_url }}), it gives you places in the library's own form, called waypoints. Convert them like this:
 
-```java
+{% capture java_code %}
 Pose pose = PoseConversions.toPedro(waypoint);
 Waypoint waypoint = PoseConversions.toWaypoint(pose);
-```
+{% endcapture %}
+{% capture kotlin_code %}
+val pose = PoseConversions.toPedro(waypoint)
+val waypoint = PoseConversions.toWaypoint(pose)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 The numbers do not change. A waypoint and a pose hold the same inches and the same heading. Converting does not fix a wrong measurement — if a route looks mirrored or turned, the numbers going in were wrong.
 

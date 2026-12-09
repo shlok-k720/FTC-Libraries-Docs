@@ -40,7 +40,31 @@ IDs must be unique on a page. Supply `id` explicitly for stable links; `level=3`
 
 ## Code blocks
 
-Use fenced Markdown for normal examples. Jekyll's Rouge highlighter renders them at build time, without JavaScript or a third-party CDN. Use `java`, `kotlin`, `groovy` for Groovy Gradle, `kotlin` for Kotlin Gradle, `toml` for `libs.versions.toml`, and `properties` for `gradle.properties`.
+Every Java or Kotlin example goes in a synced tab box with both versions, so readers see the language they use. Switching one tab box switches every tab box on the page, and the choice is remembered. Capture the two versions and pass them to the `code-tabs.html` include:
+
+{% raw %}
+```liquid
+{% capture java_code %}
+System.out.println("Ready");
+{% endcapture %}
+{% capture kotlin_code %}
+println("Ready")
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
+```
+{% endraw %}
+
+For Gradle snippets, the Java tab shows Groovy and the Kotlin tab shows Kotlin DSL:
+
+{% raw %}
+```liquid
+{% include code-tabs.html java=java_code kotlin=kotlin_code java_label="Groovy" kotlin_label="Kotlin DSL" java_language="groovy" kotlin_language="kotlin" %}
+```
+{% endraw %}
+
+Both versions must do exactly the same thing. In Java, the scheduler is `IScheduler.getInstance()`; in Kotlin it is `IScheduler.instance`.
+
+Use plain fenced Markdown only for output and other non-code text. Jekyll's Rouge highlighter renders code at build time, without a third-party CDN. Use `toml` for `libs.versions.toml` and `properties` for `gradle.properties`.
 
 To add a filename or label, use the reusable code component:
 

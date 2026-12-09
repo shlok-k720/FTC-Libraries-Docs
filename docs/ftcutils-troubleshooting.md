@@ -15,9 +15,13 @@ Check the two steps in [Installation]({{ '/docs/ftcutils/installation/' | relati
 
 If the error mentions Sloth, the second download location is missing:
 
-```groovy
+{% capture java_code %}
 maven { url 'https://repo.dairy.foundation/releases' }
-```
+{% endcapture %}
+{% capture kotlin_code %}
+maven { url = uri("https://repo.dairy.foundation/releases") }
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code java_label="Groovy" kotlin_label="Kotlin DSL" java_language="groovy" kotlin_language="kotlin" %}
 
 ## The motors do nothing
 

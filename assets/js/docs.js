@@ -166,3 +166,43 @@ document.querySelectorAll("pre.highlight > code").forEach((code) => {
   });
   toolbar.append(button);
 });
+
+// Synced Java/Kotlin code tabs: switching one tab box switches every
+// tab box on the page, and the choice is remembered across pages.
+(() => {
+  const groups = document.querySelectorAll(".code-tabs");
+  if (!groups.length) return;
+  const storageKey = "docs-code-lang";
+  let saved = null;
+  try {
+    saved = window.localStorage.getItem(storageKey);
+  } catch {
+    saved = null;
+  }
+  const apply = (lang) => {
+    groups.forEach((group) => {
+      group.querySelectorAll(".code-tab").forEach((tab) => {
+        const active = tab.dataset.codeLang === lang;
+        tab.classList.toggle("is-active", active);
+        tab.setAttribute("aria-selected", String(active));
+      });
+      group.querySelectorAll(".code-tab-panel").forEach((panel) => {
+        panel.hidden = panel.dataset.codeLang !== lang;
+      });
+    });
+  };
+  apply(saved === "kotlin" ? "kotlin" : "java");
+  groups.forEach((group) => {
+    group.querySelectorAll(".code-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const lang = tab.dataset.codeLang;
+        apply(lang);
+        try {
+          window.localStorage.setItem(storageKey, lang);
+        } catch {
+          // Storage unavailable; tabs still switch for this page.
+        }
+      });
+    });
+  });
+})();

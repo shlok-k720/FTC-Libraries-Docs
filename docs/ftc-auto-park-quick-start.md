@@ -15,13 +15,21 @@ One thing to know: the `AutoPark` class used here is not in a release yet. It on
 
 Measure your robot, then add this code where you set up your OpMode. Change `17.0` to your robot's real width and length, in inches:
 
-```java
+{% capture java_code %}
 import com.rmsftc.autopark.util.RobotConfig;
 
 RobotConfig robot = new RobotConfig();
 robot.setBotWidth(17.0);
 robot.setBotLength(17.0);
-```
+{% endcapture %}
+{% capture kotlin_code %}
+import com.rmsftc.autopark.util.RobotConfig
+
+val robot = RobotConfig()
+robot.setBotWidth(17.0)
+robot.setBotLength(17.0)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 The library uses the size to keep your robot from hitting obstacles. If the size is wrong, the route may pass too close to things.
 
@@ -29,13 +37,19 @@ The library uses the size to keep your robot from hitting obstacles. If the size
 
 Add this after Step 1:
 
-```java
+{% capture java_code %}
 import com.rmsftc.autopark.ftc.AutoPark;
 
 AutoPark park = AutoPark.biobuzz(() -> currentPose, robot);
-```
+{% endcapture %}
+{% capture kotlin_code %}
+import com.rmsftc.autopark.ftc.AutoPark
 
-`currentPose` is where your robot is right now. A pose is a place on the field plus which way the robot faces. Your Pedro Pathing setup already tracks this — use that value. The `() -> currentPose` part means "ask for the current pose whenever you need it," so the planner always uses the newest position.
+val park = AutoPark.biobuzz({ currentPose }, robot)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
+
+`currentPose` is where your robot is right now. A pose is a place on the field plus which way the robot faces. Your Pedro Pathing setup already tracks this — use that value. The small function part (`() -> currentPose` in Java, `{ currentPose }` in Kotlin) means "ask for the current pose whenever you need it," so the planner always uses the newest position.
 
 `biobuzz` means the planner is already set up for the BIOBUZZ field, with its obstacles. You do not set up the field yourself.
 
@@ -43,12 +57,19 @@ AutoPark park = AutoPark.biobuzz(() -> currentPose, robot);
 
 When you want to park, add this:
 
-```java
+{% capture java_code %}
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
 Path toPark = park.parkPath(new Pose(120.0, 72.0, 0.0));
-```
+{% endcapture %}
+{% capture kotlin_code %}
+import com.pedropathing.math.Pose
+import com.pedropathing.paths.Path
+
+val toPark = park.parkPath(Pose(120.0, 72.0, 0.0))
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 The numbers are the parking spot: `120.0` and `72.0` are inches on the field, and `0.0` is which way the robot should face at the end. Change them to your parking spot.
 
@@ -58,15 +79,23 @@ The route starts from wherever your robot is now. You do not pass the start.
 
 Give the path to your Pedro Follower. The Follower is the part of Pedro Pathing that drives the robot along a path:
 
-```java
+{% capture java_code %}
 follower.follow(toPark);
-```
+{% endcapture %}
+{% capture kotlin_code %}
+follower.follow(toPark)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 Keep running your Follower in your loop the way you already do with Pedro Pathing. To check whether the robot has arrived, use:
 
-```java
+{% capture java_code %}
 follower.atParametricEnd()
-```
+{% endcapture %}
+{% capture kotlin_code %}
+follower.atParametricEnd()
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 It returns `true` when the robot reaches the end of the path.
 

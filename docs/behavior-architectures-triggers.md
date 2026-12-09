@@ -15,9 +15,13 @@ The scheduler checks every trigger once per loop. That means the scheduler must 
 
 Add this where you set up your OpMode:
 
-```java
+{% capture java_code %}
 new Trigger(() -> gamepad1.a, manager.scheduler())
-```
+{% endcapture %}
+{% capture kotlin_code %}
+Trigger({ gamepad1.a }, manager.scheduler())
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 The first part is the condition to watch. The second part is the scheduler that will run the command. If you use the manager from [Run everything together]({{ '/docs/behavior-architectures/architecture-manager/' | relative_url }}), pass `manager.scheduler()` as shown. If you run the scheduler yourself, pass that scheduler instead.
 
@@ -25,10 +29,15 @@ The first part is the condition to watch. The second part is the scheduler that 
 
 Add one of these to the end:
 
-```java
+{% capture java_code %}
 new Trigger(() -> gamepad1.a, manager.scheduler())
         .onTrue(Commands.runOnce(() -> shooter.fire(), "shooter"));
-```
+{% endcapture %}
+{% capture kotlin_code %}
+Trigger({ gamepad1.a }, manager.scheduler())
+    .onTrue(Commands.runOnce({ shooter.fire() }, "shooter"))
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 `onTrue` runs the command once, at the moment the button goes from not pressed to pressed. Holding the button down does not run it again.
 
@@ -42,13 +51,21 @@ The other choices:
 
 You can combine conditions. For example, only fire when A is pressed and the shooter is ready:
 
-```java
+{% capture java_code %}
 Trigger aButton = new Trigger(() -> gamepad1.a, manager.scheduler());
 Trigger ready = new Trigger(() -> shooter.atSpeed(), manager.scheduler());
 
 aButton.and(ready)
         .onTrue(Commands.runOnce(() -> shooter.fire(), "shooter"));
-```
+{% endcapture %}
+{% capture kotlin_code %}
+val aButton = Trigger({ gamepad1.a }, manager.scheduler())
+val ready = Trigger({ shooter.atSpeed() }, manager.scheduler())
+
+aButton.and(ready)
+    .onTrue(Commands.runOnce({ shooter.fire() }, "shooter"))
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 `and` means both must be true. There is also `or` (either one true) and `negate()` (the opposite).
 
@@ -56,11 +73,17 @@ aButton.and(ready)
 
 Real buttons can flicker for a few milliseconds when pressed. If one press sometimes counts twice, add a short wait for the button to settle:
 
-```java
+{% capture java_code %}
 new Trigger(() -> gamepad1.a, manager.scheduler())
         .debounce(50, DebounceType.BOTH)
         .onTrue(Commands.runOnce(() -> shooter.fire(), "shooter"));
-```
+{% endcapture %}
+{% capture kotlin_code %}
+Trigger({ gamepad1.a }, manager.scheduler())
+    .debounce(50L, DebounceType.BOTH)
+    .onTrue(Commands.runOnce({ shooter.fire() }, "shooter"))
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 `50` is milliseconds. The button must stay pressed (or released) for that long before the trigger believes it. Most teams do not need this. Add it only if you see the problem.
 

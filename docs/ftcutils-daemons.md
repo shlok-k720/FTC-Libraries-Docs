@@ -11,7 +11,7 @@ A daemon is a piece of code that runs once per loop. You mark a method, and it b
 
 ## Step 1: Mark a method
 
-```java
+{% capture java_code %}
 import com.rmsftc.utils.ftc.daemons.FTCDaemon;
 
 public class MyTasks {
@@ -20,7 +20,21 @@ public class MyTasks {
         // this runs once per loop
     }
 }
-```
+{% endcapture %}
+{% capture kotlin_code %}
+import com.rmsftc.utils.ftc.daemons.FTCDaemon
+
+class MyTasks {
+    companion object {
+        @JvmStatic
+        @FTCDaemon
+        fun updateShooter() {
+            // this runs once per loop
+        }
+    }
+}
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 The method must be `static`, take no arguments, and return `void`. If it is not, it will not register and you will get an error.
 
@@ -28,12 +42,19 @@ The method must be `static`, take no arguments, and return `void`. If it is not,
 
 This part is important: marking a method does not run it. Nothing runs your daemons for you. You must run them yourself, once per loop:
 
-```java
+{% capture java_code %}
 import com.rmsftc.utils.ftc.DaemonManager;
 
 // once per loop:
 DaemonManager.unmodifiable().forEach(d -> d.daemon.execute());
-```
+{% endcapture %}
+{% capture kotlin_code %}
+import com.rmsftc.utils.ftc.DaemonManager
+
+// once per loop:
+DaemonManager.unmodifiable().forEach { d -> d.daemon.execute() }
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 If you skip this step, your daemons never run, and nothing will tell you. This is the most common reason a daemon "does nothing."
 
@@ -45,11 +66,17 @@ Many helpers need to know how long your loop took. This is often called `dt`, sh
 
 Once your daemons are running each loop (Step 2 above), read the loop time like this:
 
-```java
+{% capture java_code %}
 import com.rmsftc.utils.ftc.daemons.ClockManager;
 
 double dtSeconds = ClockManager.getDtSeconds();
-```
+{% endcapture %}
+{% capture kotlin_code %}
+import com.rmsftc.utils.ftc.daemons.ClockManager
+
+val dtSeconds = ClockManager.getDtSeconds()
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 This is the time since the last loop, in seconds. Pass it to the helpers that ask for it, like motor `update(dtSeconds)`.
 
@@ -59,7 +86,7 @@ If `getDtSeconds()` always gives you 0, your daemons are not running. Go back to
 
 If you do not want daemons, you can measure loop time with a clock helper instead:
 
-```java
+{% capture java_code %}
 import com.rmsftc.utils.Clock;
 
 Clock.Helper helper = new Clock.Helper(Clock.SYSTEM);
@@ -67,7 +94,17 @@ Clock.Helper helper = new Clock.Helper(Clock.SYSTEM);
 // once per loop:
 helper.update();
 double dtSeconds = helper.dtSeconds();
-```
+{% endcapture %}
+{% capture kotlin_code %}
+import com.rmsftc.utils.Clock
+
+val helper = Clock.Helper(Clock.SYSTEM)
+
+// once per loop:
+helper.update()
+val dtSeconds = helper.dtSeconds()
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 Make the helper once, where you set up your OpMode. Then call `update()` once per loop and read `dtSeconds()`. The first loop gives 0.
 

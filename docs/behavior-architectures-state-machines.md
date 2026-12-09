@@ -24,7 +24,7 @@ Each step is called a case. It has a name, like `"INTAKE"`, and a job to do. Use
 
 Here is a machine that intakes, waits half a second, then shoots:
 
-```java
+{% capture java_code %}
 import com.rmsftc.fsm.State;
 import com.rmsftc.fsm.StateMachine;
 import com.rmsftc.fsm.cases.InstantCase;
@@ -33,22 +33,43 @@ StateMachine machine = new StateMachine(
         new InstantCase(State.of("INTAKE"), () -> intake.start()),
         new WaitCase(State.of("WAIT"), 500),
         new InstantCase(State.of("SHOOT"), () -> shooter.fire()));
-```
+{% endcapture %}
+{% capture kotlin_code %}
+import com.rmsftc.fsm.State
+import com.rmsftc.fsm.StateMachine
+import com.rmsftc.fsm.cases.InstantCase
+
+val machine = StateMachine(
+    InstantCase(State.of("INTAKE")) { intake.start() },
+    WaitCase(State.of("WAIT"), 500L),
+    InstantCase(State.of("SHOOT")) { shooter.fire() }
+)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 Start it once when your OpMode starts, and update it once per loop:
 
-```java
+{% capture java_code %}
 machine.start();   // once, at the start
 machine.update();  // once per loop
-```
+{% endcapture %}
+{% capture kotlin_code %}
+machine.start()   // once, at the start
+machine.update()  // once per loop
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 ## Wait until something is true
 
 Use `WaitUntilCase` when you do not know how long something will take:
 
-```java
+{% capture java_code %}
 new WaitUntilCase(State.of("WAIT_FOR_BALL"), () -> intake.hasBall())
-```
+{% endcapture %}
+{% capture kotlin_code %}
+WaitUntilCase(State.of("WAIT_FOR_BALL")) { intake.hasBall() }
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 The machine stays on this step until `intake.hasBall()` returns `true`. If it never becomes true, the machine waits forever — check that your condition can actually happen.
 
@@ -56,28 +77,43 @@ The machine stays on this step until `intake.hasBall()` returns `true`. If it ne
 
 Normally the machine moves to the next step in the list. You can also tell it to jump to a named step:
 
-```java
+{% capture java_code %}
 machine.transitionTo(State.of("SHOOT"));
-```
+{% endcapture %}
+{% capture kotlin_code %}
+machine.transitionTo(State.of("SHOOT"))
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 The jump happens on the next `update()` call. The name must match a step in the machine, or you will get an error.
 
 You can also start the machine at a step other than the first one:
 
-```java
+{% capture java_code %}
 machine.start(State.of("SHOOT"));
-```
+{% endcapture %}
+{% capture kotlin_code %}
+machine.start(State.of("SHOOT"))
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 ## Write your own step
 
 If none of the ready-made steps fit, write your own with `CaseBuilder`. This step checks every loop and moves on when the intake is full:
 
-```java
+{% capture java_code %}
 CaseBuilder wait = new CaseBuilder(State.of("WAIT"));
 wait.setOnExecute(() -> {
     if (intake.isFull()) wait.transitionToNext();
 });
-```
+{% endcapture %}
+{% capture kotlin_code %}
+val wait = CaseBuilder(State.of("WAIT"))
+wait.setOnExecute {
+    if (intake.isFull()) wait.transitionToNext()
+}
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 `setOnExecute` is the code that runs once per loop while this step is active. `transitionToNext()` moves to the next step. If your code never calls it, the machine stays on this step forever.
 

@@ -13,17 +13,25 @@ description: Add FtcAutoPark to your FTC project.
 
 Open `build.dependencies.gradle` and add this line inside the `repositories { }` block:
 
-```groovy
+{% capture java_code %}
 maven { url 'https://jitpack.io' }
-```
+{% endcapture %}
+{% capture kotlin_code %}
+maven { url = uri("https://jitpack.io") }
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code java_label="Groovy" kotlin_label="Kotlin DSL" java_language="groovy" kotlin_language="kotlin" %}
 
 ## Step 2: Add the library
 
 Open `TeamCode/build.gradle` and add this line inside the `dependencies { }` block:
 
-```groovy
+{% capture java_code %}
 implementation 'com.github.shlok-k720.FtcAutoPark:ftc:0.1.0'
-```
+{% endcapture %}
+{% capture kotlin_code %}
+implementation("com.github.shlok-k720.FtcAutoPark:ftc:0.1.0")
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code java_label="Groovy" kotlin_label="Kotlin DSL" java_language="groovy" kotlin_language="kotlin" %}
 
 This one line brings in everything, including the part that plans routes. You do not need to add anything else.
 

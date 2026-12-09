@@ -15,11 +15,17 @@ For example, a shooter wheel should spin at a target speed. Each loop, the contr
 
 Put this where you set up your OpMode:
 
-```java
+{% capture java_code %}
 import com.rmsftc.utils.control.Controller;
 
 Controller shooterPid = Controller.pid(0.1, 0.0, 0.01);
-```
+{% endcapture %}
+{% capture kotlin_code %}
+import com.rmsftc.utils.control.Controller
+
+val shooterPid = Controller.pid(0.1, 0.0, 0.01)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 The three numbers are the PID gains. They control how strongly the controller reacts. You will need to tune them for your robot — start small.
 
@@ -27,9 +33,13 @@ The three numbers are the PID gains. They control how strongly the controller re
 
 Once per loop, give it the target first and the measurement second:
 
-```java
+{% capture java_code %}
 double power = shooterPid.evaluate(targetVelocity, measuredVelocity);
-```
+{% endcapture %}
+{% capture kotlin_code %}
+val power = shooterPid.evaluate(targetVelocity, measuredVelocity)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 Then give `power` to your motor.
 
@@ -39,10 +49,15 @@ The order matters. Target first, measurement second. Do not work out the differe
 
 PID is not always needed. If your motor just needs a gentle push toward the target, use a proportional controller. It multiplies the difference by one number:
 
-```java
+{% capture java_code %}
 Controller controller = Controller.proportional(0.05);
 double effort = controller.evaluate(20.0, 16.0); // 0.2
-```
+{% endcapture %}
+{% capture kotlin_code %}
+val controller = Controller.proportional(0.05)
+val effort = controller.evaluate(20.0, 16.0) // 0.2
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 The target is 20, the measurement is 16, the difference is 4, and `0.05 * 4 = 0.2`.
 
@@ -52,7 +67,7 @@ Start simple. Only move to PID if the simple controller cannot do the job.
 
 If you want to change the gains without rebuilding the controller, use `PidConfig`:
 
-```java
+{% capture java_code %}
 import com.rmsftc.utils.control.PidConfig;
 
 PidConfig pid = new PidConfig(c -> {
@@ -60,7 +75,17 @@ PidConfig pid = new PidConfig(c -> {
     c.d.set(0.01);
 });
 Controller controller = pid.controller();
-```
+{% endcapture %}
+{% capture kotlin_code %}
+import com.rmsftc.utils.control.PidConfig
+
+val pid = PidConfig { c ->
+    c.p.set(0.1)
+    c.d.set(0.01)
+}
+val controller = pid.controller()
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 Now changing `pid.p`, `pid.i`, `pid.d`, or `pid.f` changes how the controller behaves right away. Gains you do not set start at 0.
 
@@ -68,7 +93,7 @@ Now changing `pid.p`, `pid.i`, `pid.d`, or `pid.f` changes how the controller be
 
 A limiter stops the output from changing too fast or going out of range. This is useful when a sudden jump in power would make the robot jerk or slip.
 
-```java
+{% capture java_code %}
 import com.rmsftc.utils.control.Limiter;
 import com.rmsftc.utils.control.LimiterConfig;
 
@@ -77,7 +102,18 @@ Limiter limiter = config.limiter();
 
 // once per loop:
 double power = limiter.limit(targetPower, dtSeconds);
-```
+{% endcapture %}
+{% capture kotlin_code %}
+import com.rmsftc.utils.control.Limiter
+import com.rmsftc.utils.control.LimiterConfig
+
+val config = LimiterConfig { c -> c.maxRate.set(2.0) }
+val limiter = config.limiter()
+
+// once per loop:
+val power = limiter.limit(targetPower, dtSeconds)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 `maxRate` is the most the output can change in one second. `dtSeconds` is how long your loop took, in seconds. The output also stays between -1 and 1 unless you change `minOutput` and `maxOutput` in the config.
 
@@ -85,9 +121,13 @@ double power = limiter.limit(targetPower, dtSeconds);
 
 When a new run starts, reset the controller:
 
-```java
+{% capture java_code %}
 shooterPid.reset();
-```
+{% endcapture %}
+{% capture kotlin_code %}
+shooterPid.reset()
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 Otherwise it remembers the last run and the first output can jump.
 

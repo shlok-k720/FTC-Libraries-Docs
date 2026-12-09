@@ -15,23 +15,37 @@ For example, your intake code can write `"ready"` when it has a ball, and your s
 
 Make one, and give the same one to every part of your code that needs to share values:
 
-```java
+{% capture java_code %}
 import com.rmsftc.utils.blackboard.Blackboard;
 
 Blackboard board = new Blackboard();
-```
+{% endcapture %}
+{% capture kotlin_code %}
+import com.rmsftc.utils.blackboard.Blackboard
+
+val board = Blackboard()
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 ## Step 2: Write a value
 
-```java
+{% capture java_code %}
 board.set("ready", true);
-```
+{% endcapture %}
+{% capture kotlin_code %}
+board.set("ready", true)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 ## Step 3: Read it back
 
-```java
+{% capture java_code %}
 boolean ready = board.getOrDefault("ready", Boolean.class, false);
-```
+{% endcapture %}
+{% capture kotlin_code %}
+val ready = board.getOrDefault("ready", Boolean::class.java, false)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 The last number, `false`, is what you get back if nobody has written `"ready"` yet. Always give a default like this, so your code works before the first write.
 
@@ -43,27 +57,41 @@ Each name should always hold the same type of value. If you write a `Double` und
 
 You can check whether a value exists yet:
 
-```java
+{% capture java_code %}
 if (board.has("ready")) {
     // someone has written it
 }
-```
+{% endcapture %}
+{% capture kotlin_code %}
+if (board.has("ready")) {
+    // someone has written it
+}
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 ## Run code when a value changes
 
 You can ask to be told when a value changes:
 
-```java
+{% capture java_code %}
 board.registerCallback("ready", (key, value) -> telemetry.addData("Ready", value));
-```
+{% endcapture %}
+{% capture kotlin_code %}
+board.registerCallback("ready") { key, value -> telemetry.addData("Ready", value) }
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 Now every time someone writes `"ready"`, that line runs with the new value.
 
 ## Clear values between runs
 
-```java
+{% capture java_code %}
 board.clearAll();
-```
+{% endcapture %}
+{% capture kotlin_code %}
+board.clearAll()
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 This removes every value. Call it when a new run starts, so old values from the last run do not leak into this one.
 

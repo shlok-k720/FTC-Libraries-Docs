@@ -25,9 +25,29 @@ Do not answer `SUCCESS` just because work started. If a motor is still moving to
 
 The easiest way is through the manager, which also runs the tree for you every loop. See [Run everything together]({{ '/docs/behavior-architectures/architecture-manager/' | relative_url }}) for setting up the manager.
 
-This example is in Kotlin, which is how trees are usually written:
+Here is a small tree:
 
-```kotlin
+{% capture java_code %}
+import com.rmsftc.bttree.NodeStatus;
+import com.rmsftc.bttree.nodes.ReactiveSelectorNode;
+import com.rmsftc.utils.blackboard.Blackboard;
+import com.rmsftc.ftc.Trees;
+
+Blackboard blackboard = new Blackboard();
+
+ReactiveSelectorNode tree = Trees.JavaBuilder.rootTree(blackboard, b -> b
+        .sequence("score preload", s -> s
+                .condition("has target", () -> blackboard.has("target"))
+                .action("drive to target",
+                        () -> drivetrain.beginDrive(),
+                        () -> drivetrain.atTarget()
+                                ? NodeStatus.SUCCESS : NodeStatus.RUNNING,
+                        () -> drivetrain.stop())));
+
+// In the OpMode loop:
+tree.tick();
+{% endcapture %}
+{% capture kotlin_code %}
 import com.rmsftc.bttree.NodeStatus
 import com.rmsftc.utils.blackboard.Blackboard
 import com.rmsftc.ftc.Trees
@@ -50,7 +70,8 @@ val tree = Trees.KotlinBuilder.rootTree(blackboard) {
 
 // In the OpMode loop:
 tree.tick()
-```
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 Read it top to bottom:
 
@@ -81,9 +102,13 @@ Each of these wraps the nodes inside its block. A `retry`, `repeat`, `inverter`,
 
 When a tree does not do what you expect, print it:
 
-```kotlin
+{% capture java_code %}
+tree.toTreeString();
+{% endcapture %}
+{% capture kotlin_code %}
 tree.toTreeString()
-```
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 It prints every node's name and its latest answer, one per line. Look for the node that keeps answering `RUNNING`. That is usually where the tree is stuck.
 

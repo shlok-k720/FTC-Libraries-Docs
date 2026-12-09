@@ -15,11 +15,17 @@ Commands are useful when actions overlap. For example, drive forward while the i
 
 The easiest way is with the ready-made commands in `Commands`:
 
-```java
+{% capture java_code %}
 import com.rmsftc.cmdlib.cmd.Commands;
 
 Commands.runOnce(() -> intake.close(), "intake")
-```
+{% endcapture %}
+{% capture kotlin_code %}
+import com.rmsftc.cmdlib.cmd.Commands
+
+Commands.runOnce({ intake.close() }, "intake")
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 `runOnce` runs your code once, then finishes. The word `"intake"` names the mechanism this command uses. It matters in Step 3.
 
@@ -35,18 +41,30 @@ Other ready-made commands you will use often:
 
 Give the command to the scheduler:
 
-```java
+{% capture java_code %}
 import com.rmsftc.cmdlib.scheduler.IScheduler;
 
-IScheduler.instance.schedule(
+IScheduler.getInstance().schedule(
         Commands.runOnce(() -> intake.close(), "intake"));
-```
+{% endcapture %}
+{% capture kotlin_code %}
+import com.rmsftc.cmdlib.scheduler.IScheduler
+
+IScheduler.instance.schedule(
+    Commands.runOnce({ intake.close() }, "intake")
+)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 Then call this once per loop, for as long as your OpMode runs:
 
-```java
-IScheduler.instance.execute();
-```
+{% capture java_code %}
+IScheduler.getInstance().execute();
+{% endcapture %}
+{% capture kotlin_code %}
+IScheduler.instance.execute()
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 This is the step people forget. Nothing runs your commands for you. If you schedule a command but never call `execute()`, the command never runs and nothing tells you why.
 
@@ -58,10 +76,15 @@ Two commands must not use the same mechanism at the same time. If one command is
 
 That is what the name is for. Every command that uses the shooter should say `"shooter"`:
 
-```java
+{% capture java_code %}
 Commands.run(() -> shooter.spin(), "shooter")
 Commands.runOnce(() -> shooter.fire(), "shooter")
-```
+{% endcapture %}
+{% capture kotlin_code %}
+Commands.run({ shooter.spin() }, "shooter")
+Commands.runOnce({ shooter.fire() }, "shooter")
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 When you schedule the second command, the scheduler stops the first one, then runs the second. Use the exact same name everywhere for the same mechanism. If one command says `"shooter"` and another says `"Shooter"`, the scheduler thinks they are different mechanisms, and both will run at once.
 
@@ -74,7 +97,7 @@ When the ready-made commands are not enough, write your own. A command has four 
 - `status()` says whether the command is still running.
 - `end(...)` runs once when the command finishes or is stopped. Put cleanup here, like stopping a motor, so it runs either way.
 
-```java
+{% capture java_code %}
 class DriveToTarget extends Command {
     DriveToTarget() {
         addRequirements("drivetrain");
@@ -89,7 +112,24 @@ class DriveToTarget extends Command {
         drivetrain.stop();
     }
 }
-```
+{% endcapture %}
+{% capture kotlin_code %}
+class DriveToTarget : Command() {
+    init {
+        addRequirements("drivetrain")
+    }
+
+    override fun start() { drivetrain.beginDrive() }
+    override fun loop() { drivetrain.update() }
+    override fun status(): Status {
+        return Status.of(!drivetrain.atTarget())
+    }
+    override fun end(condition: EndCondition) {
+        drivetrain.stop()
+    }
+}
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 `addRequirements("drivetrain")` names the mechanism, the same way the ready-made commands do.
 
@@ -97,11 +137,15 @@ Do not start a motor before you schedule the command, for example in the constru
 
 ## Stop a command
 
-```java
-IScheduler.instance.cancel(command);
-```
+{% capture java_code %}
+IScheduler.getInstance().cancel(command);
+{% endcapture %}
+{% capture kotlin_code %}
+IScheduler.instance.cancel(command)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
-The command's `end(...)` runs, so its cleanup happens. To stop everything at once, call `IScheduler.instance.cancelAll()`.
+The command's `end(...)` runs, so its cleanup happens. To stop everything at once, call `cancelAll()` on the scheduler (`IScheduler.getInstance().cancelAll()` in Java, `IScheduler.instance.cancelAll()` in Kotlin).
 
 ## Common mistake
 

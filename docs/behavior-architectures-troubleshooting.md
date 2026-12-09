@@ -13,8 +13,8 @@ Find your problem below. Each one lists the most likely cause first.
 
 Nothing runs commands for you. Check these, in order:
 
-1. Is something calling the scheduler once per loop? Either `IScheduler.instance.execute()` in your loop, or `manager.tickAll()` if you use the manager. Scheduling a command is not enough by itself.
-2. Did you schedule it on the same scheduler that is running? If you use the manager, schedule with `manager.schedule(...)`, not on `IScheduler.instance`.
+1. Is something calling the scheduler once per loop? Either the scheduler's `execute()` in your loop (`IScheduler.getInstance().execute()` in Java, `IScheduler.instance.execute()` in Kotlin), or `manager.tickAll()` if you use the manager. Scheduling a command is not enough by itself.
+2. Did you schedule it on the same scheduler that is running? If you use the manager, schedule with `manager.schedule(...)`, not on the default scheduler (`IScheduler.getInstance()` in Java, `IScheduler.instance` in Kotlin).
 3. Is another command already using the same mechanism name? Two commands with the same name, like `"shooter"`, cannot run at the same time. The new one stops the old one, or is refused. Use one name per mechanism, spelled the same way everywhere.
 
 ## My motor keeps running after the command ends
@@ -55,9 +55,13 @@ If the error says the machine is not running, you asked for a jump before `start
 
 Print the tree and look for the node that keeps answering `RUNNING`:
 
-```kotlin
+{% capture java_code %}
+tree.toTreeString();
+{% endcapture %}
+{% capture kotlin_code %}
 tree.toTreeString()
-```
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 That node is waiting for something that never happens. Check its condition. If the goal might not be reachable, give it a time limit or a way to fail.
 

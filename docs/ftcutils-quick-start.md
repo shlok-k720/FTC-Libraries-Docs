@@ -11,13 +11,19 @@ This page runs one small calculation. It checks that FTCUtils is installed corre
 
 ## Step 1: Add this code
 
-Put this in any Java file in your project:
+Put this in any code file in your project:
 
-```java
+{% capture java_code %}
 import com.rmsftc.utils.math.MathUtils;
 
 double error = MathUtils.angleErrorDegrees(5.0, 355.0);
-```
+{% endcapture %}
+{% capture kotlin_code %}
+import com.rmsftc.utils.math.MathUtils
+
+val error = MathUtils.angleErrorDegrees(5.0, 355.0)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 This asks: "My robot is facing 355 degrees. I want it to face 5 degrees. How far does it need to turn?"
 

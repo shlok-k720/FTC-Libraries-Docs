@@ -13,10 +13,15 @@ This page uses the `park` planner from the [quick start]({{ '/docs/ftc-auto-park
 
 ## Leave the wall
 
-```java
+{% capture java_code %}
 Path leave = park.leavePath();
 follower.follow(leave);
-```
+{% endcapture %}
+{% capture kotlin_code %}
+val leave = park.leavePath()
+follower.follow(leave)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 That is all. The route starts from wherever your robot is now.
 

@@ -15,14 +15,24 @@ This page assumes you can already make and run a command. If not, start with [Co
 
 Use `sequence` when each action must finish before the next one starts:
 
-```java
+{% capture java_code %}
 import com.rmsftc.cmdlib.cmd.Commands;
 
 Commands.sequence(
         Commands.runOnce(() -> intake.close(), "intake"),
         Commands.waitUntil(() -> shooter.atSpeed()),
         Commands.runOnce(() -> shooter.fire(), "shooter"))
-```
+{% endcapture %}
+{% capture kotlin_code %}
+import com.rmsftc.cmdlib.cmd.Commands
+
+Commands.sequence(
+    Commands.runOnce({ intake.close() }, "intake"),
+    Commands.waitUntil { shooter.atSpeed() },
+    Commands.runOnce({ shooter.fire() }, "shooter")
+)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 This closes the intake, waits until the shooter is up to speed, then fires.
 
@@ -32,11 +42,18 @@ Careful: if one command in a sequence never finishes, the rest never run. `Comma
 
 Use `parallel` when actions should run together. The group finishes when every command in it finishes:
 
-```java
+{% capture java_code %}
 Commands.parallel(
         Commands.runOnce(() -> arm.raise(), "arm"),
         Commands.waitMs(500))
-```
+{% endcapture %}
+{% capture kotlin_code %}
+Commands.parallel(
+    Commands.runOnce({ arm.raise() }, "arm"),
+    Commands.waitMs(500L)
+)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 Do not put two commands that use the same mechanism in one group. Inside a group, the scheduler does not check them against each other, so both would run at once and fight.
 
@@ -44,25 +61,40 @@ Do not put two commands that use the same mechanism in one group. Inside a group
 
 Use `race` when whichever command finishes first should stop the others:
 
-```java
+{% capture java_code %}
 Commands.race(
         Commands.run(() -> intake.run(), "intake"),
         Commands.waitMs(2000))
-```
+{% endcapture %}
+{% capture kotlin_code %}
+Commands.race(
+    Commands.run({ intake.run() }, "intake"),
+    Commands.waitMs(2000L)
+)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 This runs the intake for at most two seconds. When the wait finishes, the intake command is stopped. Its cleanup code runs, so make sure that code stops the motor.
 
 A race against a wait is also how you give any command a time limit. The short way to write it:
 
-```java
+{% capture java_code %}
 command.withTimeout(2000)
-```
+{% endcapture %}
+{% capture kotlin_code %}
+command.withTimeout(2000L)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 The same idea with a condition instead of a time:
 
-```java
+{% capture java_code %}
 command.until(() -> intake.hasBall())
-```
+{% endcapture %}
+{% capture kotlin_code %}
+command.until { intake.hasBall() }
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 This stops the command as soon as the condition becomes true.
 
@@ -70,11 +102,18 @@ This stops the command as soon as the condition becomes true.
 
 Use `deadline` when one command is the main job and the others should stop when it finishes:
 
-```java
+{% capture java_code %}
 Commands.deadline(
         Commands.waitMs(1500),
         Commands.run(() -> intake.run(), "intake"))
-```
+{% endcapture %}
+{% capture kotlin_code %}
+Commands.deadline(
+    Commands.waitMs(1500L),
+    Commands.run({ intake.run() }, "intake")
+)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 The first command is the deadline. Here the intake runs for 1.5 seconds, then both stop. In a real routine, the deadline is usually the main action, like driving to a spot, and the others run alongside it.
 
@@ -82,9 +121,13 @@ The first command is the deadline. Here the intake runs for 1.5 seconds, then bo
 
 Schedule the group like any other command, and keep calling `execute()` once per loop (or let the manager do it):
 
-```java
-IScheduler.instance.schedule(routine);
-```
+{% capture java_code %}
+IScheduler.getInstance().schedule(routine);
+{% endcapture %}
+{% capture kotlin_code %}
+IScheduler.instance.schedule(routine)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 Build a fresh group each time you need it. Once a command is inside a group, you cannot also schedule that same command by itself — the library will throw an error. If you need the same action in two places, make it twice.
 

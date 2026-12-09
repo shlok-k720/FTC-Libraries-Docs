@@ -15,28 +15,44 @@ Use the manager if you use more than one tool, or if you do not want to keep tra
 
 Add this where you set up your OpMode:
 
-```java
+{% capture java_code %}
 ArchitectureManager manager = new ArchitectureManager();
-```
+{% endcapture %}
+{% capture kotlin_code %}
+val manager = ArchitectureManager()
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 ## Step 2: Build your routines on it
 
 For example, a short routine made of commands:
 
-```java
+{% capture java_code %}
 manager.commands(b -> b
         .runOnce(() -> intake.start(), "intake")
         .waitMs(500)
         .runOnce(() -> shooter.fire(), "shooter"));
-```
+{% endcapture %}
+{% capture kotlin_code %}
+manager.commands {
+    runOnce({ intake.start() }, "intake")
+    waitMs(500L)
+    runOnce({ shooter.fire() }, "shooter")
+}
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 This starts the intake, waits half a second, then fires. The commands are scheduled right away and start running on the first loop after the OpMode starts.
 
 You can also schedule a command you already made:
 
-```java
+{% capture java_code %}
 manager.schedule(Commands.runOnce(() -> shooter.fire(), "shooter"));
-```
+{% endcapture %}
+{% capture kotlin_code %}
+manager.schedule(Commands.runOnce({ shooter.fire() }, "shooter"))
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 State machines and behavior trees are built on the manager the same way, with `manager.stateMachine(...)` and `manager.tree(...)`. The manager runs them for you.
 
@@ -44,15 +60,23 @@ State machines and behavior trees are built on the manager the same way, with `m
 
 When your OpMode starts:
 
-```java
+{% capture java_code %}
 manager.startAll();
-```
+{% endcapture %}
+{% capture kotlin_code %}
+manager.startAll()
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 Then, once per loop:
 
-```java
+{% capture java_code %}
 manager.tickAll();
-```
+{% endcapture %}
+{% capture kotlin_code %}
+manager.tickAll()
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 That one call runs every tree, every state machine, and every command. Do not also update them yourself, or they will run twice per loop.
 
@@ -62,24 +86,84 @@ State machines do not start by themselves. If you forget `startAll()`, your mach
 
 Routines built on the same manager share one blackboard: a shared place to store values by name. One routine stores a value, another reads it:
 
-```java
+{% capture java_code %}
 manager.blackboard().set("target", "backdrop");
 String target = manager.blackboard().get("target", String.class);
-```
+{% endcapture %}
+{% capture kotlin_code %}
+manager.blackboard().set("target", "backdrop")
+val target: String = manager.blackboard().get("target", String::class.java)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 Agree on one name and one type for each value, and let only one routine write each value. If two routines write the same name, they will overwrite each other.
 
 ## Stop everything
 
-```java
+{% capture java_code %}
 manager.cancelAllCommands();
-```
+{% endcapture %}
+{% capture kotlin_code %}
+manager.cancelAllCommands()
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 This cancels every command scheduled through the manager. Their cleanup code runs, so motors get stopped.
 
 ## The shortcut OpMode
 
 If you want the loop wiring done for you, extend `ArchitecturalOpMode` instead of `LinearOpMode`. Put your hardware setup in `onInit()`, build your routines in `build(manager)`, and the base class starts the manager and calls `tickAll()` every loop for you.
+
+Here is a complete OpMode. `intake` and `shooter` are your own objects — use your real ones:
+
+{% capture java_code %}
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.rmsftc.bttree.NodeStatus;
+import com.rmsftc.ftc.ArchitectureManager;
+import com.rmsftc.ftc.ArchitecturalOpMode;
+
+@Autonomous
+public class MyAuto extends ArchitecturalOpMode {
+    @Override
+    protected void onInit() {
+        // Hardware setup goes here: motors, servos, sensors.
+    }
+
+    @Override
+    protected void build(ArchitectureManager manager) {
+        manager.tree(b -> b.action("score", () -> NodeStatus.SUCCESS));
+        manager.commands(b -> b
+                .runOnce(() -> intake.start(), "intake")
+                .waitMs(500)
+                .runOnce(() -> shooter.fire(), "shooter"));
+    }
+}
+{% endcapture %}
+{% capture kotlin_code %}
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous
+import com.rmsftc.bttree.NodeStatus
+import com.rmsftc.ftc.ArchitectureManager
+import com.rmsftc.ftc.ArchitecturalOpMode
+
+@Autonomous
+class MyAuto : ArchitecturalOpMode() {
+    override fun onInit() {
+        // Hardware setup goes here: motors, servos, sensors.
+    }
+
+    override fun build(manager: ArchitectureManager) {
+        manager.tree { action("score", tick = { NodeStatus.SUCCESS }) }
+        manager.commands {
+            runOnce({ intake.start() }, "intake")
+            waitMs(500L)
+            runOnce({ shooter.fire() }, "shooter")
+        }
+    }
+}
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
+
+That is all you write. The library starts everything when the OpMode starts, runs it every loop, and stops it when the OpMode ends.
 
 Two rules if you use it:
 

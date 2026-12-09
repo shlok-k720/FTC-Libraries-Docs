@@ -15,22 +15,35 @@ There are two kinds of logging here. Use the first one unless you have a reason 
 
 Any part of your code can log a message with a short label:
 
-```java
+{% capture java_code %}
 import com.rmsftc.utils.logger.Logger;
 
 Logger.log("shooter", "target 20.0, measured 19.8");
-```
+{% endcapture %}
+{% capture kotlin_code %}
+import com.rmsftc.utils.logger.Logger
+
+Logger.log("shooter", "target 20.0, measured 19.8")
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 The first part is the label. The second part is the message.
 
 On its own, this does nothing. You also need to attach somewhere for the messages to go. Do this once, where you set up your OpMode:
 
-```java
+{% capture java_code %}
 import com.rmsftc.utils.logger.LogSystem;
 
 Logger.attachLogger((caption, data, timestampMs) ->
         System.out.println(timestampMs + " [" + caption + "] " + data));
-```
+{% endcapture %}
+{% capture kotlin_code %}
+import com.rmsftc.utils.logger.LogSystem
+
+Logger.attachLogger { caption, data, timestampMs ->
+        println("" + timestampMs + " [" + caption + "] " + data) }
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 Now every `Logger.log(...)` call prints a line with the time, the label, and the message.
 
@@ -38,21 +51,33 @@ Because logging does nothing until you attach somewhere for it to go, it is safe
 
 To stop logging, detach everything:
 
-```java
+{% capture java_code %}
 Logger.reset();
-```
+{% endcapture %}
+{% capture kotlin_code %}
+Logger.reset()
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 ## Show messages on telemetry
 
 Telemetry is the text shown on the driver station and on FTC Dashboard. `TelemetryLogger` sends log messages there:
 
-```java
+{% capture java_code %}
 import com.rmsftc.utils.ftc.telemetry.TelemetryLogger;
 import com.rmsftc.utils.telemetry.Logger;
 
 Logger logger = new TelemetryLogger(FtcDashboard.getInstance().getTelemetry());
 logger.log("Ready");
-```
+{% endcapture %}
+{% capture kotlin_code %}
+import com.rmsftc.utils.ftc.telemetry.TelemetryLogger
+import com.rmsftc.utils.telemetry.Logger
+
+val logger: Logger = TelemetryLogger(FtcDashboard.getInstance().telemetry)
+logger.log("Ready")
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 FTCUtils does not include FTC Dashboard. If you use this, your project needs the Dashboard added separately. You still need to call `telemetry.update()` once per loop, the same as always. `TelemetryLogger` only adds the lines.
 

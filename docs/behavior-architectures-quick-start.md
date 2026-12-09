@@ -15,7 +15,7 @@ This page makes a machine with two steps and runs it. Each step just prints a wo
 
 Add this code where you set up your OpMode:
 
-```java
+{% capture java_code %}
 import com.rmsftc.fsm.State;
 import com.rmsftc.fsm.StateMachine;
 import com.rmsftc.fsm.cases.InstantCase;
@@ -23,7 +23,18 @@ import com.rmsftc.fsm.cases.InstantCase;
 StateMachine machine = new StateMachine(
         new InstantCase(State.of("INSPECT"), () -> System.out.println("inspect")),
         new InstantCase(State.of("READY"), () -> System.out.println("ready")));
-```
+{% endcapture %}
+{% capture kotlin_code %}
+import com.rmsftc.fsm.State
+import com.rmsftc.fsm.StateMachine
+import com.rmsftc.fsm.cases.InstantCase
+
+val machine = StateMachine(
+    InstantCase(State.of("INSPECT")) { println("inspect") },
+    InstantCase(State.of("READY")) { println("ready") }
+)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 Each `InstantCase` is one step. It has a name (`"INSPECT"`, `"READY"`) and something to do. "Instant" means the step does its job once and is immediately done, so the machine moves on to the next step.
 
@@ -31,17 +42,25 @@ Each `InstantCase` is one step. It has a name (`"INSPECT"`, `"READY"`) and somet
 
 Call this once, when your OpMode starts:
 
-```java
+{% capture java_code %}
 machine.start();
-```
+{% endcapture %}
+{% capture kotlin_code %}
+machine.start()
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 ## Step 3: Update it every loop
 
 Call this once per loop, for as long as the OpMode runs:
 
-```java
+{% capture java_code %}
 machine.update();
-```
+{% endcapture %}
+{% capture kotlin_code %}
+machine.update()
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 Each call to `update()` lets the current step run. You must keep calling it — if you stop, the machine stops.
 
@@ -56,9 +75,13 @@ ready
 
 After the last step, the machine is finished. You can check that at any time:
 
-```java
+{% capture java_code %}
 machine.isFinished()
-```
+{% endcapture %}
+{% capture kotlin_code %}
+machine.isFinished()
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 It returns `true` once every step has run.
 

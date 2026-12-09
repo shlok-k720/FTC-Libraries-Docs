@@ -1,0 +1,37 @@
+{% comment %}
+  Synced Java/Kotlin code tabs. Usage in a page:
+
+    {% capture java_code %}
+    ... Java code ...
+    {% endcapture %}
+    {% capture kotlin_code %}
+    ... Kotlin code ...
+    {% endcapture %}
+    {% include code-tabs.html java=java_code kotlin=kotlin_code %}
+
+  For Gradle snippets, pass labels and languages:
+    {% include code-tabs.html java=groovy_code kotlin=kts_code java_label="Groovy" kotlin_label="Kotlin DSL" java_language="groovy" kotlin_language="kotlin" %}
+
+  Switching one tab box switches every tab box on the page (and remembers
+  the choice). See assets/js/docs.js.
+{% endcomment %}
+{% assign java_label = include.java_label | default: "Java" %}
+{% assign kotlin_label = include.kotlin_label | default: "Kotlin" %}
+{% assign java_language = include.java_language | default: "java" %}
+{% assign kotlin_language = include.kotlin_language | default: "kotlin" %}
+{% capture java_markdown %}```{{ java_language }}
+{{ include.java | strip }}
+```
+{% endcapture %}
+{% capture kotlin_markdown %}```{{ kotlin_language }}
+{{ include.kotlin | strip }}
+```
+{% endcapture %}
+<div class="code-tabs">
+  <div class="code-tab-bar" role="tablist" aria-label="Code language">
+    <button class="code-tab is-active" type="button" role="tab" aria-selected="true" data-code-lang="java">{{ java_label }}</button>
+    <button class="code-tab" type="button" role="tab" aria-selected="false" data-code-lang="kotlin">{{ kotlin_label }}</button>
+  </div>
+  <div class="code-tab-panel" data-code-lang="java">{{ java_markdown | markdownify }}</div>
+  <div class="code-tab-panel" data-code-lang="kotlin" hidden>{{ kotlin_markdown | markdownify }}</div>
+</div>

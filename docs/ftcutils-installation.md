@@ -13,28 +13,32 @@ There are two steps: tell Android Studio where to download the library from, the
 
 Open `build.dependencies.gradle` and add these two lines inside the `repositories { }` block. Keep the lines that are already there.
 
-```groovy
+{% capture java_code %}
 maven { url 'https://jitpack.io' }
 maven { url 'https://repo.dairy.foundation/releases' }
-```
+{% endcapture %}
+{% capture kotlin_code %}
+maven { url = uri("https://jitpack.io") }
+maven { url = uri("https://repo.dairy.foundation/releases") }
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code java_label="Groovy" kotlin_label="Kotlin DSL" java_language="groovy" kotlin_language="kotlin" %}
 
 The second line is needed because one part of FTCUtils is downloaded from there. If you leave it out, the sync will fail.
 
 ## Step 2: Add the library
 
-Open `TeamCode/build.gradle` and add this line inside the `dependencies { }` block:
+Open `TeamCode/build.gradle` (or `TeamCode/build.gradle.kts`) and add this line inside the `dependencies { }` block. Pick the tab that matches your file:
 
-```groovy
+{% capture java_code %}
 implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.1.3'
-```
+{% endcapture %}
+{% capture kotlin_code %}
+implementation("com.github.shlok-k720.FTCUtils:ftc:v0.1.3")
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code java_label="Groovy" kotlin_label="Kotlin DSL" java_language="groovy" kotlin_language="kotlin" %}
 
 This one line brings in everything: the math and control helpers, the menus and logging, and the motor helpers. You do not need to add anything else.
 
-If your project uses `build.gradle.kts` instead, the same line looks like this:
-
-```kotlin
-implementation("com.github.shlok-k720.FTCUtils:ftc:v0.1.3")
-```
 
 ## Step 3: Sync
 
@@ -50,14 +54,22 @@ Most teams should use the line above. It is the simplest choice.
 
 If you are writing code that runs without the robot, like a test on your computer, you can add only the math and control helpers instead:
 
-```groovy
+{% capture java_code %}
 implementation 'com.github.shlok-k720.FTCUtils:core:v0.1.3'
-```
+{% endcapture %}
+{% capture kotlin_code %}
+implementation("com.github.shlok-k720.FTCUtils:core:v0.1.3")
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code java_label="Groovy" kotlin_label="Kotlin DSL" java_language="groovy" kotlin_language="kotlin" %}
 
 Add this line as well if you also want the menus and logging helpers without the robot:
 
-```groovy
+{% capture java_code %}
 implementation 'com.github.shlok-k720.FTCUtils:telemetry:v0.1.3'
-```
+{% endcapture %}
+{% capture kotlin_code %}
+implementation("com.github.shlok-k720.FTCUtils:telemetry:v0.1.3")
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code java_label="Groovy" kotlin_label="Kotlin DSL" java_language="groovy" kotlin_language="kotlin" %}
 
 Do not add these lines on top of the first one. The first line already includes them.

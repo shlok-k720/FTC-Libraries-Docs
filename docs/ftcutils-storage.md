@@ -15,17 +15,27 @@ Use it for settings, like whether you are in practice mode. Do not use it for ma
 
 Put this where you set up your OpMode:
 
-```java
+{% capture java_code %}
 import com.rmsftc.utils.ftc.utils.Storage;
 
 Storage storage = new Storage(hardwareMap);
-```
+{% endcapture %}
+{% capture kotlin_code %}
+import com.rmsftc.utils.ftc.utils.Storage
+
+val storage = Storage(hardwareMap)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 ## Step 2: Read a value
 
-```java
+{% capture java_code %}
 boolean practiceMode = storage.getBoolean("practice_mode", false);
-```
+{% endcapture %}
+{% capture kotlin_code %}
+val practiceMode = storage.getBoolean("practice_mode", false)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 The first part is the name of the setting. The second part, `false`, is the default: what you get back if the setting has never been saved. Always give a default, so the first run works.
 
@@ -33,11 +43,17 @@ There are matching methods for other types: `getString`, `getInt`, `getLong`, `g
 
 ## Step 3: Save a value
 
-```java
+{% capture java_code %}
 import com.rmsftc.utils.ftc.utils.Value;
 
 storage.set("practice_mode", Value.BOOLEAN, true);
-```
+{% endcapture %}
+{% capture kotlin_code %}
+import com.rmsftc.utils.ftc.utils.Value
+
+storage.set("practice_mode", Value.BOOLEAN, true)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 The middle part says what type of value you are saving. Use `Value.BOOLEAN` for true/false, `Value.DOUBLE` for a decimal number, `Value.INT` for a whole number, and `Value.STRING` for text.
 
@@ -45,10 +61,15 @@ Next time the robot runs, `getBoolean("practice_mode", false)` gives back `true`
 
 ## Check and remove
 
-```java
+{% capture java_code %}
 boolean exists = storage.has("practice_mode");
 storage.remove("practice_mode");
-```
+{% endcapture %}
+{% capture kotlin_code %}
+val exists = storage.has("practice_mode")
+storage.remove("practice_mode")
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 `has` tells you whether a setting has been saved. `remove` deletes it, so the next read gives you the default again.
 

@@ -13,11 +13,17 @@ Every route depends on two things: how big your robot is, and where things are o
 
 Measure your robot, then set its width and length in inches:
 
-```java
+{% capture java_code %}
 RobotConfig robot = new RobotConfig();
 robot.setBotWidth(17.0);
 robot.setBotLength(17.0);
-```
+{% endcapture %}
+{% capture kotlin_code %}
+val robot = RobotConfig()
+robot.setBotWidth(17.0)
+robot.setBotLength(17.0)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 Change `17.0` to your real measurements. If you do not set them, the library assumes 18 by 18 inches, which may not be your robot.
 

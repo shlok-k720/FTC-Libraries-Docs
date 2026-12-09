@@ -13,10 +13,15 @@ This page uses the `park` planner from the [quick start]({{ '/docs/ftc-auto-park
 
 ## Drive through places you choose
 
-```java
+{% capture java_code %}
 Path route = park.routePath(targets);
 follower.follow(route);
-```
+{% endcapture %}
+{% capture kotlin_code %}
+val route = park.routePath(targets)
+follower.follow(route)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 `targets` is your list of places, as Pedro poses. A pose is a place on the field plus which way the robot faces.
 
@@ -28,9 +33,13 @@ A target might be impossible to reach, for example if it is inside an obstacle. 
 
 So after planning, check what was skipped:
 
-```java
+{% capture java_code %}
 park.getLastUnvisitedTargets()
-```
+{% endcapture %}
+{% capture kotlin_code %}
+park.getLastUnvisitedTargets()
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 This gives you the targets the route will not visit. If it is empty, the route visits everything. If no target can be reached at all, `routePath` throws an error instead of returning a path.
 
@@ -38,10 +47,15 @@ This gives you the targets the route will not visit. If it is empty, the route v
 
 Straight lines make the robot slow down at every target. If you want one smooth curve through the targets instead, use the smooth planner. It works on places you already know:
 
-```java
+{% capture java_code %}
 FollowAlgorithm woven = new WeaverRoutePlanner();
 FollowResult smooth = woven.follow(config, robotPose, targets, BiobuzzField.allObstacles(true));
-```
+{% endcapture %}
+{% capture kotlin_code %}
+val woven = WeaverRoutePlanner()
+val smooth = woven.follow(config, robotPose, targets, BiobuzzField.allObstacles(true))
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 Two numbers you can change when you create it: how far to keep from obstacles (default 4 inches), and your intake width, so the robot aims its intake at each target instead of its centre (default 0, which means aim the centre). For example, `new WeaverRoutePlanner(4.0, 12.0)`.
 
@@ -51,12 +65,19 @@ Note: this planner uses the library's own place type, called a waypoint, not Ped
 
 If your camera can see balls but you do not know where they are on the field, the library can estimate their places from what the camera reports, then plan a route through them:
 
-```java
+{% capture java_code %}
 IntakeBallPath.CameraMount mount = new IntakeBallPath.CameraMount(6.0, 35.0, 0.0, 0.0);
 PathResult balls = IntakeBallPath.generateIntakePath(
         robotPose, detections, mount, 3, new IntakeBallPath.Tunables(),
         BiobuzzField.allObstacles(true));
-```
+{% endcapture %}
+{% capture kotlin_code %}
+val mount = IntakeBallPath.CameraMount(6.0, 35.0, 0.0, 0.0)
+val balls = IntakeBallPath.generateIntakePath(
+        robotPose, detections, mount, 3, IntakeBallPath.Tunables(),
+        BiobuzzField.allObstacles(true))
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 `detections` is what your camera reports for each ball: how sure it is, how big the ball looks, and how far left or right and up or down it is. `3` is the most balls to visit. `mount` describes your camera: how high it is, how far it tilts down, and how far forward and sideways it sits from the robot's centre, all in inches and degrees.
 
