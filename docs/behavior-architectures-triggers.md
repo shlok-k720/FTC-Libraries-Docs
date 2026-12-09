@@ -3,57 +3,69 @@ layout: page
 library: behavior-architectures
 topic: triggers
 permalink: /docs/behavior-architectures/triggers/
-title: Triggers and debounce
-description: Choose edge or held behavior for a condition polled by the scheduler.
+title: Buttons and triggers
+description: Run a command when a button is pressed, held, or released.
 ---
 
-Use `onTrue` for a false-to-true transition, `onFalse` for release, and `whileTrue` when command lifetime should follow the condition. Conditions can be combined with `and`, `or`, and `negate`, or debounced with a duration in milliseconds.
+A trigger watches a condition, like a gamepad button, and runs a command when the condition changes. For example: press A to fire the shooter, hold B to run the intake.
 
-Test four stages with a controllable boolean: initially false, pressed, held, and released. The scheduler must be running for a trigger to see those changes. Keep the condition itself cheap and free of side effects.
+The scheduler checks every trigger once per loop. That means the scheduler must be running — either you call `execute()` once per loop, or the manager does it for you. A trigger with no scheduler running never fires, and nothing tells you why.
 
-## What a `Trigger` is
+## Step 1: Make a trigger from a button
 
-A `Trigger` wraps a `BooleanSupplier` condition with edge-tracked bindings (WPILib v2's `Trigger`). The scheduler polls every registered trigger once per tick; a binding fires when its edge happens. Bindings are created per-OpMode and die with it — the OpMode's `stop()` cancels everything.
+Add this where you set up your OpMode:
 
-```kotlin
-Trigger(BooleanSupplier { gamepad1.a }, scheduler)
-    .onTrue(Commands.runOnce({ intake.toggle() }, "intake"))
+```java
+new Trigger(() -> gamepad1.a, manager.scheduler())
 ```
 
-The constructor is `Trigger(condition, scheduler = IScheduler.instance, clock = Clock.SYSTEM)`. The default scheduler is the global `IScheduler.instance`, so a trigger built without a scheduler schedules onto the default — which nothing ticks unless the OpMode calls `IScheduler.instance.execute()` itself. When you use `ArchitectureManager`, pass `manager.scheduler()` so the manager's tick drives the trigger. Gamepad bindings belong in the `ftc` module over FTC `Gamepad`; this core class only knows `BooleanSupplier`s.
+The first part is the condition to watch. The second part is the scheduler that will run the command. If you use the manager from [Run everything together]({{ '/docs/behavior-architectures/architecture-manager/' | relative_url }}), pass `manager.scheduler()` as shown. If you run the scheduler yourself, pass that scheduler instead.
 
-## Bindings
+## Step 2: Say what happens
 
-Each binding method returns the trigger, so calls chain. Adding a binding registers the trigger with its scheduler (`addTrigger`), so it is polled every tick from then on.
+Add one of these to the end:
 
-| Binding | Fires when |
-| --- | --- |
-| `onTrue(command)` | The condition goes false → true. Schedules the command. |
-| `onFalse(command)` | The condition goes true → false. Schedules the command. |
-| `whileTrue(command)` | The condition goes false → true (schedules); goes true → false (cancels). If the command ends on its own while the condition is still true, it restarts — WPILib v2 semantics. |
-| `whileFalse(command)` | The mirror of `whileTrue`: schedules while the condition is false, cancels when it goes true. |
-| `toggleOnTrue(command)` | On a rising edge: schedules the command if it is stopped, cancels it if it is running. |
-| `toggleOnFalse(command)` | Same, on a falling edge. |
-| `onChange(command)` | On any edge, rising or falling. |
-| `ifTrue(command)` | Same as `onTrue`. |
-
-## Combining and debouncing
-
-- `and(other)`, `or(other)`, `negate()` return a **new** `Trigger` whose condition is the combination. Bindings go on the combined trigger; the original triggers are unchanged.
-- `debounce(millis, type)` returns a new trigger whose output only changes after the input has been stable for `millis` milliseconds. `DebounceType.RISING` only delays false → true, `FALLING` only delays true → false, `BOTH` delays both. Plain milliseconds, not `java.time.Duration`: `Duration` is API 26+ on Android and this library targets minSdk 24. The debounce clock is a nanosecond `Clock` (default `Clock.SYSTEM`), so tests can drive it with a fake clock.
-
-```kotlin
-val debounced = Trigger({ gamepad1.a }, manager.scheduler())
-    .debounce(50, DebounceType.BOTH)
-debounced.onTrue(Commands.runOnce({ shooter.fire() }, "shooter"))
+```java
+new Trigger(() -> gamepad1.a, manager.scheduler())
+        .onTrue(Commands.runOnce(() -> shooter.fire(), "shooter"));
 ```
 
-## How polling works
+`onTrue` runs the command once, at the moment the button goes from not pressed to pressed. Holding the button down does not run it again.
 
-The scheduler calls `poll()` once per tick. It reads the condition, compares it with the previous tick's value, and fires the rising bindings (false → true) or the falling bindings (true → false). A condition that flips twice between ticks is seen only in its final state — the trigger cannot fire on an edge it never observed. That is why the scheduler must be running for a trigger to see changes, and why the condition itself must be cheap and free of side effects: it runs once per tick, every tick, for as long as the trigger is registered.
+The other choices:
 
-## Pitfalls
+- `onFalse(command)` — runs the command once when the button is released.
+- `whileTrue(command)` — starts the command when the button is pressed, and stops it when the button is released. Use this for "hold to run the intake." If the command finishes by itself while you are still holding the button, it starts again.
+- `toggleOnTrue(command)` — press once to start the command, press again to stop it.
 
-- **A trigger on the default scheduler with no one ticking it never fires.** `Trigger(...)` with no scheduler argument binds to `IScheduler.instance`. If the OpMode never calls `IScheduler.instance.execute()`, the bindings sit idle. Pass the manager's scheduler, or tick the default scheduler yourself.
-- **`whileTrue` restarts a command that ends early.** If the bound command finishes on its own while the condition is still true, the trigger schedules it again. If that is not what you want, use `onTrue` with a command that ends itself.
-- **`resetAndInitialize()` drops triggers.** The manager rebuilds its scheduler, and triggers registered on the old one are gone — re-register them afterward. (`Scheduler.reset()` clears its triggers too.)
+## Watch two things at once
+
+You can combine conditions. For example, only fire when A is pressed and the shooter is ready:
+
+```java
+Trigger aButton = new Trigger(() -> gamepad1.a, manager.scheduler());
+Trigger ready = new Trigger(() -> shooter.atSpeed(), manager.scheduler());
+
+aButton.and(ready)
+        .onTrue(Commands.runOnce(() -> shooter.fire(), "shooter"));
+```
+
+`and` means both must be true. There is also `or` (either one true) and `negate()` (the opposite).
+
+## If a button press is missed or doubled
+
+Real buttons can flicker for a few milliseconds when pressed. If one press sometimes counts twice, add a short wait for the button to settle:
+
+```java
+new Trigger(() -> gamepad1.a, manager.scheduler())
+        .debounce(50, DebounceType.BOTH)
+        .onTrue(Commands.runOnce(() -> shooter.fire(), "shooter"));
+```
+
+`50` is milliseconds. The button must stay pressed (or released) for that long before the trigger believes it. Most teams do not need this. Add it only if you see the problem.
+
+## Common mistake
+
+A trigger that never fires is almost always watching the wrong scheduler, or a scheduler nobody runs. If you use the manager, pass `manager.scheduler()` when you make the trigger, and make sure `tickAll()` is called once per loop.
+
+Next, learn about behavior trees, for decisions your robot must keep re-checking: [Behavior trees]({{ '/docs/behavior-architectures/behavior-trees/' | relative_url }}).

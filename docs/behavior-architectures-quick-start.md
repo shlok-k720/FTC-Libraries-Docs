@@ -4,69 +4,66 @@ library: behavior-architectures
 topic: quick-start
 permalink: /docs/behavior-architectures/quick-start/
 title: Run your first state machine
-description: Test two states on the JVM before attaching a mechanism.
+description: Make a two-step state machine and run it.
 ---
 
-With the `fsm` artifact or the FTC integration on the classpath, run this example off-robot:
+A state machine is a list of steps. Your robot does one step at a time. When a step finishes, it moves to the next step. For example: intake a ball, then shoot it, then park.
+
+This page makes a machine with two steps and runs it. Each step just prints a word, so you can check it works before connecting it to your robot.
+
+## Step 1: Make the machine
+
+Add this code where you set up your OpMode:
 
 ```java
 import com.rmsftc.fsm.State;
 import com.rmsftc.fsm.StateMachine;
 import com.rmsftc.fsm.cases.InstantCase;
 
-class FirstMachine {
-    public static void main(String[] args) {
-        StateMachine machine = new StateMachine(
-                new InstantCase(State.of("INSPECT"), () -> System.out.println("inspect")),
-                new InstantCase(State.of("READY"), () -> System.out.println("ready")));
-        machine.start();
-        for (int tick = 0; tick < 5 && !machine.isFinished(); tick++) {
-            machine.update();
-        }
-        if (!machine.isFinished()) {
-            throw new IllegalStateException("The machine did not finish");
-        }
-    }
-}
+StateMachine machine = new StateMachine(
+        new InstantCase(State.of("INSPECT"), () -> System.out.println("inspect")),
+        new InstantCase(State.of("READY"), () -> System.out.println("ready")));
 ```
 
-You should see `inspect` followed by `ready`. The bounded loop is for this JVM example only. In an OpMode, call `update()` once per loop rather than running a second loop inside it.
+Each `InstantCase` is one step. It has a name (`"INSPECT"`, `"READY"`) and something to do. "Instant" means the step does its job once and is immediately done, so the machine moves on to the next step.
 
-## What just happened
+## Step 2: Start the machine
 
-1. `new StateMachine(...)` builds an ordered list of cases. Two cases may not share a `State` — adding a duplicate throws `IllegalArgumentException`.
-2. `InstantCase` runs its action once in `onStart()`, then requests a move to the next case. The move is applied at the end of the current tick, after `onExecute()` returns.
-3. `machine.start()` enters the first case (`INSPECT`). The first `update()` runs it, applies the requested transition, and enters `READY`, which runs its action and requests a move past the last case.
-4. The second `update()` advances past the last case, so the machine stops and `isFinished()` returns `true`.
+Call this once, when your OpMode starts:
 
-`isFinished()` also returns `true` before the machine has ever started (it reports "not running"), so check that you called `start()` if a machine looks finished immediately.
-
-## The same machine in Kotlin
-
-The `ftc` module's `StateMachines.KotlinBuilder` (or the top-level `stateMachine { }` DSL) builds the same machine from lambdas, and `ArchitectureManager.stateMachine { }` registers it to be ticked by the manager:
-
-```kotlin
-val manager = ArchitectureManager()
-
-val machine = manager.stateMachine {
-    case("inspect") {
-        onStart { println("inspect") }
-        onExecute { transitionToNext() }
-    }
-    case("ready") {
-        onStart { println("ready") }
-        onExecute { transitionToNext() }
-    }
-}
-
-// in start(): manager.startAll()
-// in the loop: manager.tickAll()
+```java
+machine.start();
 ```
 
-State machines do not start themselves — `startAll()` (or `machine.start()`) must run once before the loop starts ticking them. Trees, by contrast, start on their first tick.
+## Step 3: Update it every loop
 
-## Next steps
+Call this once per loop, for as long as the OpMode runs:
 
-- [State machines]({{ '/docs/behavior-architectures/state-machines/' | relative_url }}) — the full `StateMachine` API: starting from a specific state, stopping, resetting, and the machine clock.
-- [Built-in cases]({{ '/docs/behavior-architectures/cases/' | relative_url }}) — `WaitCase`, `WaitUntilCase`, `RunCase`, `StartEndCase`, `PrintCase`, and `CaseBuilder`.
-- [ArchitectureManager]({{ '/docs/behavior-architectures/architecture-manager/' | relative_url }}) — run this machine alongside trees and commands in an OpMode.
+```java
+machine.update();
+```
+
+Each call to `update()` lets the current step run. You must keep calling it — if you stop, the machine stops.
+
+## Check it worked
+
+You should see this printed, in order:
+
+```
+inspect
+ready
+```
+
+After the last step, the machine is finished. You can check that at any time:
+
+```java
+machine.isFinished()
+```
+
+It returns `true` once every step has run.
+
+## Common mistake
+
+If nothing prints, you probably forgot one of the three steps. The machine does nothing until you call `start()`, and it does not move to the next step until you call `update()`.
+
+Next, learn how to make steps that wait, repeat, or move to a step you choose: [State machines]({{ '/docs/behavior-architectures/state-machines/' | relative_url }}).

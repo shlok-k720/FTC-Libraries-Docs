@@ -8,55 +8,53 @@ groups:
     items:
       - title: FTCUtils
         id: ftcutils
-        description: Reusable math, control, telemetry, and FTC utilities.
+        description: Small helpers — math, filters, PID controllers, and motor helpers.
         url: /docs/ftcutils/
         repository: https://github.com/shlok-k720/FTCUtils
         old_anchors: {quick-start: [setup-and-usage], math: [features], changelog: [versions-and-changelog]}
         chapters:
           - title: Get started
-            topics: [index, modules, installation, quick-start]
-          - title: Core reference
-            topics: [math, statistics, matrices, units, geometry, filters, kalman-filters, controllers, configuration, blackboard, clocks]
-          - title: FTC and telemetry
-            topics: [logging, selection-menus, motors-and-drive, storage, daemons]
+            topics: [index, installation, quick-start]
+          - title: Helpers
+            topics: [math, filters, controllers, configuration, blackboard]
+          - title: Robot
+            topics: [motors-and-drive, daemons, storage]
+          - title: Telemetry
+            topics: [logging, selection-menus]
           - title: Support
             topics: [troubleshooting, changelog]
       - title: BehaviorArchitectures
         id: behavior-architectures
-        description: State machines, commands, and behavior trees.
+        description: Organize robot actions with state machines, commands, and behavior trees.
         url: /docs/behavior-architectures/
         repository: https://github.com/shlok-k720/BehaviorArchitectures
-        old_anchors: {choosing-an-architecture: [modules, features], quick-start: [setup-and-usage], changelog: [versions-and-changelog]}
+        old_anchors: {quick-start: [setup-and-usage], changelog: [versions-and-changelog]}
         chapters:
           - title: Get started
-            topics: [index, installation, choosing-an-architecture, quick-start]
+            topics: [index, installation, quick-start]
           - title: State machines
-            topics: [state-machines, cases, transitions]
+            topics: [state-machines]
           - title: Commands
-            topics: [command-lifecycle, scheduling, requirements, command-groups, triggers]
+            topics: [command-lifecycle, command-groups, triggers]
           - title: Behavior trees
-            topics: [behavior-trees, leaf-nodes, composite-nodes, decorators]
-          - title: FTC integration
-            topics: [architecture-manager, architectural-opmode, shared-state, architecture-converter]
+            topics: [behavior-trees]
+          - title: Run it all
+            topics: [architecture-manager]
           - title: Support
             topics: [troubleshooting, changelog]
       - title: FtcAutoPark
         id: ftc-auto-park
-        description: Automated parking and leaving for the BIOBUZZ season.
+        description: Finds a route for your robot to park or leave at the end of autonomous.
         url: /docs/ftc-auto-park/
         repository: https://github.com/shlok-k720/FtcAutoPark
         old_anchors: {quick-start: [setup-and-usage], parking-algorithms: [algorithms-and-planners, features], changelog: [versions-and-changelog]}
         chapters:
           - title: Get started
-            topics: [index, modules, installation, quick-start]
-          - title: Field model
-            topics: [waypoints, robot-dimensions, biobuzz-field, obstacles, field-perimeter]
-          - title: Parking and leaving
-            topics: [parking-algorithms, a-star, dijkstra, leaving, loading-zones]
-          - title: Target following
-            topics: [target-routing, weaver-routing, camera-detections, follow-results]
-          - title: Pedro Pathing integration
-            topics: [pose-conversions, pedro-paths, autopark-facade]
+            topics: [index, installation, quick-start]
+          - title: Plan a route
+            topics: [parking-algorithms, leaving, target-routing]
+          - title: Setup
+            topics: [biobuzz-field, autopark-facade]
           - title: Support
             topics: [troubleshooting, changelog]
   - title: Guides

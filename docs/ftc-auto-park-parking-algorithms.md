@@ -3,33 +3,53 @@ layout: page
 library: ftc-auto-park
 topic: parking-algorithms
 permalink: /docs/ftc-auto-park/parking-algorithms/
-title: Choosing a parking algorithm
-description: Compare grid search and a visibility graph on the same scenario.
+title: Parking
+description: Plan a route to a parking spot, or into the loading zone.
 ---
 
-Both park planners implement one interface, so they are interchangeable wherever a `ParkAlgorithm` is taken — `BiobuzzPark.parkPath`, `AutoPark.parkPath`, and `TargetRoutePlanner` all accept either.
+Parking means driving to a spot at the end of autonomous and stopping there. You give the library the spot. It finds a route around the hive bases and flowers.
+
+This page uses the `park` planner from the [quick start]({{ '/docs/ftc-auto-park/quick-start/' | relative_url }}). Set that up first.
+
+## Park at a spot you choose
 
 ```java
-@FunctionalInterface
-public interface ParkAlgorithm {
-    PathResult calculatePathToPark(RobotConfig config, Waypoint start,
-                                   Waypoint end, Obstacle[] obstacles);
-}
+Path toPark = park.parkPath(new Pose(120.0, 72.0, 0.0));
+follower.follow(toPark);
 ```
 
-| Option | How it searches | Best for |
-| --- | --- | --- |
-| [A*]({{ '/docs/ftc-auto-park/a-star/' | relative_url }}) | 24×24 grid A* over the whole field, octile heuristic, line-of-sight verified legs, string-pulling smoothing. | The default. Finds routes through corridors the sparse graph cannot represent. |
-| [Dijkstra]({{ '/docs/ftc-auto-park/dijkstra/' | relative_url }}) | Shortest path in a visibility graph over the start, the goal, and a 3×3 lattice of fixed points. | The algorithm A* replaced. Fewer waypoints, but a corridor can exist in the real field without being represented by the graph. |
+The numbers are the parking spot, in inches, plus which way the robot should face at the end. The route starts from wherever your robot is now.
 
-Both take the raw obstacles and inflate them by the robot's half-diagonal plus clearance (1.0 in by default; pass `clearanceIn` to the constructor to change it). Both return the exact start and goal poses as the first and last waypoints, with intermediate headings pointing toward the next point, and both return an **empty path** when no route exists — start or goal inside the forbidden space, or the goal unreachable. They do not throw on a failed search; the `ftc` wrappers (`BiobuzzPark`, `AutoPark`) translate a short result into `NoRouteException`.
+The library keeps your robot away from obstacles. It treats each obstacle as bigger than it really is — bigger by about half your robot's diagonal, plus 1 inch — so the robot's body does not clip anything on the way past.
 
-## Comparing them
+## Park in the loading zone
 
-Use the same dimensions, raw obstacles, start, and goal for comparison. Inspect the actual segments rather than comparing waypoint counts alone — A* intermediate points sit at cell centres and are smoothed after the search, while Dijkstra legs run between lattice points. Keep a safe fallback for inputs that produce no route; neither search certifies the robot's physical motion.
+The loading zone is the marked area by the wall where your alliance loads game pieces. To park in it, you do not pick the exact spot. The library picks a spot inside the zone for you:
 
-## Limits both share
+```java
+Path toZone = park.parkPathToZone(BiobuzzField.redLoadingZone(), 3.0);
+follower.follow(toZone);
+```
 
-- The field size is a constant in each algorithm (141.5 in), not threaded through `ParkAlgorithm`. On a different field the grid and lattice would need the size passed in.
-- Neither planner knows about the field walls as obstacles — the walls are a bounds, and the park legs no longer plan outside the real boundary.
-- A route is a sequence of centre poses. It says nothing about whether the follower can track it, or about mechanisms extending past the footprint.
+Use `BiobuzzField.redLoadingZone()` for red or `BiobuzzField.blueLoadingZone()` for blue. The `3.0` is how far inside the zone the robot should end up, in inches. Start with `3.0` and change it if the robot stops too far in or not far enough.
+
+Two things to know:
+
+- The zone is narrower than most robots, so the whole robot may not fit inside it. The library gets as much of the robot in as fits. That is expected, not a bug.
+- If your robot is already in the zone, `parkPathToZone` throws an error instead of giving you a route. That means there is nothing to do — you are already parked.
+
+The loading-zone code is not in a release yet. It only exists in the library's source code for now.
+
+## When there is no route
+
+If no route exists, `parkPath` throws an error called `NoRouteException` instead of returning a path. This usually means the parking spot is inside an obstacle, or too close to one for a robot your size. Move the spot and try again. Always be ready for this error, so your autonomous does not crash if it happens in a match.
+
+## Which planner it uses
+
+By default the library uses a planner called A*. It is the one you want. There is an older planner called Dijkstra. It sometimes cannot find a route that exists, so only use it if you have a reason to. To use it, pass it as an extra argument:
+
+```java
+Path toPark = park.parkPath(new Pose(120.0, 72.0, 0.0), new DijkstraParkAlgorithm());
+```
+
+Next, learn how to [leave the starting wall]({{ '/docs/ftc-auto-park/leaving/' | relative_url }}) at the start of autonomous.

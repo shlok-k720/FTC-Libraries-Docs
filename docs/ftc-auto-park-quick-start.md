@@ -3,64 +3,79 @@ layout: page
 library: ftc-auto-park
 topic: quick-start
 permalink: /docs/ftc-auto-park/quick-start/
-title: Plan a first route
-description: Verify a BIOBUZZ parking route on the JVM before using a follower.
+title: Plan your first route
+description: Plan one parking route and hand it to Pedro Pathing.
 ---
 
-Run this inside a method or test in the source project's `core` module. It uses illustrative robot dimensions and field coordinates, not a match setup.
+This page plans one parking route: your robot drives to a parking spot, going around the obstacles. It uses Pedro Pathing to drive. Pedro Pathing is a separate library that drives your robot along a path — a path is the route, in the form Pedro understands. If you do not use Pedro Pathing, this example will not work for you.
+
+One thing to know: the `AutoPark` class used here is not in a release yet. It only exists in the library's source code for now. See [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}).
+
+## Step 1: Tell the library how big your robot is
+
+Measure your robot, then add this code where you set up your OpMode. Change `17.0` to your robot's real width and length, in inches:
 
 ```java
-import com.rmsftc.autopark.algorithms.AStarParkAlgorithm;
-import com.rmsftc.autopark.sample.BiobuzzField;
-import com.rmsftc.autopark.util.PathResult;
 import com.rmsftc.autopark.util.RobotConfig;
-import com.rmsftc.autopark.util.Waypoint;
 
-// Inside a test method:
 RobotConfig robot = new RobotConfig();
 robot.setBotWidth(17.0);
 robot.setBotLength(17.0);
-Waypoint start = new Waypoint(24.0, 72.0, 0.0);
-Waypoint goal = new Waypoint(120.0, 72.0, 0.0);
-PathResult result = new AStarParkAlgorithm()
-        .calculatePathToPark(robot, start, goal, BiobuzzField.obstacles());
-
-for (Waypoint waypoint : result.getPath()) {
-    System.out.println(waypoint);
-}
 ```
 
-Inspect the first and last waypoints, then plot the segments against the field. An empty route is a planning failure; do not pass it to a follower. For a robot, replace the example dimensions and obstacle set with the configured ones, including whether the preset should treat the midline as an obstacle — in autonomous use `BiobuzzField.allObstacles(true)` instead of `obstacles()`.
+The library uses the size to keep your robot from hitting obstacles. If the size is wrong, the route may pass too close to things.
 
-## The same route as a Pedro path
+## Step 2: Set up the planner
 
-The `ftc` module's static helpers do the same plan and convert it in one call. Pass the resulting path to your own `Follower`; constructing that follower remains your responsibility.
-
-```java
-import com.pedropathing.math.Pose;
-import com.pedropathing.paths.Path;
-import com.rmsftc.autopark.ftc.BiobuzzPark;
-import com.rmsftc.autopark.util.RobotConfig;
-
-// A* park path on the BIOBUZZ field, as a single Pedro path.
-Path toPark = BiobuzzPark.parkPath(robot, new Pose(24.0, 72.0, 0.0),
-        new Pose(120.0, 72.0, 0.0));
-follower.follow(toPark);
-// Park completion check: follower.atParametricEnd()
-```
-
-`BiobuzzPark.parkPath` throws `NoRouteException` when there is no route. The Dijkstra variant is the same call with a fourth argument, `new DijkstraParkAlgorithm()`.
-
-## The facade version
-
-`AutoPark` (unreleased on `main`) holds the config, algorithms, obstacles, and a pose supplier, so repeated calls do not repeat the setup:
+Add this after Step 1:
 
 ```java
 import com.rmsftc.autopark.ftc.AutoPark;
 
-AutoPark park = AutoPark.biobuzz(() -> currentPose, robot); // currentPose from your localizer
-Path toPark = park.parkPath(new Pose(120.0, 72.0, 0.0)); // from the current pose
-Path leave = park.leavePath();
+AutoPark park = AutoPark.biobuzz(() -> currentPose, robot);
 ```
 
-`AutoPark.biobuzz` is the BIOBUZZ preset: A* park, LeaveZone leave, `TargetRoutePlanner` follow, on the 141.5×141.5 field with its 3 in perimeter and hive/flower obstacles — without the midline, so pass `BiobuzzField.allObstacles(true)` via the full constructor if an autonomous route must stay on one side. See the [AutoPark facade]({{ '/docs/ftc-auto-park/autopark-facade/' | relative_url }}) for the full method list.
+`currentPose` is where your robot is right now. A pose is a place on the field plus which way the robot faces. Your Pedro Pathing setup already tracks this — use that value. The `() -> currentPose` part means "ask for the current pose whenever you need it," so the planner always uses the newest position.
+
+`biobuzz` means the planner is already set up for the BIOBUZZ field, with its obstacles. You do not set up the field yourself.
+
+## Step 3: Ask for a parking route
+
+When you want to park, add this:
+
+```java
+import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
+
+Path toPark = park.parkPath(new Pose(120.0, 72.0, 0.0));
+```
+
+The numbers are the parking spot: `120.0` and `72.0` are inches on the field, and `0.0` is which way the robot should face at the end. Change them to your parking spot.
+
+The route starts from wherever your robot is now. You do not pass the start.
+
+## Step 4: Drive the route
+
+Give the path to your Pedro Follower. The Follower is the part of Pedro Pathing that drives the robot along a path:
+
+```java
+follower.follow(toPark);
+```
+
+Keep running your Follower in your loop the way you already do with Pedro Pathing. To check whether the robot has arrived, use:
+
+```java
+follower.atParametricEnd()
+```
+
+It returns `true` when the robot reaches the end of the path.
+
+## Check it worked
+
+Run it on the robot, or first check the route on paper: the robot should drive to the parking spot without crossing a hive base or a flower.
+
+## Common mistake
+
+If `parkPath` throws an error called `NoRouteException`, it means no route exists. Usually the parking spot is inside an obstacle, or too close to one for a robot your size. Move the parking spot and try again.
+
+Next, learn more about [parking]({{ '/docs/ftc-auto-park/parking-algorithms/' | relative_url }}), including parking in the loading zone.

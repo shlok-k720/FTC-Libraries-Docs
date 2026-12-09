@@ -3,13 +3,13 @@ layout: page
 library: ftcutils
 topic: daemons
 permalink: /docs/ftcutils/daemons/
-title: Daemons
-description: Register loop tasks and understand ClockManager timing.
+title: Daemons and timing
+description: Run code every loop, and measure how long your loop takes.
 ---
 
-A daemon is a loop task: a method the robot calls once per loop, discovered by annotation rather than wired by hand. `DaemonManager` discovers methods annotated with `@FTCDaemon` through Sloth (frozenmilk's Sinister scanner). Discovery order is unspecified; do not rely on one daemon being found before another.
+A daemon is a piece of code that runs once per loop. You mark a method, and it becomes a daemon. This is useful for jobs that must happen every loop, like updating a clock.
 
-## Writing a daemon
+## Step 1: Mark a method
 
 ```java
 import com.rmsftc.utils.ftc.daemons.FTCDaemon;
@@ -17,46 +17,60 @@ import com.rmsftc.utils.ftc.daemons.FTCDaemon;
 public class MyTasks {
     @FTCDaemon
     public static void updateShooter() {
-        // runs once per loop, once registered and invoked (see below)
-    }
-
-    @FTCDaemon(name = "telemetry-push")
-    static void pushTelemetry() {
-        // ...
+        // this runs once per loop
     }
 }
 ```
 
-`@FTCDaemon` (`com.rmsftc.utils.ftc.daemons.FTCDaemon`) is a runtime method annotation with one optional element: `name()`, defaulting to `""` (the method name is used when no name is given). A daemon method must be **static, take no arguments, and return `void`** — the scanner throws `IllegalArgumentException` if it is not static, has parameters, or returns anything other than `void` / `Void`. `v0.1.2` fixed the scanner rejecting Java methods declared with primitive `void` (it had compared the return type against boxed `Void.class`). The method does not have to be `public`: the scanner calls `setAccessible(true)`, so a package-private or private static method registers too.
+The method must be `static`, take no arguments, and return `void`. If it is not, it will not register and you will get an error.
 
-`Daemon` (`com.rmsftc.utils.ftc.daemons.Daemon`) is the functional interface a registered daemon is invoked through: one method, `execute()`. `DaemonManager.RegisteredDaemon` holds the daemon's `name`, a generated 6-character nano-ID `id` (jnanoid), and the `daemon` that invokes the method reflectively (wrapping failures in a `RuntimeException`).
+## Step 2: Run the daemons each loop
 
-## Registration — what `DaemonManager` does and does not do
+This part is important: marking a method does not run it. Nothing runs your daemons for you. You must run them yourself, once per loop:
 
-`DaemonManager` (`com.rmsftc.utils.ftc.DaemonManager`) is the registry of `@FTCDaemon` methods found by the Sloth scanner. Its `DaemonFinder` is a Sinister `Scanner` (narrow search) whose `scan(ClassLoader, Class)` picks out the annotated methods of each scanned class, validates them, and appends a `RegisteredDaemon` to the registry.
+```java
+import com.rmsftc.utils.ftc.DaemonManager;
 
-| Member | Behavior |
-| --- | --- |
-| `DaemonManager.unmodifiable()` | All registered daemons, in scan order (Sloth scan order × `Class.getDeclaredMethods()` order). The order is **unspecified and can change between runs — there is no priority API**. Consumers that need a deterministic order must sort by name themselves. |
-| `DaemonManager.getDaemon(String id)` | The registered daemon with that nano-ID, or `null`. |
-| `DaemonManager.DaemonFinder.INSTANCE` | The scanner instance to hand to Sinister. |
+// once per loop:
+DaemonManager.unmodifiable().forEach(d -> d.daemon.execute());
+```
 
-Three things the registry does **not** do:
+If you skip this step, your daemons never run, and nothing will tell you. This is the most common reason a daemon "does nothing."
 
-- **It does not run your daemons.** Nothing in the library calls `RegisteredDaemon.daemon.execute()`. The consumer must iterate `DaemonManager.unmodifiable()` once per loop and call `execute()` on each daemon it wants to run. (This is the gap the upstream README leaves open: it says `DaemonManager` registers `@FTCDaemon` methods via a Sinister scan and that `ClockManager` is "the classic daemon usage", but it does not show how a consumer app triggers the scan or runs the registered daemons in its own OpMode. Verify `ClockManager.getDtSeconds()` returns a nonzero `dt` in your OpMode before relying on it.)
-- **Registration is not deduplicated.** Scanning a class twice registers its daemons twice, and they will then run twice per loop if you iterate the registry.
-- **There is no priority or ordering API.** If one daemon must run before another, sort the list yourself (for example, by name) before executing it.
+The daemons run in no particular order. If one must run before another, sort them by name yourself before running them.
 
-## `ClockManager` — the built-in daemon
+## Measure how long your loop takes
 
-`ClockManager` (`com.rmsftc.utils.ftc.daemons.ClockManager`) is an example daemon that snapshots time and exposes elapsed seconds. It holds one static `Clock` for the whole robot (defaults to `Clock.SYSTEM`, swappable with `setClock(Clock)` — for example a fake clock in tests; `setClock` also calls `reset()`), and its `@FTCDaemon` method `daemon()` snapshots the clock and updates `dt` since the previous loop. The first run after a reset reports a `dt` of zero.
+Many helpers need to know how long your loop took. This is often called `dt`, short for "change in time." FTCUtils has a built-in daemon that measures it for you, called `ClockManager`.
 
-| Method | Behavior |
-| --- | --- |
-| `ClockManager.daemon()` | The `@FTCDaemon` method: snapshots the clock, updates `dt`. Runs only when the consumer executes the registered daemons (see above). |
-| `getTime()` / `getDt()` | The time snapshot / interval from the most recent `daemon()` run, as `NumericalValue<TimeUnit>`. |
-| `getTimeSeconds()` / `getDtSeconds()` | The same values as `double` seconds. |
-| `getClock()` / `setClock(Clock)` | The current time source / swaps it (and resets). |
-| `reset()` | Forgets the previous snapshot; the next daemon run reports `dt = 0`. |
+Once your daemons are running each loop (Step 2 above), read the loop time like this:
 
-If `ClockManager` is not discovered, verify the Sloth dependency and registration before trusting its timing in a control loop — and check the simpler cause first: `getDtSeconds()` returns `0` until `daemon()` has actually run at least twice, so a `dt` stuck at zero usually means the registered daemons are not being executed each loop, not that discovery failed. See [Clocks and elapsed time]({{ '/docs/ftcutils/clocks/' | relative_url }}) for the pure-JVM equivalent, `Clock.Helper`.
+```java
+import com.rmsftc.utils.ftc.daemons.ClockManager;
+
+double dtSeconds = ClockManager.getDtSeconds();
+```
+
+This is the time since the last loop, in seconds. Pass it to the helpers that ask for it, like motor `update(dtSeconds)`.
+
+If `getDtSeconds()` always gives you 0, your daemons are not running. Go back to Step 2. The very first loop also gives 0, which is normal — there is no previous loop to measure from yet.
+
+## Measure time yourself
+
+If you do not want daemons, you can measure loop time with a clock helper instead:
+
+```java
+import com.rmsftc.utils.Clock;
+
+Clock.Helper helper = new Clock.Helper(Clock.SYSTEM);
+
+// once per loop:
+helper.update();
+double dtSeconds = helper.dtSeconds();
+```
+
+Make the helper once, where you set up your OpMode. Then call `update()` once per loop and read `dtSeconds()`. The first loop gives 0.
+
+`Clock.SYSTEM` is the robot's clock. `Clock.SYSTEM.nowSeconds()` gives you the current time in seconds, which is handy for measuring how long something took: read it before, read it after, subtract.
+
+Next, if something is not working, check [Troubleshooting]({{ '/docs/ftcutils/troubleshooting/' | relative_url }}).

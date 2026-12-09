@@ -3,47 +3,35 @@ layout: page
 library: ftc-auto-park
 topic: leaving
 permalink: /docs/ftc-auto-park/leaving/
-title: Leaving a wall
-description: Move the footprint clear without treating leave planning as obstacle avoidance.
+title: Leaving the starting wall
+description: Move your robot away from the wall it started against.
 ---
 
-`LeaveZoneAlgorithm` (`com.rmsftc.autopark.leave.algorithms.LeaveZoneAlgorithm`) implements `LeaveAlgorithm` — "Leave" (the robot scores by moving away from the field wall it started against), ported from the 20373 codebase's `LeaveZone`. The hardcoded 144×144 field and 3 in margin of the original are replaced by the `FieldPerimeter` the caller passes in.
+At the start of autonomous, your robot sits against a wall. Leaving means moving away from that wall so the robot no longer touches it. This library finds the shortest move that does that.
+
+This page uses the `park` planner from the [quick start]({{ '/docs/ftc-auto-park/quick-start/' | relative_url }}). Set that up first.
+
+## Leave the wall
 
 ```java
-@FunctionalInterface
-public interface LeaveAlgorithm {
-    PathResult calculatePathToLeave(RobotConfig config, Waypoint start,
-                                    FieldPerimeter fieldPerimeter);
-}
-
-PathResult result = new LeaveZoneAlgorithm()
-        .calculatePathToLeave(config, start, BiobuzzField.perimeter());
+Path leave = park.leavePath();
+follower.follow(leave);
 ```
 
-## What it does
+That is all. The route starts from wherever your robot is now.
 
-The leave target is the shortest move that stops touching: the centre projected (clamped per axis) into the clear region — the rectangle where the footprint clears the wall buffer. A robot against one wall slides straight out from it; a robot in a corner moves diagonally to the corner of the clear region. **Heading is preserved**; only the centre moves.
+What the move looks like:
 
-If the footprint is already clear, the core result contains only the start point — it does not require a move. That is not an error at the core level, but the `ftc` wrappers treat it as one: `BiobuzzPark.leavePath` and `AutoPark.leavePath` throw `NoRouteException` ("Robot is already clear of the walls ...; nothing to leave") when the result has fewer than 2 waypoints.
+- Against one wall, the robot slides straight out from the wall.
+- In a corner, the robot moves diagonally, away from both walls.
+- The robot keeps facing the same way. Only its position changes.
 
-## Helpers
+## If the robot is already clear
 
-The algorithm exposes the wall rule directly, so you can test a pose without planning:
+If your robot is already away from every wall, `leavePath` throws an error instead of giving you a route. That means there is nothing to do. Be ready for this error so your autonomous does not crash.
 
-```java
-LeaveZoneAlgorithm leave = new LeaveZoneAlgorithm();
-double gap = leave.distanceToNearestWall(config, pose, perimeter);
-// Positive while clear, 0 with the edge on the wall, negative if the footprint crosses it.
-boolean touching = leave.isTouchingWall(config, pose, perimeter);
-// True when the footprint edge is strictly within the perimeter's buffer of any wall.
-Waypoint target = leave.leaveTarget(config, pose, perimeter);
-// Nearest centre pose that is not touching any wall (same heading); the input pose if already clear.
-```
+## One warning
 
-The clear region is `minX + botWidth/2 + buffer` to `maxX − botWidth/2 − buffer` in x, and the same with `botLength` in y — note the axis assignment here (`botWidth` along x) is the opposite of `ParkZone`'s (`botLength` along x). For a square robot the two agree; see [Robot dimensions]({{ '/docs/ftc-auto-park/robot-dimensions/' | relative_url }}).
+Leaving only thinks about walls. It does not check for obstacles near the wall, like a flower. Before you run it in a match, check that nothing is in the way of the move, especially from a corner, where the move is longest.
 
-## Pitfalls
-
-- Leave planning is **not** obstacle avoidance. The algorithm takes a perimeter, not obstacles — it knows nothing about a hive base or flower near the starting wall. Check the intended motion against objects near the wall before following it.
-- Test wall, corner, and already-clear starts separately. A corner start moves diagonally, which is the longest leave motion and the most likely to meet an obstacle.
-- The leave path is at most two waypoints (start, target). Convert it with `ParkPaths` or the `ftc` helpers; do not expect a smoothed multi-leg route.
+Next, learn how to [drive through a list of targets]({{ '/docs/ftc-auto-park/target-routing/' | relative_url }}).

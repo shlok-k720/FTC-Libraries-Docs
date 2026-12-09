@@ -3,43 +3,47 @@ layout: page
 library: ftc-auto-park
 topic: biobuzz-field
 permalink: /docs/ftc-auto-park/biobuzz-field/
-title: BIOBUZZ field preset
-description: Select the obstacle list and bounds for the 141.5-inch season model.
+title: Field and robot size
+description: Set your robot's size. The BIOBUZZ field is already set up.
 ---
 
-`BiobuzzField` (`com.rmsftc.autopark.sample.BiobuzzField`) is the season preset for the real 141.5-by-141.5-inch BIOBUZZ field, matching the 20373 codebase after its December 5, 2026 migration from the 144-inch model (`6e9ff80`). Two constants anchor it:
+Every route depends on two things: how big your robot is, and where things are on the field. You set the robot size. The field is already set up for BIOBUZZ.
+
+## Set your robot's size
+
+Measure your robot, then set its width and length in inches:
 
 ```java
-public static final double FIELD_SIZE_INCHES = 141.5;
-public static final double MIDLINE_X_INCHES = FIELD_SIZE_INCHES / 2.0; // 70.75
+RobotConfig robot = new RobotConfig();
+robot.setBotWidth(17.0);
+robot.setBotLength(17.0);
 ```
 
-The alliances split west/east, so the midline is vertical: the red hive goals sit west (x 58.75), the blue ones east (x 82.75), the red loading zone is west, and the blue one east.
+Change `17.0` to your real measurements. If you do not set them, the library assumes 18 by 18 inches, which may not be your robot.
 
-## Obstacles
+Two rules:
 
-`obstacles()` returns the raw footprints — the park algorithms inflate them for the robot, so pass them as-is:
+- You can set each one only once. Setting it a second time throws an error. If your robot changes size, make a new `RobotConfig`.
+- Measure the robot as it will be while driving the route. If your intake sticks out during the route, include it. The library only knows the rectangle you give it — it does not know about arms or intakes moving.
 
-| Obstacle | Rect (minX, minY, maxX, maxY) |
-| --- | --- |
-| West hive base | 43.75, 50.0, 49.75, 94.0 |
-| East hive base | 91.75, 50.0, 97.75, 94.0 |
-| West flower | 0.0, 45.0, 4.9, 51.0 |
-| North flower | 45.0, 136.6, 51.0, 141.5 |
-| East flower | 136.6, 93.0, 141.5, 99.0 |
-| South flower | 93.0, 0.0, 99.0, 4.9 |
+## The field
 
-The hive bases are centred on the field centre (70.75 ± 24 in), per Shlok — in the 144 frame the wall-based and centre-based rules agreed, in the 141.5 frame they diverge by 1.25 in and the centre rule wins. The flowers sit flush against the perimeter walls with their 4.9 in depth unchanged, so the north and east flowers moved with the boundary when the field shrank.
+The BIOBUZZ field in this library is 141.5 by 141.5 inches. Positions are measured in inches from one corner of the field: `x` grows to the east, `y` grows to the north. A heading of `0` faces east, and headings are in radians, not degrees. For example, facing north is about `1.57`, not `90`.
 
-## Midline
+Use the same measurements everywhere: your robot's position, your targets, and your parking spots must all use this system. If your robot's position comes from Pedro Pathing, it already does.
 
-`midline()` is a 1 in wide rect centred on x = 70.75, running the full height of the field. It is a plain obstacle, so the planners inflate it like any other — a dead band of roughly ±14 in around x = 70.75 in autonomous. Whether it should become a bounds like the walls is an open question in the upstream code.
+One trap: when the library prints a place for you to read, it shows the heading in degrees. Do not copy that number back into your code — your code needs radians.
 
-`allObstacles(auto)` returns hives + flowers, plus the midline when `auto` is true. In teleop the robot may cross to the other side, so the midline is left out. The perimeter is never in this list: the field is a bounds, not an obstacle — the follow planners clamp the route inside it instead of inflating a wall obstacle, which used to block every start and target within ~14 in of a wall.
+## Obstacles are already set up
 
-## Perimeter and zones
+An obstacle is a place the robot must not drive through. The BIOBUZZ setup already includes both hive bases and all four flowers. You do not add them yourself, and you pass them to the planner exactly as they are — the library makes them bigger on its own to fit your robot, as explained in [Parking]({{ '/docs/ftc-auto-park/parking-algorithms/' | relative_url }}).
 
-- `perimeter()` — the 141.5×141.5 field with the default 3 in wall margin. `perimeter(buffer)` takes a custom buffer. See [Field perimeter]({{ '/docs/ftc-auto-park/field-perimeter/' | relative_url }}).
-- `redLoadingZone()` — x 0–12, y 96–120 (12×24, west-wall anchored). `blueLoadingZone()` — x 129.5–141.5, y 21.5–45.5, the point-mirror of red in the 141.5 frame, matching the live 20373 code exactly. See [Loading-zone targets]({{ '/docs/ftc-auto-park/loading-zones/' | relative_url }}).
+The walls are not obstacles. The library keeps routes inside the field on its own. Do not add wall rectangles yourself.
 
-Pass the obstacle set appropriate to the routine instead of assuming every helper includes the same obstacles. Do not reuse this preset for a different field without checking its measurements and the planners' assumptions — the A* grid and Dijkstra lattice are built for this field size.
+## The middle line in autonomous
+
+In autonomous, your robot must stay on your alliance's side of the field. The middle line is at `x = 70.75`. The planner can treat it as an obstacle so routes stay on your side — but the simple setup from the [quick start]({{ '/docs/ftc-auto-park/quick-start/' | relative_url }}) does not include it, so a route could cross the middle. If that matters for your autonomous, read the warning in [Use with Pedro Pathing]({{ '/docs/ftc-auto-park/autopark-facade/' | relative_url }}).
+
+This field setup is only for BIOBUZZ. Do not use it for a different field without checking every measurement.
+
+Next, see how to [use the routes with Pedro Pathing]({{ '/docs/ftc-auto-park/autopark-facade/' | relative_url }}).

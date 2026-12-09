@@ -4,47 +4,49 @@ library: ftc-auto-park
 topic: installation
 permalink: /docs/ftc-auto-park/installation/
 title: Installation
-description: Check publication status and run the planner from source.
-toc:
-  - title: Run the source build
-    anchor: run-the-source-build
-  - title: Add a published artifact
-    anchor: add-a-published-artifact
+description: Add FtcAutoPark to your FTC project.
 ---
 
-> **Publication status (verified 2026-12-06):** the project's changelog records `0.1.0` and `gradle.properties` sets `VERSION_NAME 0.1.0`, but the GitHub repository has **no tags and no releases** — the `v0.1.0` tag has not been pushed yet. The JitPack coordinates below do **not** resolve until it is. Do not paste a `0.1.0` coordinate into TeamCode assuming it will resolve. Check the upstream [tags](https://github.com/shlok-k720/FtcAutoPark/tags), [releases](https://github.com/shlok-k720/FtcAutoPark/releases), and [JitPack builds](https://jitpack.io/#shlok-k720/FtcAutoPark) first. The Mac Gradle build that would confirm the release is also still open.
+> **Not released yet.** There is no `v0.1.0` release to download, so the lines below will not work yet. They will work once the release is published. You can check the [tags](https://github.com/shlok-k720/FtcAutoPark/tags), [releases](https://github.com/shlok-k720/FtcAutoPark/releases), and [JitPack builds](https://jitpack.io/#shlok-k720/FtcAutoPark) to see if it is out. Until then, you can only run the library from its source code, explained at the end of this page.
 
-## Run the source build
+## Step 1: Add the download location
 
-Until a tag exists, run the library from source. Clone the [FtcAutoPark repository](https://github.com/shlok-k720/FtcAutoPark) and open it in Android Studio with JDK 17 (AGP 8.7 requires it) and Android SDK 34 installed. From the library project root:
+Open `build.dependencies.gradle` and add this line inside the `repositories { }` block:
+
+```groovy
+maven { url 'https://jitpack.io' }
+```
+
+## Step 2: Add the library
+
+Open `TeamCode/build.gradle` and add this line inside the `dependencies { }` block:
+
+```groovy
+implementation 'com.github.shlok-k720.FtcAutoPark:ftc:0.1.0'
+```
+
+This one line brings in everything, including the part that plans routes. You do not need to add anything else.
+
+Two things you do **not** need to add:
+
+- Pedro Pathing comes with the library (version 3.0.2). Do not add the Dairy Foundation download location for it — that is for a different library.
+- The FTC SDK is already in your robot project.
+
+## Step 3: Sync
+
+Click **Sync Now** in the blue banner at the top of Android Studio, or click the Gradle elephant icon in the top right corner. Wait for it to finish.
+
+That's it. If the sync ends with no red errors, it worked. Next, [plan your first route]({{ '/docs/ftc-auto-park/quick-start/' | relative_url }}).
+
+## Running it from source instead
+
+Until the release is out, you can run the library's own tests from its source code:
+
+1. Clone the [FtcAutoPark repository](https://github.com/shlok-k720/FtcAutoPark) and open it in Android Studio. You need JDK 17 and Android SDK 34 installed.
+2. Run this command from the project folder:
 
 ```sh
 ./gradlew :core:test :ftc:testDebugUnitTest
 ```
 
-Use `:core:test` for the JVM planner tests; add `:ftc:testDebugUnitTest` when checking Pedro integration. You can also try the [quick-start example]({{ '/docs/ftc-auto-park/quick-start/' | relative_url }}) in a test in the source project.
-
-## Add a published artifact
-
-Once a tag is pushed and JitPack has built it, add JitPack to your dependency repositories and use the group `com.github.shlok-k720.FtcAutoPark`:
-
-```kotlin
-dependencies {
-    implementation("com.github.shlok-k720.FtcAutoPark:core:0.1.0")
-    implementation("com.github.shlok-k720.FtcAutoPark:ftc:0.1.0")
-}
-```
-
-Use `core` for JVM planning and `ftc` in TeamCode for Pedro paths. The `ftc` module's Pedro core dependency (`com.pedropathing:core:3.0.2`) resolves from **Maven Central** — do not add the dairy repository for it; that repository is for Sloth (via Pedro AutoTune / FTCUtils), which this library does not depend on. FTC SDK dependencies come from the consuming robot app: the `ftc` module compiles against FTC SDK 12.0.0 as `compileOnly`, so your robot project must already provide the SDK.
-
-Compare the versions below with your robot project before depending on a release, and [install Pedro for your hardware](https://pedropathing.com/docs/pathing/installation) if it is not already configured.
-
-| Component | Version |
-| --- | --- |
-| FtcAutoPark `VERSION_NAME` | `0.1.0` (group `com.github.shlok-k720.FtcAutoPark`) |
-| Pedro Pathing core | 3.0.2 |
-| FTC SDK | 12.0.0 (compileOnly) |
-| JTS | 1.20.0 |
-| Gradle / AGP / Kotlin / Java | 8.9 / 8.7.0 / 2.1.20 / 1.8 |
-| Tests | JUnit 5.10.0 |
-| Android | compileSdk 34, minSdk 24 |
+If the tests pass, the library works on your computer.

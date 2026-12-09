@@ -3,41 +3,29 @@ layout: page
 library: behavior-architectures
 topic: behavior-trees
 permalink: /docs/behavior-architectures/behavior-trees/
-title: Behavior-tree lifecycle
-description: Tick the root and distinguish running, success, and failure.
+title: Behavior trees
+description: Let your robot keep checking a list of choices, from most important to least.
 ---
 
-Use `BehaviorNode` to model work that can run over multiple loops. `RUNNING` asks the parent to tick again, `SUCCESS` reports that the goal was met, and `FAILURE` lets the parent choose an alternative or report failure. Do not return success merely because work started.
+A behavior tree is a list of choices your robot checks from the top, once per loop. The first choice that can run, runs. For example: "if a ball is ready, shoot; otherwise, keep intaking." Because the list is checked again every loop, a more important choice can take over as soon as it becomes possible.
 
-Call `tick()` on the root once per loop unless `ArchitectureManager` owns it. Nodes can be invalidated before they finish. Include cleanup in the node's end behavior so a branch that loses priority stops the work it began.
+Use a behavior tree when the decision is the hard part. If your robot just does steps in a fixed order, a [state machine]({{ '/docs/behavior-architectures/state-machines/' | relative_url }}) is simpler.
 
-## `NodeStatus`
+## The three answers
 
-Every node ticks to a `NodeStatus`:
+Every part of a tree, called a node, gives one of three answers each loop:
 
-| Status | Meaning |
-| --- | --- |
-| `RUNNING` | Still in progress; tick me again next loop. |
-| `SUCCESS` | The goal was met. |
-| `FAILURE` | The goal was not met; the parent should try something else or report failure. |
+- `RUNNING` — "I am still working. Ask me again next loop."
+- `SUCCESS` — "I did it."
+- `FAILURE` — "I could not do it. Try something else."
 
-`isTerminal()` is `true` for `SUCCESS` or `FAILURE`; `isRunning()` is `true` only for `RUNNING`.
+Do not answer `SUCCESS` just because work started. If a motor is still moving toward its target, the answer is `RUNNING` until it gets there.
 
-## The `BehaviorNode` lifecycle
+## Build a small tree
 
-`BehaviorNode` (`com.rmsftc.bttree`) is the base type; every node takes a `name` and a `Blackboard`. Its lifecycle is `onStart()` → `onTick()` → `onEnd()`:
+The easiest way is through the manager, which also runs the tree for you every loop. See [Run everything together]({{ '/docs/behavior-architectures/architecture-manager/' | relative_url }}) for setting up the manager.
 
-- `onStart()` runs once per activation, the first time the node is ticked.
-- `onTick()` runs every loop while the node is active and returns the `NodeStatus`.
-- `onEnd()` runs once when the node finishes (`SUCCESS` or `FAILURE`) or is invalidated.
-
-`tick()` drives that cycle: on the first tick of an activation it calls `onStart()`, then `onTick()`; when `onTick()` returns anything but `RUNNING`, it calls `onEnd()` and the node is finished. A finished node starts fresh when ticked again — composites that reset state in `onStart()` (sequence, timeout, reactive selector) actually reset on reuse — so `reset()` is optional between runs. `reset()` returns a node to its never-ticked state (aborting it first if it is running); composites override it to reset their children as well.
-
-`invalidate()` aborts a running node: it sets the status to `FAILURE`, calls `onEnd()`, and marks the node not-started. It is a no-op on a node that is not started, so aborting an already-finished child does not call `onEnd()` a second time or flip its finished result to `FAILURE`. That guard is what makes parent cleanup safe: a parent can invalidate a child without knowing whether the child already finished.
-
-## Building trees
-
-Trees are built with the builders in `com.rmsftc.ftc.Trees` (Kotlin DSL or Java builder), or through `ArchitectureManager.tree { }`, which registers the tree to be ticked by `tickAll()`. The root is always a `ReactiveSelectorNode` named `"Root"`. The DSL offers `sequence`, `selector` (a reactive selector — `reactiveSelector` is the same node under its explicit name), `fallback`, `condition`, `action`, `parallel`, `inverter`, `succeeder`, `retry`, `repeat`, `waitMs`, and `onCallbackTriggered`. Decorators wrap exactly one child — the block form requires the block to build a single node, so wrap several nodes in `sequence()` first.
+This example is in Kotlin, which is how trees are usually written:
 
 ```kotlin
 import com.rmsftc.bttree.NodeStatus
@@ -64,20 +52,43 @@ val tree = Trees.KotlinBuilder.rootTree(blackboard) {
 tree.tick()
 ```
 
-A node's `onStart()` runs once per activation, `onTick()` every loop while active, and `onEnd()` when it finishes or is invalidated.
+Read it top to bottom:
 
-## Debugging a tree
+1. `sequence` means "do these in order." If any part fails, the sequence fails and the rest do not run.
+2. `condition` is a yes-or-no test. Here it checks whether a target has been stored. If there is no target, the sequence fails right away and the robot does not drive.
+3. `action` is work that takes time. `start` runs once when the action begins. `tick` runs once per loop and answers `RUNNING` until the robot arrives, then `SUCCESS`. `end` runs when the action finishes or is stopped, so the drivetrain stops either way.
 
-- `tree.toTreeString()` prints the tree with each node's name, type, and current status — one indented line per node — for telemetry or logcat while debugging.
-- `children()` returns a node's direct children (empty for leaves); `forEachNode(action)` walks the node and then, depth-first, every descendant.
-- `node.status` is the last tick's result, or `null` if the node was never ticked (shown as `NONE` in the tree string).
+The blackboard in this example is a shared place to store values. One part of your code stores a value with a name, like `"target"`, and another part reads it later.
 
-## `onCallbackTriggered`: the interceptor
+If the manager runs your tree, do not also call `tree.tick()` yourself. The tree would run twice per loop.
 
-`onCallbackTriggered(name, key, callback) { ... }` registers a blackboard callback at build time and adds the block's sequence as a child. The callback fires on `Blackboard.set()` even while an earlier branch is `RUNNING` and this branch is not being ticked — for example, `drive.stop()` when `target_stolen` is set mid-drive. It stays registered for the lifetime of the blackboard, so build a tree once per blackboard, or call `Blackboard.clearAll()` / `deregisterCallback()` before rebuilding on the same blackboard, or callbacks will accumulate on rebuilds.
+## The common node types
 
-## Pitfalls
+- `condition("name") { ... }` — a yes-or-no test. It never moves a mechanism. It only checks.
+- `action(name, start, tick, end)` — work that takes time, as above. Always stop motors in `end`, not only when the work succeeds, because a more important branch can stop this action early.
+- `sequence("name") { ... }` — do the children in order. Stop and fail if any child fails.
+- `selector("name") { ... }` — try the children in order, most important first, and re-check from the top every loop. If a more important child becomes possible while a less important one is running, the running one is stopped and the important one takes over.
+- `fallback("name") { ... }` — like a selector, but once a child is running, it keeps running. A more important child becoming possible does not interrupt it.
+- `parallel("name", policy) { ... }` — run the children at the same time. The policy says what counts as success. For example, succeed only if every child succeeds, or succeed if any one child succeeds. One child that keeps answering `RUNNING` holds the whole parallel node at `RUNNING`, so give stuck work a time limit.
+- `retry("name", attempts) { ... }` — if the child fails, try again, up to the number of attempts you give.
+- `repeat("name", times) { ... }` — run the child again each time it succeeds, until it has succeeded the number of times you give. One failure ends it.
+- `inverter("name") { ... }` — flip the answer: success becomes failure, and failure becomes success.
+- `succeeder("name") { ... }` — turn failure into success. Do not put this around a check that must pass, or your robot will carry on as if the check passed when it did not.
 
-- **Do not return `SUCCESS` merely because work started.** A node that starts a mechanism and returns `SUCCESS` in the same tick tells its parent the goal is met. Return `RUNNING` until the goal is actually reached.
-- **Put cleanup in `onEnd`, not after the success path.** A branch that loses priority is invalidated, and invalidation calls `onEnd()` — that is the only cleanup guaranteed to run. A node whose `end` callback stops a motor is safe; a node that stops the motor only when it returns `SUCCESS` is not.
-- **Do not tick a tree in two places.** If the manager owns it, `tickAll()` ticks it; ticking it again in the OpMode loop advances it twice per loop.
+Each of these wraps the nodes inside its block. A `retry`, `repeat`, `inverter`, or `succeeder` wraps exactly one node. If you need to wrap several, put them in a `sequence` first.
+
+## See what your tree is doing
+
+When a tree does not do what you expect, print it:
+
+```kotlin
+tree.toTreeString()
+```
+
+It prints every node's name and its latest answer, one per line. Look for the node that keeps answering `RUNNING`. That is usually where the tree is stuck.
+
+## Common mistake
+
+A tree that never finishes usually has an action that always answers `RUNNING` — for example, waiting for a target the robot never reaches. Print the tree, find that action, and check its condition. Give it a time limit or a way to fail if the goal cannot be reached.
+
+Next, run state machines, commands, and trees together with one manager: [Run everything together]({{ '/docs/behavior-architectures/architecture-manager/' | relative_url }}).

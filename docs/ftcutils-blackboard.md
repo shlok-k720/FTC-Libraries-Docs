@@ -3,56 +3,68 @@ layout: page
 library: ftcutils
 topic: blackboard
 permalink: /docs/ftcutils/blackboard/
-title: Blackboard
-description: Share typed values and subscribe to changes across components.
+title: Shared values
+description: Store a value in one place so other code can read it.
 ---
 
-`Blackboard` (`com.rmsftc.utils.blackboard.Blackboard`) is a shared key-value store with change callbacks — the blackboard pattern for passing state between behavior trees, state machines, and commands without coupling them to each other. Give components that intentionally share data the same `Blackboard` instance. Use one value type per key and prefer an explicit default when absence is normal.
+A blackboard is a shared place to store values. One part of your code writes a value under a name. Another part reads it back using the same name. Neither part needs to know about the other.
+
+For example, your intake code can write `"ready"` when it has a ball, and your shooter code can read `"ready"` to decide whether to fire.
+
+## Step 1: Make a blackboard
+
+Make one, and give the same one to every part of your code that needs to share values:
 
 ```java
 import com.rmsftc.utils.blackboard.Blackboard;
 
 Blackboard board = new Blackboard();
+```
+
+## Step 2: Write a value
+
+```java
 board.set("ready", true);
+```
+
+## Step 3: Read it back
+
+```java
 boolean ready = board.getOrDefault("ready", Boolean.class, false);
 ```
 
-## Keys
+The last number, `false`, is what you get back if nobody has written `"ready"` yet. Always give a default like this, so your code works before the first write.
 
-Keys are strings, or enums — an enum key is converted to a stable `declaringClass#NAME` string (the declaring class name plus the constant name, no hash code, no package lookup). Every method has a `String` overload and an `Enum<?>` overload, so this works the same either way:
+One thing to know: `getOrDefault` also saves that default into the board. If you only want to look, without saving anything, use `getIfPresent` instead. It gives you back `null` if the value is not there.
+
+## Use one type per name
+
+Each name should always hold the same type of value. If you write a `Double` under `"speed"`, do not later read it as an `Integer`. That throws an error.
+
+You can check whether a value exists yet:
 
 ```java
-board.set(Enums.AllianceColor.RED, somePose);   // key: "com.rmsftc.utils.Enums$AllianceColor#RED"
-board.get(Enums.AllianceColor.RED, Pose.class);
+if (board.has("ready")) {
+    // someone has written it
+}
 ```
 
-## Reading and writing
+## Run code when a value changes
 
-| Method | Behavior |
-| --- | --- |
-| `set(key, value)` | Stores the value (key and value must be non-null) and fires every callback registered for that key. Callbacks run against a snapshot of the list, so a callback may register, deregister, or set the same key without corrupting the iteration. Every callback is invoked even if one throws; the first failure is then rethrown, so a failing callback is not silently swallowed. |
-| `get(key, type)` | Returns the value cast to `type`, or `null` if absent. Throws `ClassCastException` if the stored value is not of the requested type. |
-| `getOrDefault(key, type, defaultValue)` | Returns the stored value if present and of the right type. Otherwise it **stores the default and returns it** — a write, not just a read. A `null` default is returned without storing anything. |
-| `getIfPresent(key, type)` | Pure read: like `get()`, but returns `null` instead of throwing when the stored value is not of the requested type, and — unlike `getOrDefault()` — never writes anything into the board. Use it for conditions that poll optional state without mutating it. |
-| `putIfAbsent(key, type, value)` | Stores the value only if the key is not already present, and returns the value now stored (the existing one, or the new one). The check and the write happen together, and callbacks fire only when a value is actually stored. Throws `ClassCastException` if the key already holds a value of a different type. |
-| `has(key)` | True when the key exists. Useful for condition nodes. |
-
-**Pitfall: `getOrDefault` writes.** If the key is absent — or holds a value of the wrong type — `getOrDefault` stores the default (and fires callbacks). If you only want to read, use `getIfPresent`.
-
-## Callbacks
+You can ask to be told when a value changes:
 
 ```java
 board.registerCallback("ready", (key, value) -> telemetry.addData("Ready", value));
 ```
 
-`BlackboardCallback<T>` is a functional interface with one method: `onChange(String key, T value)`. The callback receives the stored value cast to `T` — the cast is unchecked, so keep one value type per key or the callback will fail with a `ClassCastException` at runtime.
+Now every time someone writes `"ready"`, that line runs with the new value.
 
-| Method | Behavior |
-| --- | --- |
-| `registerCallback(key, callback)` | Adds a callback for the key. |
-| `deregisterCallback(key, callback)` | Removes that callback; a `null` callback is ignored, and the key's entry is removed when its last callback goes. |
-| `getCallbacks(key)` | A copy of the registered callbacks — callers cannot mutate the board's internal list. |
+## Clear values between runs
 
-Deregister callbacks when the component that owns them is discarded. `remove(key)` clears both the value and its callbacks; use `removeValue(key)` rather than `remove(key)` if you need to clear a value without removing its callbacks (for example, resetting state between runs without losing an emergency-stop callback), and `removeCallbacks(key)` to drop only the callbacks while keeping the value. `clearAll()` removes every value and every callback.
+```java
+board.clearAll();
+```
 
-`Blackboard` is the generic equivalent of BehaviorArchitectures' `util` Blackboard, kept API-compatible so that library can swap its `util` module for this one later. Both are API-compatible with the same pattern — but they are different classes in different packages, so do not mix them in one board.
+This removes every value. Call it when a new run starts, so old values from the last run do not leak into this one.
+
+Next, learn how to [run motors and a mecanum drive]({{ '/docs/ftcutils/motors-and-drive/' | relative_url }}).

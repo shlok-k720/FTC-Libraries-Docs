@@ -3,54 +3,67 @@ layout: page
 library: ftc-auto-park
 topic: autopark-facade
 permalink: /docs/ftc-auto-park/autopark-facade/
-title: AutoPark facade
-description: Request paths from a pose supplier without giving the planner control of the follower.
+title: Use with Pedro Pathing
+description: Get a path from FtcAutoPark and drive it with your Pedro Follower.
 ---
 
-The `AutoPark` facade (`com.rmsftc.autopark.ftc.AutoPark`) on `main` is **unreleased** — it exists in the source and in the changelog's Unreleased section, but no tagged release contains it. It holds the config, algorithms, obstacles, perimeter, and a pose supplier, and builds Pedro `Path`s from the current pose. It is path-only — it never drives.
+Pedro Pathing is a separate library that drives your robot. FtcAutoPark only finds the route. This page shows how the two fit together.
 
-`AutoPark.biobuzz` uses a Pedro `Pose` supplier and a `RobotConfig`; the supplied pose is the origin when using a method without an explicit start. It can produce park, leave, or known-target paths. Use inspection methods such as `parkPoses` and `routeResult` when diagnosing a route. Handle an unavailable path before commanding movement. The facade returns paths; the OpMode still starts, updates, and stops the follower.
+You need Pedro Pathing already set up on your robot, with a Follower. The Follower is the part of Pedro that drives the robot along a path. FtcAutoPark does not create it for you, and it never drives the robot itself.
+
+One thing to know: the `AutoPark` class on this page is not in a release yet. It only exists in the library's source code for now. See [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}).
+
+## Step 1: Set up the planner
 
 ```java
-public AutoPark(Supplier<Pose> localizer, ParkAlgorithm parkAlgorithm,
-                LeaveAlgorithm leaveAlgorithm, FollowAlgorithm followAlgorithm,
-                FieldPerimeter fieldPerimeter, Obstacle[] obstacles, RobotConfig robotConfig)
-
-public static AutoPark biobuzz(Supplier<Pose> localizer, RobotConfig robotConfig)
+AutoPark park = AutoPark.biobuzz(() -> currentPose, robot);
 ```
 
-`biobuzz` is the BIOBUZZ preset: A* park, LeaveZone leave, `TargetRoutePlanner` follow, on the 141.5×141.5 field with its 3 in perimeter and hive/flower obstacles. The follow route does **not** include the alliance midline — pass `BiobuzzField.allObstacles(true)` via the full constructor if the route must stay on one side in autonomous. Every constructor argument is null-checked (`NullPointerException` on a null localizer, algorithm, perimeter, or config); a null obstacles array becomes an empty one. The fields are public and mutable, so the OpMode can swap the algorithms, obstacles, or config after construction.
+`currentPose` is where your robot is now, from your Pedro setup. A pose is a place on the field plus which way the robot faces. `robot` is your robot's size, from [Field and robot size]({{ '/docs/ftc-auto-park/biobuzz-field/' | relative_url }}). `biobuzz` means the planner is set up for the BIOBUZZ field and its obstacles.
 
-## Methods
+## Step 2: Ask for a path
 
-| Method | Returns | Notes |
-| --- | --- | --- |
-| `parkPath(Pose end)` / `(Pose end, ParkAlgorithm)` / `(Pose start, Pose end)` / `(Pose start, Pose end, ParkAlgorithm)` | `Path` | A* by default. Throws `NoRouteException` when the planner returns fewer than 2 waypoints. |
-| `parkPoses(Pose end)` / `(Pose start, Pose end, ParkAlgorithm)` | `List<Pose>` | The park poses for inspection before conversion. Same failure rule. |
-| `leavePath()` / `leavePath(Pose start)` | `Path` | Throws `NoRouteException` when the robot is already clear and there is nothing to leave. |
-| `leavePoses()` / `leavePoses(Pose start)` | `List<Pose>` | Same failure rule. |
-| `routePath(List<Pose> targets)` / `(Pose start, List<Pose> targets)` | `Path` | Throws `NoRouteException` when the route is empty (no targets, or none reachable). |
-| `routeResult(List<Pose> targets)` / `(Pose start, List<Pose> targets)` | `FollowResult` | The core route result behind `routePath`; records it for the `getLast*` accessors even when the route is empty. |
-| `getLastVisitedTargets()` / `getLastUnvisitedTargets()` | `List<Pose>` | The last route's targets, re-exposed as Poses. Empty before any route call. Unvisited targets are never silently dropped. |
-| `getLastRoute()` | `FollowResult` | The last route result, or null before any route call. |
-| `intakePath(List<Pose> waypoints)` / `(List<Pose>, IntakeBallPath.Tunables)` | `Path` | Converts a pose list to a smooth Pedro path with default tunables (or the given ones). Ball estimation stays in `IntakeBallPath` — there is no detections-based overload here. Throws `NoRouteException` when the list has fewer than 2 poses. |
-| `parkTarget(ParkZone zone, double innerVal)` / `(Pose start, ParkZone zone, double innerVal)` | `Pose` | The park target in `zone` (heading 0). Throws `NoRouteException` when the robot already overlaps the zone. |
-| `parkPathToZone(ParkZone zone, double innerVal)` / `(ParkZone, double, ParkAlgorithm)` | `Path` | Target from `parkTarget`, then `parkPath` to it. Throws `NoRouteException` when the robot already overlaps the zone, or the planner finds no route to the target. |
-
-## What it does not do
-
-`AutoPark` has no `follow()`, `update()`, `isFinished()`, or `stop()`, and no `Follower` import: the library cannot build your Follower (it needs your localizer, drivetrain, and algorithm), and the earlier `ParkFollower` wrapper was deleted on purpose. Follow a returned path with your own Follower and use `atParametricEnd()` as the completion check.
+A path is a route in the form Pedro understands. Ask for the one you need:
 
 ```java
-AutoPark park = AutoPark.biobuzz(() -> currentPose, config); // A* + LeaveZone + TargetRoutePlanner
-Path toPark = park.parkPath(new Pose(120.0, 72.0, 0.0));
-Path leave = park.leavePath();
-Path route = park.routePath(targets); // unreachable targets are reported, not dropped
+Path toPark = park.parkPath(new Pose(120.0, 72.0, 0.0)); // park at this spot
+Path leave = park.leavePath();                           // leave the starting wall
+Path route = park.routePath(targets);                    // drive through these places
+```
+
+Each route starts from wherever your robot is now.
+
+## Step 3: Drive it
+
+```java
 follower.follow(toPark);
 ```
 
-## Renamed and dropped
+Keep running your Follower in your loop the way you already do with Pedro. The robot faces the way it is travelling. To check whether it has arrived:
 
-The Waypoint surface is gone: `parkWaypoints` is now `parkPoses` (returns a pose list, not a core `PathResult`), `leaveWaypoints` is now `leavePoses`, `routeWaypoints` is now `routeResult`, and `intakePath` takes a pose list instead of a core `PathResult` (a core result converts via `PoseConversions.toPedro(result.getPath())`, or use `IntakeBallPedroPath` directly). `generatePathToPark(double innerVal)` stays dropped — superseded by `parkPathToZone(zone, innerVal)`, which carries the zone the bare double never had.
+```java
+follower.atParametricEnd()
+```
 
-One seam remains, inside a core result type rather than in this class's own signatures: `routeResult` and `getLastRoute()` return the core `FollowResult`, whose visited/unvisited lists are Waypoints — the `getLast*` accessors re-expose them as Poses. `FollowPedroPath` takes that result type on purpose (a plain pose list is `ParkPaths.toPedroPath`; the cubic chain only exists inside a `FollowResult`), and the rest of the `ftc` converters — `BiobuzzPark`, `ParkPaths`, `IntakeBallPedroPath` — are Pose-clean now.
+It returns `true` at the end of the path.
+
+## If there is no route
+
+If no route exists, these methods throw an error called `NoRouteException` instead of returning a path. Be ready for it, so your autonomous does not crash. The usual cause is a target inside an obstacle or too close to one. See [Troubleshooting]({{ '/docs/ftc-auto-park/troubleshooting/' | relative_url }}).
+
+## Warning: routes can cross the middle line
+
+The `biobuzz` setup does not include the field's middle line as an obstacle. In autonomous, a route could cross to the other alliance's side. If your routes must stay on your side, the planner needs the middle line added. That takes the longer setup where you pass the obstacles yourself, including `BiobuzzField.allObstacles(true)` — the `true` means "include the middle line, because this is autonomous."
+
+## Converting places by hand
+
+You rarely need this. The planner already speaks in Pedro poses. But if you use the camera route from [Follow targets]({{ '/docs/ftc-auto-park/target-routing/' | relative_url }}), it gives you places in the library's own form, called waypoints. Convert them like this:
+
+```java
+Pose pose = PoseConversions.toPedro(waypoint);
+Waypoint waypoint = PoseConversions.toWaypoint(pose);
+```
+
+The numbers do not change. A waypoint and a pose hold the same inches and the same heading. Converting does not fix a wrong measurement — if a route looks mirrored or turned, the numbers going in were wrong.
+
+Next, if something goes wrong, check [Troubleshooting]({{ '/docs/ftc-auto-park/troubleshooting/' | relative_url }}).

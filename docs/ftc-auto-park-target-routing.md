@@ -3,43 +3,69 @@ layout: page
 library: ftc-auto-park
 topic: target-routing
 permalink: /docs/ftc-auto-park/target-routing/
-title: Routing through known targets
-description: Connect reachable targets with park legs.
+title: Follow targets
+description: Drive through a list of places, or through balls your camera sees.
 ---
 
-`TargetRoutePlanner` (`com.rmsftc.autopark.follow.TargetRoutePlanner`) routes through targets whose field positions are already known, behind the shared `FollowAlgorithm` interface:
+Sometimes you want the robot to visit several places in one route — for example, drive over three balls to pick them up. Give the library the list of places. It works out a route that visits them and avoids the obstacles.
+
+This page uses the `park` planner from the [quick start]({{ '/docs/ftc-auto-park/quick-start/' | relative_url }}). Set that up first.
+
+## Drive through places you choose
 
 ```java
-@FunctionalInterface
-public interface FollowAlgorithm {
-    FollowResult follow(RobotConfig config, Waypoint start,
-                        List<Waypoint> targets, Obstacle[] obstacles);
-}
+Path route = park.routePath(targets);
+follower.follow(route);
 ```
+
+`targets` is your list of places, as Pedro poses. A pose is a place on the field plus which way the robot faces.
+
+The library visits the nearest target first, then the nearest one after that, and so on. The route is made of straight lines between targets. It does not promise the shortest possible order — nearest first is simple, but sometimes a different order would be shorter.
+
+## Check which targets were reached
+
+A target might be impossible to reach, for example if it is inside an obstacle. The library skips it and plans the rest of the route without it. It does not stop or crash.
+
+So after planning, check what was skipped:
 
 ```java
-FollowAlgorithm legs = new TargetRoutePlanner();                       // A* legs by default
-FollowAlgorithm legs = new TargetRoutePlanner(new DijkstraParkAlgorithm()); // Dijkstra legs
-FollowResult route = legs.follow(config, robotPose, targets, BiobuzzField.allObstacles(true));
+park.getLastUnvisitedTargets()
 ```
 
-Start here if you already know field positions and want a waypoint route rather than one fitted curve. For balls a camera sees right now, use [camera detections]({{ '/docs/ftc-auto-park/camera-detections/' | relative_url }}) instead; for one smooth curve through the targets, use [Weaver routing]({{ '/docs/ftc-auto-park/weaver-routing/' | relative_url }}).
+This gives you the targets the route will not visit. If it is empty, the route visits everything. If no target can be reached at all, `routePath` throws an error instead of returning a path.
 
-## How it plans
+## A smooth route instead of straight lines
 
-Greedy nearest-neighbour ordering: from the current pose, repeatedly pick the nearest unvisited target and plan a park leg to it with the leg planner, concatenating the legs with the duplicate joint waypoint dropped. A target within 0.5 in of the current pose counts as already reached. The route is straight line legs — no curves — so its `FollowResult` has an empty control-point list, and its Pedro converter (`FollowPedroPath.toPath`) delegates to `ParkPaths`.
+Straight lines make the robot slow down at every target. If you want one smooth curve through the targets instead, use the smooth planner. It works on places you already know:
 
-## Contract
+```java
+FollowAlgorithm woven = new WeaverRoutePlanner();
+FollowResult smooth = woven.follow(config, robotPose, targets, BiobuzzField.allObstacles(true));
+```
 
-Every `FollowAlgorithm` implementation holds the same contract:
+Two numbers you can change when you create it: how far to keep from obstacles (default 4 inches), and your intake width, so the robot aims its intake at each target instead of its centre (default 0, which means aim the centre). For example, `new WeaverRoutePlanner(4.0, 12.0)`.
 
-- The route goes through every reachable target, in visit order, and never through an obstacle. The alliance midline is just another `Obstacle` — pass it in autonomous and the route stays on your side. The perimeter is a bounds, not an obstacle: the route is clamped inside `[margin, 141.5 − margin]`, margin = half the robot's largest side.
-- A target no route can reach is reported in `getUnvisitedTargets()`, never silently dropped and never fatal to the rest of the route.
-- The result is never null; an empty route is a `FollowResult` with an empty path.
+Note: this planner uses the library's own place type, called a waypoint, not Pedro poses. A waypoint holds the same numbers as a pose. To drive the smooth route with Pedro, convert it as shown in [Use with Pedro Pathing]({{ '/docs/ftc-auto-park/autopark-facade/' | relative_url }}).
 
-## Pitfalls
+## Balls your camera sees
 
-- Greedy order is not guaranteed to minimize the whole route. A near target behind a wall can cost a long detour that a different order would avoid; the planner does not re-order after the fact.
-- Inspect `getVisitedTargets()` and `getUnvisitedTargets()` before deciding whether a partial route is useful. A nonempty route does not imply all targets were reached, and `FollowPedroPath.toPath` throws `NoRouteException` when the route is empty (no targets, or none reachable) — check `getLastUnvisitedTargets()` afterwards (via `AutoPark`) for which targets were skipped.
-- `TargetRoutePlanner` has no intake standoff — its legs go dead-on to each target. The Weaver planner's capture points are the standoff version.
-- A leg that fails leaves that target unvisited and the route continues from the last reached point; the remaining legs are planned from there, not from the skipped target.
+If your camera can see balls but you do not know where they are on the field, the library can estimate their places from what the camera reports, then plan a route through them:
+
+```java
+IntakeBallPath.CameraMount mount = new IntakeBallPath.CameraMount(6.0, 35.0, 0.0, 0.0);
+PathResult balls = IntakeBallPath.generateIntakePath(
+        robotPose, detections, mount, 3, new IntakeBallPath.Tunables(),
+        BiobuzzField.allObstacles(true));
+```
+
+`detections` is what your camera reports for each ball: how sure it is, how big the ball looks, and how far left or right and up or down it is. `3` is the most balls to visit. `mount` describes your camera: how high it is, how far it tilts down, and how far forward and sideways it sits from the robot's centre, all in inches and degrees.
+
+**Do not trust this until you measure your robot.** The numbers above are examples, not measurements. Before using it in a match:
+
+1. Measure your real camera: its height, its tilt, and its position on the robot. Put those numbers in `CameraMount`.
+2. Check the distance estimates against a tape measure, and adjust the settings in `Tunables` until they match.
+3. Test on the real robot with the intake running. Driving over a ball is not the same as picking it up. This library only plans the route — it does not run your intake.
+
+Also, the route is planned from one camera look. If balls move, plan again from a fresh look.
+
+Next, check your [field and robot size]({{ '/docs/ftc-auto-park/biobuzz-field/' | relative_url }}) settings, because every route depends on them.

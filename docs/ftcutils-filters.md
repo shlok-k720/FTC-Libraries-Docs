@@ -3,41 +3,87 @@ layout: page
 library: ftcutils
 topic: filters
 permalink: /docs/ftcutils/filters/
-title: Signal filters
-description: Smooth scalar samples without mixing state between sensors.
+title: Filters
+description: Smooth a jumpy sensor reading.
 ---
 
-`Filter` (`com.rmsftc.utils.filter.Filter`) is a functional interface for one filtering step on a scalar signal: `update(newInput, covariance, oldOutput)`. Stateless filters compute the new output from the given inputs; stateful filters (`KalmanFilter`, `ExtendedKalmanFilter`) implement it as a 1-D convenience — a predict step plus a correction with the scalar measurement, returning the first state component — and ignore the `covariance` and `oldOutput` arguments, because they keep their own covariance and state. `Filter` also has `predict()`, `update(double[] measurement)`, and `reset()` defaults (no-ops for stateless filters), and it implements `MathOperand<Filter>`, so filters can be added, subtracted, multiplied, divided, or remaindered, and combined with `+`, `-`, `*`, `/`, `%` in Kotlin.
+Sensor readings jump around. A distance sensor might read 20.0, then 20.4, then 19.7, even though nothing moved. A filter smooths those jumps out, so the number you use is steadier.
 
-## Factories
+## Step 1: Make a filter
 
-| Factory | Behavior |
-| --- | --- |
-| `Filter.lowPassFilter(alpha)` | `alpha * newInput + (1 - alpha) * oldOutput`. Larger `alpha` tracks faster and filters less. No range check on `alpha`. |
-| `Filter.highPassFilter(alpha)` | Passes fast changes, blocks steady values: `alpha * (oldOutput + newInput - previousInput)`. `alpha` in `[0, 1]` is how much of the previous output is kept; closer to `1` means a slower cutoff. Throws `IllegalArgumentException` if `alpha` is outside `[0, 1]`. |
-| `Filter.movingAverageFilter(windowSize)` | Mean of the last `windowSize` inputs. `windowSize` must be at least 1, or it throws `IllegalArgumentException`. |
-
-The high-pass and moving-average factories return **stateful** filters: each factory call returns an independent filter that remembers its own previous input or window. Do not share one factory result across two signals — create one filter per signal.
-
-## `FilterState` — one wrapper per signal
-
-`FilterState` holds the previous output (and the covariance) so callers don't have to carry them between loops. Use one `FilterState` per signal. It keeps the last output and drives a `Filter` such as low-pass, high-pass, or moving average. A moving-average window counts samples, not elapsed seconds.
+Make one filter for each sensor. Put this where you set up your OpMode:
 
 ```java
 import com.rmsftc.utils.filter.Filter;
 import com.rmsftc.utils.filter.FilterState;
 
 FilterState smoother = new FilterState(Filter.movingAverageFilter(5));
-double filtered = smoother.update(20.0);
 ```
 
-| Method | Behavior |
-| --- | --- |
-| `new FilterState(filter)` / `new FilterState(filter, initialOutput)` | Wraps a filter; initial output defaults to `0.0`, covariance to `0.0`. |
-| `update(newInput)` / `update(newInput, covariance)` | Filters the input using the stored output (and remembers the given covariance). Returns the new output. |
-| `get()` / `getCovariance()` / `setCovariance(covariance)` | Most recent output / covariance. |
-| `reset()` / `reset(initialOutput)` | Resets the output (to `0.0`, or the given value) and resets the wrapped filter — a no-op for stateless filters. |
+This one averages the last 5 readings.
 
-Create the state once, feed it each new measurement, and reset it when a new run should start without the previous history. Check lag as well as noise when selecting a window size: a wider moving-average window or a smaller low-pass `alpha` smooths more but lags further behind a changing signal. A `FilterState` wrapping a stateful filter (high-pass or moving-average) holds state in two places — the wrapper's output and the filter's own memory — so reset the wrapper (which resets the filter too) rather than trying to clear one half.
+## Step 2: Feed it readings
 
-For a state estimator with a matrix model rather than a scalar smoother, see [Kalman filters]({{ '/docs/ftcutils/kalman-filters/' | relative_url }}).
+Once per loop, give it the newest reading. It gives you back the smoothed number:
+
+```java
+double filtered = smoother.update(rawReading);
+```
+
+Use `filtered` in your code instead of `rawReading`.
+
+## Which filter should you use?
+
+- **Moving average** (`Filter.movingAverageFilter(5)`) — averages the last few readings. Simple and steady. A bigger number smooths more but reacts more slowly when the real value changes.
+- **Low-pass** (`Filter.lowPassFilter(0.2)`) — each new reading moves the result part of the way toward it. A smaller number smooths more and reacts more slowly. A bigger number tracks the sensor faster.
+- **High-pass** (`Filter.highPassFilter(0.9)`) — the opposite: it ignores steady values and only passes sudden changes. Most teams do not need this one.
+
+Start with a moving average of 5. If the result reacts too slowly, use a smaller number. If it is still too jumpy, use a bigger one.
+
+## Start fresh each run
+
+When a new run starts, clear the old readings out:
+
+```java
+smoother.reset();
+```
+
+Otherwise the first readings of the new run get averaged with leftovers from the last run.
+
+## Common mistake
+
+Do not use one filter for two sensors. Each filter remembers the readings it has seen, so sharing one mixes the two sensors together. Make a separate filter for each sensor.
+
+## Kalman filters
+
+A Kalman filter does more than smooth. It predicts where something should be, then corrects the prediction with each new measurement. For example, it can track a position that moves at a steady speed while only measuring the position:
+
+```java
+import com.rmsftc.utils.filter.KalmanFilter;
+import com.rmsftc.utils.math.Matrix;
+
+// Track a position moving at constant velocity, measuring position only.
+double dt = 0.02;
+double[][] fData = new double[2][2];
+fData[0][0] = 1; fData[0][1] = dt;
+fData[1][0] = 0; fData[1][1] = 1;
+double[][] hData = new double[1][2];
+hData[0][0] = 1; hData[0][1] = 0;
+Matrix f = new Matrix(fData);
+Matrix h = new Matrix(hData);
+Matrix q = Matrix.diagonal(0.001, 0.001);
+Matrix r = Matrix.diagonal(0.05);
+KalmanFilter filter = new KalmanFilter(f, h, q, r,
+        new double[]{0, 0}, Matrix.identity(2));
+
+// once per loop:
+filter.predict();
+filter.update(new double[]{measuredPosition});
+double position = filter.getState()[0];
+```
+
+Use `KalmanFilter` when your model is simple, like steady-speed motion. Use `ExtendedKalmanFilter` when the model is more complicated, like a sensor whose reading depends on the robot's heading. It needs more setup, so only reach for it when the simple one cannot describe your robot.
+
+Most teams do not need a Kalman filter. Try a moving average first.
+
+Next, learn how to [control a motor with PID]({{ '/docs/ftcutils/controllers/' | relative_url }}).

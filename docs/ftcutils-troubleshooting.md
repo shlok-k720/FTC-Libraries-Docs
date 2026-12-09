@@ -4,25 +4,59 @@ library: ftcutils
 topic: troubleshooting
 permalink: /docs/ftcutils/troubleshooting/
 title: Troubleshooting
-description: Diagnose unresolved artifacts, missing geometry classes, and loop timing.
+description: Common problems and how to fix them.
 ---
 
-| Symptom | Check |
-| --- | --- |
-| Gradle cannot find the artifact | Verify the tag, artifact name, and [JitPack build](https://jitpack.io/#shlok-k720/FTCUtils). The group is `com.github.shlok-k720.FTCUtils` and the artifacts are `core`, `telemetry`, and `ftc` at `v0.1.3`. All four tags report `ok` on JitPack. |
-| Sloth fails to resolve | Add Dairy Foundation to the dependency repositories used by Gradle. The `ftc` artifact depends on Sloth 0.3.2, which is published on `https://repo.dairy.foundation/releases`, not Maven Central. |
-| Pedro types fail to load | Verify the consumer supplies compatible Pedro core; FTCUtils does not bundle it. Pedro core 3.0.2 is a `compileOnly` dependency of `core` and `ftc` — do not add a second, mismatched Pedro version just to satisfy an import. |
-| FTC SDK classes fail to resolve | The `ftc` artifact compiles against FTC SDK 12.0.0 as `compileOnly`; the robot app supplies the SDK. |
-| Drive demand has no effect | Confirm the wrapper is updated and `dtSeconds` is in seconds. `setPower` / `drive` only store a target — `update(dtSeconds)` is what moves the motors. |
-| `ClockManager.getDtSeconds()` is always `0` | The daemon is not running. `DaemonManager` only registers daemons; the consumer must execute them each loop (see [Daemons]({{ '/docs/ftcutils/daemons/' | relative_url }})). The first run after a reset also reports `dt = 0` by design. |
-| Field-centric drive goes the wrong way | You are on a version before `v0.1.3`, or the heading sign/origin is wrong. `v0.1.3` fixed the rotation to `−heading`; the heading must be the robot's field-frame heading in radians, increasing counter-clockwise, `0` facing field forward. |
-| A controller pushes the wrong way | `evaluate(setpoint, input)` takes the measured input, not a precomputed error — the library computes `error = setpoint - input`. `v0.1.3` fixed the I-term, D-term, and piecewise selection to follow that contract; earlier versions treated the second argument as the error. |
-| A filter lags or starts with old data | Review window size and whether its state is reset at the start of each run. Use one `FilterState` per signal, and reset it (which also resets a stateful wrapped filter) between runs. |
-| `Blackboard.get` throws `ClassCastException` | One value type per key. A key written as a `Double` cannot be read as an `Integer`; use `getIfPresent` for a type-checked read that returns `null` instead of throwing. |
-| A `Var.set` throws | Either the variable was locked with `makeFinal()` (`IllegalStateException`) or a validator rejected the value (`IllegalArgumentException` listing the failed validators). The initial value is never validated — only later `set()` calls are. |
-| `Matrix.inverse()` throws | The matrix is not square or is singular (pivot below `1e-12`). `determinant()` returns `0.0` for a singular matrix instead of throwing. |
-| `Statistics` throws on a small sample | Every function throws `IllegalArgumentException` on an empty array; the sample variants need at least 2 values. A single `NaN` sample also makes the result `NaN`. |
-| A config field is `null` in `defaults()` | Fields must be assigned in `defaults()`, not at declaration — `defaults()` runs from the superclass constructor, before field initializers run. |
-| A daemon runs twice per loop | Registration is not deduplicated: scanning a class twice registers its daemons twice. |
+Find your problem below. Each one says what to check first.
 
-When upgrading, verify both the [source release](https://github.com/shlok-k720/FTCUtils/releases) and the artifact you deploy. Recheck heading orientation and controller inputs if migrating from an earlier version — those are the two behavior changes in `v0.1.3` most likely to bite.
+## Android Studio cannot find FTCUtils
+
+Check the two steps in [Installation]({{ '/docs/ftcutils/installation/' | relative_url }}). The download locations go in `build.dependencies.gradle`, and the library line goes in `TeamCode/build.gradle`. Then sync again.
+
+If the error mentions Sloth, the second download location is missing:
+
+```groovy
+maven { url 'https://repo.dairy.foundation/releases' }
+```
+
+## The motors do nothing
+
+You probably forgot `update(dtSeconds)`. Setting power only remembers what you asked for. `update()` is what moves the motors, and it must be called once per loop. Also check that `dtSeconds` is in seconds, not milliseconds. See [Motors and mecanum drive]({{ '/docs/ftcutils/motors-and-drive/' | relative_url }}).
+
+## Field-centric drive goes the wrong way
+
+Check your heading. It must be in radians, 0 when the robot faces away from the driver, and growing as the robot turns counter-clockwise. Test plain `drive(...)` first, and only turn on field-centric once the wheels and motor directions are correct.
+
+## The controller pushes the wrong way
+
+Check the order of the two numbers. The target comes first and the measurement second: `evaluate(target, measurement)`. Do not work out the difference yourself and pass that in. See [Controllers and limiters]({{ '/docs/ftcutils/controllers/' | relative_url }}).
+
+## Loop time is always 0
+
+Your daemons are not running. Marking a method with `@FTCDaemon` does not run it — you must run the daemons yourself once per loop. See [Daemons and timing]({{ '/docs/ftcutils/daemons/' | relative_url }}). The first loop giving 0 is normal.
+
+## A daemon runs twice per loop
+
+The same class was registered twice, so its daemons were added twice. Make sure each daemon class is only registered once.
+
+## The filter is slow to react, or starts with old data
+
+If it reacts too slowly, average fewer readings, or use a bigger number in the low-pass filter. If it starts with old data, call `reset()` when a new run starts. Also make sure each sensor has its own filter. See [Filters]({{ '/docs/ftcutils/filters/' | relative_url }}).
+
+## Reading a shared value throws an error
+
+Each name on the blackboard must always hold the same type of value. If you saved a `Double` under `"speed"`, reading it as an `Integer` throws an error. See [Shared values]({{ '/docs/ftcutils/blackboard/' | relative_url }}).
+
+## Changing a tunable value throws an error
+
+Either the value was locked with `makeFinal()`, or a rule rejected the new number — for example, setting a value above 1 when its rule says it must stay between 0 and 1. See [Tunable values]({{ '/docs/ftcutils/configuration/' | relative_url }}).
+
+## Averaging readings throws an error
+
+Do not pass an empty list of readings. It throws an error. Also check your readings are real numbers — one bad reading can spoil the whole result. See [Math helpers]({{ '/docs/ftcutils/math/' | relative_url }}).
+
+## Still stuck?
+
+Check which version you installed. These pages describe `v0.1.3`. If you upgraded from an older version, read the [Changelog]({{ '/docs/ftcutils/changelog/' | relative_url }}) — field-centric driving and PID controllers both changed behavior in `v0.1.3`, and workarounds for the old behavior must come out.
+
+Next, see what changed in each version in the [Changelog]({{ '/docs/ftcutils/changelog/' | relative_url }}).

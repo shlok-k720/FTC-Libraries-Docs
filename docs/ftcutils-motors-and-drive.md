@@ -4,12 +4,18 @@ library: ftcutils
 topic: motors-and-drive
 permalink: /docs/ftcutils/motors-and-drive/
 title: Motors and mecanum drive
-description: Distinguish setting a drive demand from applying it.
+description: Run a motor, or all four mecanum wheels.
 ---
 
-`SmartMotor` and `MecanumDrive` (`com.rmsftc.utils.ftc.hardware`) split *demanding* from *applying*: `setPower` / `drive` only store a target, and `update(dtSeconds)` pushes it to the hardware once per loop. Call `update` with elapsed seconds, not milliseconds.
+These helpers run your motors with a limiter in between. A limiter stops the power from jumping suddenly, which keeps the robot from jerking or slipping.
 
-## `SmartMotor`
+There is one idea to learn first: setting the power and sending it to the motor are two separate steps. You set the power you want, then you call `update()` once per loop to actually send it. If you forget `update()`, the motor never moves.
+
+## One motor
+
+### Step 1: Wrap the motor
+
+Put this where you set up your OpMode. `"shooter"` is the name from your robot configuration:
 
 ```java
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -18,56 +24,70 @@ import com.rmsftc.utils.ftc.hardware.SmartMotor;
 
 SmartMotor motor = new SmartMotor(
         hardwareMap.get(DcMotorEx.class, "shooter"), new LimiterConfig());
-// once per loop:
+```
+
+With a plain `new LimiterConfig()`, the power can change as fast as you like, and it stays between -1 and 1. See [Controllers and limiters]({{ '/docs/ftcutils/controllers/' | relative_url }}) if you want to limit how fast it changes.
+
+### Step 2: Set power and update, once per loop
+
+```java
 motor.setPower(targetPower);
 motor.update(dtSeconds);
 ```
 
-| Member | Behavior |
-| --- | --- |
-| `new SmartMotor(DcMotorEx motor, LimiterConfig config)` | Wraps a motor with a `Limiter` built from the config (`config.limiter()`). |
-| `setPower(power)` | Sets the target power. Nothing reaches the motor yet. |
-| `update(dtSeconds)` | Pushes the last `setPower` target through the limiter to the motor. Call once per loop with the loop's `dt` in seconds; the limiter ramps the power toward the target by at most `maxRate * dt` per call. |
+`dtSeconds` is how long your loop took, in seconds — not milliseconds. See [Daemons and timing]({{ '/docs/ftcutils/daemons/' | relative_url }}) for how to measure it.
 
-A default `new LimiterConfig()` means unlimited rate with output clamped to `[-1, 1]` — see [Controllers and limiters]({{ '/docs/ftcutils/controllers/' | relative_url }}) for `maxRate`, `minOutput`, and `maxOutput`. The motor field and the limiter are package-visible, not private, but the intended interface is `setPower` / `update`.
+## Mecanum drive
 
-## `MecanumDrive`
+A mecanum drive has four wheels and can move forwards, sideways, and turn at the same time.
 
-A four-motor mecanum drive built on `SmartMotor`.
+### Step 1: Wrap the four motors
+
+Make a `SmartMotor` for each wheel, the same way as above, then put them together. The order is front-left, front-right, back-left, back-right:
 
 ```java
 import com.rmsftc.utils.ftc.hardware.drivetrain.MecanumDrive;
 
 MecanumDrive drive = new MecanumDrive(frontLeft, frontRight, backLeft, backRight);
-// once per loop:
+```
+
+### Step 2: Drive, once per loop
+
+```java
+drive.drive(forward, strafe, rotate);
+drive.update(dtSeconds);
+```
+
+- `forward` — positive is forwards.
+- `strafe` — positive is to the robot's right.
+- `rotate` — positive is counter-clockwise, turning left.
+
+If the numbers add up to more than full power on a wheel, all four wheels are scaled down together, so the robot still moves in the direction you asked for.
+
+### Drive relative to the field
+
+Field-centric driving means pushing the stick away from you always moves the robot away from you, no matter which way the robot is facing. For that, the drive needs to know which way the robot is facing:
+
+```java
 drive.driveFieldCentric(forward, strafe, rotate, headingRadians);
 drive.update(dtSeconds);
 ```
 
-| Method | Behavior |
-| --- | --- |
-| `new MecanumDrive(frontLeft, frontRight, backLeft, backRight)` | Creates a drive from the four wheel motors, in that order. Null motors are rejected. |
-| `drive(forward, strafe, rotate)` | Robot-centric drive: sets the wanted motion. Nothing reaches the motors until `update`. |
-| `drive(DriveVector vector)` | Robot-centric drive from a `DriveVector` (its turn is the rotate). |
-| `driveFieldCentric(forward, strafe, rotate, headingRadians)` | Field-centric drive: `forward` and `strafe` are in the field frame, `headingRadians` is the robot's heading in that frame (0 when the robot faces field forward, increasing counter-clockwise). `rotate` is unchanged — rotation is already frame-free. |
-| `update(dtSeconds)` | Pushes the last `drive` targets through each motor's limiter. Call once per loop with the loop's `dt` in seconds. |
-| `stop()` | Sets all wheel targets to zero. The motors themselves stop on the next `update` — their limiters ramp down from the current power rather than cutting instantly. |
-| `getWheelPowers()` | The last computed wheel powers (after normalization, before each motor's limiter), in the order `{frontLeft, frontRight, backLeft, backRight}`. Returns a copy. |
-| `setWheelPowers(fl, fr, bl, br)` | Sets the wheel targets directly, normalizing first (below). |
+`headingRadians` is the robot's heading in radians. It is 0 when the robot faces away from the driver, and it grows as the robot turns counter-clockwise.
 
-### Conventions and wheel mix
+Check robot-centric driving first, with `drive(...)`. Only turn on field-centric once the wheels, motor directions, and heading are all correct. If field-centric sends the robot the wrong way, the heading sign or starting direction is usually wrong.
 
-`forward` is positive forward, `strafe` is positive to the robot's right, `rotate` is positive counter-clockwise (turning left). Wheel powers are the standard mecanum mix:
+### Stop
 
-```text
-frontLeft  = forward + strafe + rotate
-frontRight = forward - strafe - rotate
-backLeft   = forward - strafe + rotate
-backRight  = forward + strafe - rotate
+```java
+drive.stop();
+drive.update(dtSeconds);
 ```
 
-If the largest absolute wheel power exceeds `1.0`, all four are scaled down by that maximum, so no wheel exceeds `1.0` and the direction of the command is preserved. That mix assumes each motor is configured so positive power drives its wheel forward — set the motor directions in hardware init accordingly (in the FTC config, or with `DcMotor.setDirection`).
+`stop()` sets every wheel's target to zero. The motors slow down through their limiters on the next `update()`, instead of cutting out instantly.
 
-### Field-centric rotation — fixed in `v0.1.3`
+## Common mistake
 
-`driveFieldCentric` delegates the rotation to `DriveVector`, which rotates by `−heading` (matching Pedro's `ManualDrive.fieldCentric`). The previous inline math rotated by `+heading`, which drove field-centric backwards: at a heading of 90°, field-forward came out as robot-left. `v0.1.3` corrected this. If you migrate from an earlier version, recheck heading orientation — and verify wheel order, directions, and robot-centric movement before enabling field-centric inputs. Check the heading origin and sign separately: the heading passed to `driveFieldCentric` must be the robot's heading in the field frame, in radians, increasing counter-clockwise, with 0 facing field forward.
+The motors do nothing. Almost always, `update(dtSeconds)` is missing, or `dtSeconds` is in milliseconds instead of seconds. Both `setPower` and `drive` only remember what you asked for. `update()` is what moves the motors.
+
+Next, learn how to [log messages]({{ '/docs/ftcutils/logging/' | relative_url }}) so you can see what the robot did.

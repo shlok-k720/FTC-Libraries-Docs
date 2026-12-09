@@ -3,50 +3,117 @@ layout: page
 library: ftcutils
 topic: math
 permalink: /docs/ftcutils/math/
-title: Math and angles
-description: Bound inputs, interpolate values, and compute wrapped heading errors.
+title: Math helpers
+description: Keep numbers in range, turn the short way, average readings, and convert units.
 ---
 
-`MathUtils` is a stateless Kotlin `object` (`com.rmsftc.utils.math.MathUtils`); every function is pure and Java-friendly — call it from Java as `MathUtils.clamp(...)`. All functions take and return `Double` unless noted.
+These helpers do small calculations that come up again and again in robot code. You call them, they give you a number back. Nothing to set up.
 
-## Bounding and interpolation
+## Keep a number in a range
 
-| Function | Behavior |
-| --- | --- |
-| `clamp(value, min, max)` | Bounds `value` to `[min, max]`. Overloads for `Double`, `Int`, and `Long`. |
-| `lerp(a, b, t)` | `a` at `t = 0`, `b` at `t = 1`. `t` is **not** clamped, so values outside `[0, 1]` extrapolate. |
-| `mapRange(value, fromMin, fromMax, toMin, toMax)` | Linearly maps between ranges. Throws `IllegalArgumentException` if `fromMin == fromMax`. |
-| `rateLimit(previous, target, maxChange)` | Moves `previous` toward `target` by at most `maxChange`; returns `target` when it is within `maxChange`. Stateless — the caller keeps `previous`. |
+`clamp` stops a number from going too low or too high. For example, motor power must stay between -1 and 1:
 
-## Angles
+```java
+import com.rmsftc.utils.math.MathUtils;
 
-| Function | Behavior |
-| --- | --- |
-| `wrapAngleDegrees(angle)` / `wrapAngleRadians(angle)` | Wraps to `[-180, 180)` / `[-π, π)`. |
-| `normalizeDegrees360(angle)` / `normalizeRadians2Pi(angle)` | Normalizes to `[0, 360)` / `[0, 2π)`. |
-| `angleErrorDegrees(target, current)` / `angleErrorRadians(target, current)` | Shortest signed error from `current` to `target`; positive means turn counterclockwise (toward increasing angle). Result in `[-180, 180)` / `[-π, π)`. |
-| `lerpAngleDegrees(a, b, t)` / `lerpAngleRadians(a, b, t)` | Like `lerp`, but takes the short way around the circle (350° → 10° passes through 0°). Result is wrapped. |
-| `toRadians(degrees)` / `toDegrees(radians)` | Degree/radian conversion. |
-| `headingTo(dx, dy)` | Heading in radians, `[-π, π]`, of the direction `(dx, dy)` — `atan2(dy, dx)`. Zero displacement gives `0`. |
-
-Argument order matters: `angleErrorDegrees(target, current)`. The first argument is the target, the second is the current heading. `angleErrorDegrees(5.0, 355.0)` is `10.0`; swapping the arguments flips the sign.
-
-```kotlin
-import com.rmsftc.utils.math.MathUtils
-
-val error = MathUtils.angleErrorDegrees(350.0, 10.0) // -20.0
-val bounded = MathUtils.clamp(error / 90.0, -1.0, 1.0)
+double power = MathUtils.clamp(power, -1.0, 1.0);
 ```
 
-Use the degree or radian version of `angleError` consistently. Compute the shortest signed difference instead of subtracting two wrapped headings directly — `5.0 - 355.0` is `-350.0`, but the shortest error is `10.0`.
+If `power` was 1.4, it becomes 1.0. If it was -2.0, it becomes -1.0. Anything in between stays the same.
 
-## Joystick shaping and comparison
+Two more like this:
 
-| Function | Behavior |
-| --- | --- |
-| `deadband(value, deadband)` | Returns `0` when `|value| < deadband`, otherwise `value` unchanged. Note the strict `<`: a value exactly at the deadband passes through. |
-| `signSquare(value)` | Sign-preserving square, `value * |value|`, for joystick curves. |
-| `signCube(value)` | Sign-preserving cube, `value^3`. |
-| `epsilonEquals(a, b)` / `epsilonEquals(a, b, epsilon)` | True when `|a - b| <= epsilon`. The two-argument form uses `1e-9`. |
+- `MathUtils.lerp(a, b, t)` — moves part of the way from `a` to `b`. At `t = 0` you get `a`, at `t = 1` you get `b`, at `t = 0.5` you get halfway.
+- `MathUtils.mapRange(value, fromMin, fromMax, toMin, toMax)` — changes a number from one range to another. For example, turn a joystick value from -1 to 1 into a speed from -30 to 30.
 
-For joystick shaping, test `deadband` or `signSquare` on positive and negative inputs before applying the result to output — both preserve sign, so a negative stick deflection stays negative.
+## Turn the short way
+
+Headings wrap around. Turning from 355 degrees to 5 degrees is a 10-degree turn, not a 350-degree turn. `angleErrorDegrees` works that out for you:
+
+```java
+double error = MathUtils.angleErrorDegrees(targetHeading, currentHeading);
+```
+
+The target comes first, your current heading second. A positive answer means turn counter-clockwise. If you swap the two numbers, the sign flips, so keep the order.
+
+The same helper exists in radians: `angleErrorRadians(target, current)`. Pick degrees or radians and use that one everywhere. `MathUtils.toRadians(degrees)` and `MathUtils.toDegrees(radians)` convert between them.
+
+## Make a joystick feel better
+
+Small joystick movements near the center are often just noise. `deadband` ignores them:
+
+```java
+double forward = MathUtils.deadband(gamepad1.left_stick_y, 0.05);
+```
+
+If the stick value is smaller than 0.05, you get 0. Otherwise you get the value unchanged.
+
+`MathUtils.signSquare(value)` makes small stick movements gentler while keeping full power at the edges. It keeps the sign, so pushing the stick backwards still goes backwards.
+
+## Average a set of readings
+
+`Statistics` summarizes a list of numbers, like a set of sensor readings:
+
+```java
+import com.rmsftc.utils.math.Statistics;
+
+double[] samples = new double[] {19.9, 20.1, 20.0};
+double center = Statistics.median(samples);
+double average = Statistics.mean(samples);
+```
+
+Use `median` (the middle value) if one wild reading should not throw off the result. Use `mean` (the average) when all the readings are trustworthy. `Statistics.min` and `Statistics.max` give you the smallest and largest values.
+
+Do not pass an empty list. It throws an error.
+
+## Convert units
+
+If you keep mixing up inches and meters, store the unit with the number:
+
+```java
+import com.rmsftc.utils.math.units.NumericalValue;
+import com.rmsftc.utils.math.units.basic.DistanceUnit;
+
+NumericalValue<DistanceUnit> distance = NumericalValue.of(1.5, DistanceUnit.METER);
+double inInches = distance.convertTo(DistanceUnit.INCH).getValue(); // about 59.06
+```
+
+There are also `AngleUnit` (degrees and radians) and `TimeUnit` (seconds, milliseconds, and smaller). You cannot accidentally add a distance to a time — Android Studio will refuse to build it.
+
+## Positions and directions
+
+A pose is where the robot is and which way it faces: an x, a y, and a heading. FTCUtils has a `Pose` you can change after you make it:
+
+```java
+import com.rmsftc.utils.math.Pose;
+
+Pose start = new Pose(24.0, 72.0, 0.0);
+start.setX(30.0);
+double distance = start.distance(otherPose);
+```
+
+This `Pose` works with Pedro Pathing, so you can hand it to Pedro anywhere Pedro expects a pose. Your project needs Pedro added separately for this to work — FTCUtils does not include it.
+
+`DriveVector` holds a drive command: how far forward, how far sideways, and how much to turn.
+
+```java
+import com.rmsftc.utils.DriveVector;
+
+DriveVector command = new DriveVector(forward, strafe, turn);
+```
+
+Forward is positive forwards, strafe is positive to the robot's right, and turn is positive counter-clockwise. One warning: `DriveVector.ZERO` is shared by everyone. If you want to change it, copy it first with `DriveVector.ZERO.copy()`.
+
+## Matrices
+
+A matrix is a grid of numbers. You probably do not need one unless you are using the [Kalman filter]({{ '/docs/ftcutils/filters/' | relative_url }}), which uses matrices to describe how your robot moves. Making one looks like this:
+
+```java
+import com.rmsftc.utils.math.Matrix;
+
+Matrix diagonal = Matrix.diagonal(2.0, 3.0);
+double[] scaled = diagonal.multiply(new double[] {4.0, 5.0});
+// scaled is [8.0, 15.0]
+```
+
+Next, learn how to [smooth a jumpy sensor reading]({{ '/docs/ftcutils/filters/' | relative_url }}).

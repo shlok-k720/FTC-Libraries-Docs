@@ -4,60 +4,69 @@ library: ftcutils
 topic: controllers
 permalink: /docs/ftcutils/controllers/
 title: Controllers and limiters
-description: Compute output from a setpoint and measurement, then bound it separately.
+description: Work out motor power from a target, and keep the output in range.
 ---
 
-`Controller` (`com.rmsftc.utils.control.Controller`) is a functional interface: `evaluate(setpoint, input)` returns the control output. It expects the **measured input**, not a precomputed error — the library computes `error = setpoint - input` itself. Test that a positive deviation produces the expected correction direction.
+A controller works out how much power to give a motor. You tell it the target (where you want to be) and the measurement (where you are now). It gives you back a power.
+
+For example, a shooter wheel should spin at a target speed. Each loop, the controller compares the target speed with the measured speed and adjusts the power.
+
+## Step 1: Make a controller
+
+Put this where you set up your OpMode:
 
 ```java
 import com.rmsftc.utils.control.Controller;
 
+Controller shooterPid = Controller.pid(0.1, 0.0, 0.01);
+```
+
+The three numbers are the PID gains. They control how strongly the controller reacts. You will need to tune them for your robot — start small.
+
+## Step 2: Ask it for power
+
+Once per loop, give it the target first and the measurement second:
+
+```java
+double power = shooterPid.evaluate(targetVelocity, measuredVelocity);
+```
+
+Then give `power` to your motor.
+
+The order matters. Target first, measurement second. Do not work out the difference yourself and pass that in — the controller does the subtraction for you.
+
+## Simpler controllers
+
+PID is not always needed. If your motor just needs a gentle push toward the target, use a proportional controller. It multiplies the difference by one number:
+
+```java
 Controller controller = Controller.proportional(0.05);
 double effort = controller.evaluate(20.0, 16.0); // 0.2
 ```
 
-`evaluate(20.0, 16.0)` is `0.05 * (20.0 - 16.0) = 0.2`. Passing a precomputed error as the second argument would double-subtract it.
+The target is 20, the measurement is 16, the difference is 4, and `0.05 * 4 = 0.2`.
 
-## Factories
+Start simple. Only move to PID if the simple controller cannot do the job.
 
-Every factory has a `double` overload and a `DoubleSupplier` overload, so gains can be fixed constants or live values (for example, `Var::get` from a `PidConfig`).
+## Change the gains while running
 
-| Factory | Behavior |
-| --- | --- |
-| `Controller.constant(value)` / `constant(supplier)` | Always returns the constant, ignoring setpoint and input. |
-| `Controller.proportional(kP)` | `kP * (setpoint - input)`. |
-| `Controller.integral(kI)` | I-term only, with no i-zone limit, no decay, and no cap (see below for the full form). |
-| `Controller.integral(kI, iZone, decay, maxI)` | Integrates the *error*: inside the i-zone (`|error| < iZone`) the integral decays by `decay` each step, then adds `error * dt`, then clamps to `±maxI`. Returns `kI * integral`. |
-| `Controller.derivative(kD)` | Differentiates the *error*: `kD * (error - prevError) / dt`. Returns `0` on the first update and whenever `dt < 1 ms`. |
-| `Controller.pid(p, i, d)` | Sum of the P, I, and D parts. |
-| `Controller.pidf(p, i, d, f)` | PID plus a constant feedforward term `f` — note this is a fixed constant, not a function of the setpoint. |
-| `Controller.sum(controllers...)` / `Controller.multiply(controllers...)` | Sum / product of several controllers. |
-
-Built-in controllers: `Controller.zero` (always 0), `Controller.setpoint` (returns the setpoint), `Controller.error` (`proportional(1.0)`), `Controller.negError` (`proportional(-1.0)`). `getError(setpoint, input)` returns `setpoint - input`, and `reset()` clears state — a no-op for stateless controllers.
-
-**The `v0.1.3` error-contract fix.** Before `v0.1.3`, the I-term integrated the raw input and the D-term differentiated the raw input, so the I-term never grew with a zero input and the D-term responded to measurement changes with the wrong sign. Both now operate on the error. If you migrate from an earlier version, recheck controller inputs and signs.
-
-**Timing.** The timed controllers (integral, derivative, and anything built from them, including `pid` / `pidf`) measure `dt` themselves with `System.nanoTime()` — one capture per step, so the interval is exact. `pid()` builds its P, I, and D parts as separate timed controllers, each tracking its own `dt`. `reset()` clears the integral, the previous error, and the time tracking; call it between separate control runs so a stale integral or error does not leak into the next run.
-
-## Composition
-
-Controllers compose: `add`, `subtract`, `multiply`, `divide`, `remainder` combine two controllers element-wise; `negate()`, `abs()`, and `times(scalar)` transform one. In Kotlin, `Controller` implements `MathOperand`, so `+`, `-`, `*`, `/`, `%` work too.
-
-### `PiecewiseController` — switch gains by error size
+If you want to change the gains without rebuilding the controller, use `PidConfig`:
 
 ```java
-import com.rmsftc.utils.control.Controller;
+import com.rmsftc.utils.control.PidConfig;
 
-Controller controller = Controller.proportional(0.05)
-        .with(Controller.proportional(0.2), 10.0);
-// |error| < 10  -> the 0.05 gain; |error| >= 10 -> the 0.2 gain.
+PidConfig pid = new PidConfig(c -> {
+    c.p.set(0.1);
+    c.d.set(0.01);
+});
+Controller controller = pid.controller();
 ```
 
-`piecewise(base)` wraps a controller as the baseline (threshold `0.0`); `with(other, threshold)` adds a controller used when `|error| >= threshold` and below the next threshold. Thresholds are stored as absolute values, and selection is on the **error magnitude** `|setpoint - input|` — `v0.1.3` fixed an earlier version that selected on `|input|`, which switched gains on the measurement instead of on how far the system was from its target. `reset()` resets every branch. `piecewise()` on an existing `PiecewiseController` returns it unchanged.
+Now changing `pid.p`, `pid.i`, `pid.d`, or `pid.f` changes how the controller behaves right away. Gains you do not set start at 0.
 
-## Limiters — bound the output separately
+## Keep the output in range
 
-`Limiter` (`com.rmsftc.utils.control.Limiter`) is a stateful output limiter: it rate-limits how fast the output can move toward the target, then clamps it to the configured output range. It reads its limits live from a `LimiterConfig`, so tuning the config at runtime retunes the limiter. The time step is passed in explicitly, so the limiter stays deterministic and testable — pass the loop's `dt` in seconds.
+A limiter stops the output from changing too fast or going out of range. This is useful when a sudden jump in power would make the robot jerk or slip.
 
 ```java
 import com.rmsftc.utils.control.Limiter;
@@ -65,20 +74,21 @@ import com.rmsftc.utils.control.LimiterConfig;
 
 LimiterConfig config = new LimiterConfig(c -> c.maxRate.set(2.0));
 Limiter limiter = config.limiter();
-// in the loop:
+
+// once per loop:
 double power = limiter.limit(targetPower, dtSeconds);
 ```
 
-| Member | Behavior |
-| --- | --- |
-| `LimiterConfig.maxRate` | Maximum output change per second. Default: `Double.POSITIVE_INFINITY` (no rate limit). |
-| `LimiterConfig.minOutput` / `maxOutput` | Output range. Defaults: `-1.0` / `1.0` (motor-power range). |
-| `config.limiter()` | A `Limiter` using this config. `new Limiter(config, initialOutput)` sets the starting output (default `0.0`). |
-| `limiter.limit(target, dt)` | Moves from the previous output toward `target` by at most `maxRate * dt`, then clamps to `[minOutput, maxOutput]`. An infinite rate is special-cased so a `dt` of `0` does not produce `NaN`. |
-| `limiter.get()` / `limiter.reset()` / `limiter.reset(output)` | Most recent limited output; reset to `0.0` or to a given output. |
+`maxRate` is the most the output can change in one second. `dtSeconds` is how long your loop took, in seconds. The output also stays between -1 and 1 unless you change `minOutput` and `maxOutput` in the config.
 
-## Tunable gains with `PidConfig`
+## Common mistake
 
-`PidConfig` (`com.rmsftc.utils.control.PidConfig`) is a `Configuration` holding the four gains as tunable `Var<Double>`s — `p`, `i`, `d`, `f` — all defaulting to `0.0`. `controller()` builds a PIDF controller that reads the gains live (`Controller.pidf(p::get, i::get, d::get, f::get)`), so changing a gain later retunes the controller without rebuilding it. See [Configuration and variables]({{ '/docs/ftcutils/configuration/' | relative_url }}) for how `Configuration` and `Var` work.
+When a new run starts, reset the controller:
 
-Choose PID or PIDF only if the simpler controller does not meet the task. Use a `Limiter` with `LimiterConfig` for output and rate limits, and reset stateful controllers between separate control runs as appropriate.
+```java
+shooterPid.reset();
+```
+
+Otherwise it remembers the last run and the first output can jump.
+
+Next, learn how to [store values you can tune]({{ '/docs/ftcutils/configuration/' | relative_url }}).

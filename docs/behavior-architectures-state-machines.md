@@ -4,63 +4,96 @@ library: behavior-architectures
 topic: state-machines
 permalink: /docs/behavior-architectures/state-machines/
 title: State machines
-description: Identify states, select the first case, and tick the active case.
+description: Make steps that wait, repeat, or jump to a step you choose.
 ---
 
-A `StateMachine` runs one `Case` at a time. `State.of("READY")` and `State.of` on an enum constant named `READY` produce the same state name; avoid accidentally defining both as separate cases.
+A state machine is a list of steps. Your robot does one step at a time. When a step finishes, it moves to the next step. For example: intake a ball, then wait until the shooter is ready, then shoot, then park.
 
-Call `start()` once to enter the first case, or use `start(State)` to choose a specific state. Call `update()` on each loop. Log `getCurrentState()` when debugging a route through the machine, and use `isFinished()` to tell normal completion from a routine that simply stayed in its current case.
+You already made a two-step machine in the [quick start]({{ '/docs/behavior-architectures/quick-start/' | relative_url }}). This page shows the other kinds of steps.
 
-## The model
+## The kinds of steps
 
-A machine is an ordered list of `Case`s, one active at a time; `update()` is the `switch`. Each tick runs the current case's `onExecute()`, then applies at most one requested transition. The machine's clock (nanoseconds, `System.nanoTime()` by default) is the single time source for cases that need one, so tests inject one fake clock and all timing follows it.
+Each step is called a case. It has a name, like `"INTAKE"`, and a job to do. Use a different name for every step in one machine — two steps with the same name will cause an error.
+
+- **Do something once, then move on** — `InstantCase`. You used this in the quick start.
+- **Wait for a set time** — `WaitCase`. It waits the number of milliseconds you give it, then moves on. Your OpMode keeps running while it waits.
+- **Wait until something is true** — `WaitUntilCase`. It moves on as soon as your condition is true. For example, wait until a sensor sees a ball.
+- **Do something every loop** — `RunCase`. It runs your code once per loop, forever. It never moves on by itself, so something else must move the machine to another step.
+- **Start something, and stop it when you leave** — `StartEndCase`. It runs one piece of code when the step starts, and another when the step ends for any reason. Use it when a motor must stop even if the machine jumps to a different step.
+- **Print a message, then move on** — `PrintCase`. Good for checking which step your robot reached.
+
+Here is a machine that intakes, waits half a second, then shoots:
 
 ```java
-enum IntakeStates { IDLE, INTAKING, FULL }
+import com.rmsftc.fsm.State;
+import com.rmsftc.fsm.StateMachine;
+import com.rmsftc.fsm.cases.InstantCase;
 
-class IntakeCase extends Case {
-    IntakeCase() { super(State.of(IntakeStates.IDLE)); }
-
-    @Override public void onStart() { intake.start(); }
-    @Override public void onExecute() { /* runs every tick while active */ }
-    @Override public void onTransition(Case other) { intake.stop(); }
-}
-
-StateMachine machine = new StateMachine(intake, shoot, park);
-machine.start();
-machine.update();   // once per loop
+StateMachine machine = new StateMachine(
+        new InstantCase(State.of("INTAKE"), () -> intake.start()),
+        new WaitCase(State.of("WAIT"), 500),
+        new InstantCase(State.of("SHOOT"), () -> shooter.fire()));
 ```
 
-## `State`: a string or an enum value
+Start it once when your OpMode starts, and update it once per loop:
 
-Internally a state is just its string form — the string itself, or the enum constant's `name()` — so `State.of("INTAKE")` and `State.of(IntakeStates.INTAKE)` are the same state. `State.of(null)`, `State.of("")`, and `State.of((Enum) null)` all throw `IllegalArgumentException`. Two cases may not share a state: `addCase` throws on a duplicate.
+```java
+machine.start();   // once, at the start
+machine.update();  // once per loop
+```
 
-## API
+## Wait until something is true
 
-| Method | What it does |
-| --- | --- |
-| `StateMachine(Case... cases)` | Machine over the cases in order, with its own `Blackboard` and the system clock. |
-| `StateMachine(Blackboard, Case...)` / `StateMachine(Clock, Case...)` / `StateMachine(Blackboard, Clock, Case...)` | Same, sharing a blackboard and/or using an injected nanosecond clock. |
-| `addCase(Case)` | Appends a case; returns the machine for chaining. |
-| `start()` | Begins from the first case. If a case was active, it is transitioned out of first. |
-| `start(State)` | Begins from the case with that state; throws if there is no such case. |
-| `update()` | One tick: runs the current case, then applies a requested transition, if any. Does nothing when the machine is not running. |
-| `transitionTo(State)` | Requests a jump (from outside a case); applied at the end of the current tick, or on the next `update()` if called between ticks. Throws for an unknown state or a machine that is not running. The last request in a tick wins. |
-| `transitionToNext()` | Requests an advance to the next case. Same timing and error rules as `transitionTo`. |
-| `stop()` | Stops the machine; the current case's `onTransition(null)` runs. A later `start()` begins again. |
-| `reset()` | Stops the machine and resets it so the next `start()` begins from the first case. |
-| `isFinished()` | `true` when the machine ran out of cases — or was never started. |
-| `isRunning()` | `true` while a case is active. |
-| `getCurrentCase()` / `getCurrentState()` | The active case / its state, or `null` when the machine is not running. |
-| `getCases()` | The cases in order (unmodifiable view). |
-| `blackboard()` / `getClock()` | The shared blackboard cases read and write; the nanosecond clock. |
+Use `WaitUntilCase` when you do not know how long something will take:
 
-## Building machines
+```java
+new WaitUntilCase(State.of("WAIT_FOR_BALL"), () -> intake.hasBall())
+```
 
-Cases can be built from lambdas with `CaseBuilder`, or with the builders in the `ftc` module: `StateMachines.JavaBuilder` (with `addCase`, `waitMs`, `waitUntil`, `run`, `instant`, `startEnd`, `print`, `initial`, `blackboard`, `clock`) and `StateMachines.KotlinBuilder` / the `stateMachine { }` DSL (with `case(...)`, `addCase(...)` for Java, `initial(...)`, `blackboard(...)`, `clock(...)`). When a machine is built through `ArchitectureManager.stateMachine { }`, the manager's shared blackboard is applied after the block runs, even if the block sets its own.
+The machine stays on this step until `intake.hasBall()` returns `true`. If it never becomes true, the machine waits forever — check that your condition can actually happen.
 
-## Pitfalls
+## Jump to a step you choose
 
-- **A machine that looks finished immediately was probably never started.** `isFinished()` returns `true` for a machine that ran out of cases *and* for one that was never started. State machines do not start themselves — call `start()` once (or `manager.startAll()` in the manager) before the loop.
-- **Calling `start()` again restarts from the first case.** That is also what `ArchitectureManager.startAll()` does on a second call, including to finished machines.
-- **`update()` between ticks is safe but does nothing useful.** A transition requested outside a tick is applied on the next `update()`.
+Normally the machine moves to the next step in the list. You can also tell it to jump to a named step:
+
+```java
+machine.transitionTo(State.of("SHOOT"));
+```
+
+The jump happens on the next `update()` call. The name must match a step in the machine, or you will get an error.
+
+You can also start the machine at a step other than the first one:
+
+```java
+machine.start(State.of("SHOOT"));
+```
+
+## Write your own step
+
+If none of the ready-made steps fit, write your own with `CaseBuilder`. This step checks every loop and moves on when the intake is full:
+
+```java
+CaseBuilder wait = new CaseBuilder(State.of("WAIT"));
+wait.setOnExecute(() -> {
+    if (intake.isFull()) wait.transitionToNext();
+});
+```
+
+`setOnExecute` is the code that runs once per loop while this step is active. `transitionToNext()` moves to the next step. If your code never calls it, the machine stays on this step forever.
+
+You can also run code when a step starts and when it ends:
+
+- `setOnStart(...)` runs once when the step becomes active.
+- `setOnTransition(...)` runs once when the machine leaves the step, for any reason. Put cleanup here, like stopping a motor, so it runs even if the machine jumps somewhere unexpected.
+
+## Check where the machine is
+
+- `machine.getCurrentState()` tells you the name of the current step. Print it while you test.
+- `machine.isFinished()` returns `true` after the last step. It also returns `true` before you ever call `start()`, so if your machine looks finished right away, you probably forgot to start it.
+- `machine.stop()` stops the machine. Call `machine.start()` again to run it from the first step.
+
+## Common mistake
+
+A machine that never leaves a step usually has a step that cannot finish: a `RunCase`, a `StartEndCase`, or your own step with no `transitionToNext()` call. Those steps run forever until something moves the machine on.
+
+Next, learn about commands, which let two actions run at the same time: [Commands]({{ '/docs/behavior-architectures/command-lifecycle/' | relative_url }}).

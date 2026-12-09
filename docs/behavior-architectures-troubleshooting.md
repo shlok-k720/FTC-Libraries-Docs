@@ -4,48 +4,82 @@ library: behavior-architectures
 topic: troubleshooting
 permalink: /docs/behavior-architectures/troubleshooting/
 title: Troubleshooting
-description: Diagnose a command that never starts, a stalled machine, or a stuck tree.
+description: Fix a command that never starts, a stuck state machine, or a tree that never finishes.
 ---
 
-| Symptom | What to inspect |
-| --- | --- |
-| Command never starts | Is `execute()` or `tickAll()` being called? Did the scheduling request report a conflict? |
-| Machine stays in one case | Was it started? Does the transition condition ever become true? |
-| Tree never finishes | Log each leaf's `NodeStatus` and check which child keeps returning `RUNNING`. |
-| An action runs twice each loop | Pick one update owner: the base OpMode, the manager, or your manual loop. |
-| `cmd1` and `cmdlib` imports disagree | Compare source and dependency versions. These guides describe `cmdlib` in `v0.2.4`. |
+Find your problem below. Each one lists the most likely cause first.
 
-## Commands
+## My command never runs
 
-- **Command never starts.** First check that something ticks the scheduler: `IScheduler.instance` is never ticked by the library, so a command scheduled on it (via `Trigger`, `ProxyCommand`, `ScheduleCommand`, or `ICommand.schedule()`) never executes unless the OpMode calls `IScheduler.instance.execute()` once per loop. If you use `ArchitectureManager`, schedule through `manager.schedule(...)` instead. Then check the `ScheduleResult`: `BLOCKED_BY_HIGHER_PRIORITY` and `REJECTED_BY_RUNNING_COMMAND` mean a requirement conflict — find the holder with `scheduler.requiring(token)` — and `REJECTED_WHILE_DISABLED` means the OpMode was inactive when it was scheduled.
-- **Command scheduled but `start()` never ran.** It may be parked in the queue (`ScheduleResult.QUEUED` with `BlockedBehavior.QUEUE`). Queued commands are retried every tick, but if the holder never finishes, the queued command never runs.
-- **`IllegalStateException: cannot be scheduled directly: it was already composed at ...`** A command instance can only belong to one composition. The command is already inside a group or decorator — schedule the composition instead, and build a fresh command instance if you need the same work elsewhere.
-- **A command's `end()` never runs.** If the command was cancelled before its first tick — or dropped while queued — it never started, and `end()` is not called. That is by design; do not count on `end()` for work that must happen regardless.
-- **A motor keeps running after the command ends.** `end(INTERRUPTED)` is where cleanup belongs. A command that only cleans up on a natural finish leaves hardware running when it loses a requirement conflict.
+Nothing runs commands for you. Check these, in order:
 
-## State machines
+1. Is something calling the scheduler once per loop? Either `IScheduler.instance.execute()` in your loop, or `manager.tickAll()` if you use the manager. Scheduling a command is not enough by itself.
+2. Did you schedule it on the same scheduler that is running? If you use the manager, schedule with `manager.schedule(...)`, not on `IScheduler.instance`.
+3. Is another command already using the same mechanism name? Two commands with the same name, like `"shooter"`, cannot run at the same time. The new one stops the old one, or is refused. Use one name per mechanism, spelled the same way everywhere.
 
-- **Machine stays in one case.** Was it started? `start()` (or `manager.startAll()`) must run once — a never-started machine reports `isFinished() == true` and `update()` does nothing. Then check the transition: does the condition ever become true? `RunCase` and `StartEndCase` never advance on their own, and a `CaseBuilder` with no transition logic runs forever.
-- **Machine "finishes immediately".** Same cause: it was never started. `isFinished()` is `true` for a machine that ran out of cases *and* for one that was never started.
-- **Transition throws `IllegalArgumentException: no case with state`.** The target state has no case in this machine. Remember that `State.of("INTAKE")` and `State.of(IntakeStates.INTAKE)` are the same state — and that a single case converted through `ArchitectureConverter` lives in a one-case machine, so jumping anywhere else throws.
-- **Transition throws `IllegalStateException: machine is not running`.** The transition was requested on a stopped or finished machine, or on a case that is not part of a machine yet.
+## My motor keeps running after the command ends
 
-## Behavior trees
+Cleanup belongs in `end(...)`, or in the second part of `Commands.startEnd(...)`. That code runs when the command finishes and when it is stopped early. If you only stop the motor on the success path, the motor keeps running when another command takes over.
 
-- **Tree never finishes.** Log each leaf's `NodeStatus` (`tree.toTreeString()` prints name, type, and status for the whole tree) and check which child keeps returning `RUNNING`. Under every parallel policy, one running child holds the whole node at `RUNNING`.
-- **A branch that should preempt does not.** Only a *reactive* selector re-evaluates from the first child every tick. A `FallbackNode` has memory — once a child is `RUNNING`, later ticks resume from it, so a higher-priority branch never preempts it.
-- **A parallel node reports `SUCCESS` when children failed.** `JOIN` succeeds regardless of child results, and `FAILURE` succeeds on mixed results. Use `SUCCESS` if a failure must fail the node, `ANY_SUCCESS` if any single success is enough.
-- **An action runs twice each loop.** Pick one update owner: the base OpMode, the manager, or your manual loop. A tree ticked both by `tickAll()` and by the OpMode advances twice per loop; a converted tree ticked both through its wrapper and through a manager does the same.
-- **Callbacks fire twice (or keep firing after a rebuild).** `onCallbackTriggered` registers its callback for the lifetime of the blackboard. Rebuilding a tree on the same board without `clearAll()` / `deregisterCallback()` accumulates callbacks. `telemetryLogger` called twice has the same shape: two attached loggers double the output.
+Also check where you started the motor. If you started it before scheduling the command, and the command was stopped before it began, `end()` never runs and nothing stops the motor. Start work in `start()` instead.
 
-## Shared state
+## I get an error about a command already being composed
 
-- **Callbacks stop after resetting a value.** `remove()` / `clearAll()` also delete callbacks. Use `removeValue(key)` to clear only the value (callbacks stay) or `removeCallbacks(key)` to drop only the callbacks.
-- **A read returns a default you never set.** `getOrDefault()` writes the default into the board (and fires its callbacks) when the key is missing or holds a value of the wrong type. For a read with no side effects, use `getIfPresent(key, type)`.
-- **Two routines disagree about a value.** Check that they share the same `Blackboard` instance. After `manager.resetAndInitialize()`, the board is new — routines built before the call still reference the old one. A command-as-case or command-as-node also keeps its own board, because the scheduler never attaches the shared one to it.
+The full error says the command "cannot be scheduled directly: it was already composed." It means this exact command is already inside a group. A command can only be in one group, and once it is in a group you schedule the group, not the command by itself.
 
-## Versions and imports
+If you need the same action in two places, make the command twice. Do not reuse one command object in two groups.
 
-- **`cmd1` and `cmdlib` imports disagree.** Compare source and dependency versions. These guides describe `cmdlib` in `v0.2.4`; `main` renamed the module to `cmd1` (`com.rmsftc.cmd1`). A `v0.2.4` dependency cannot resolve `com.rmsftc.cmd1.*` imports, and vice versa. There is no released `cmd1` artifact yet — no tag after `v0.2.4`.
-- **A `util` import does not resolve.** The `util` module was removed in v0.2.1. `Blackboard` and `Logger` / `LogSystem` live in FTCUtils (`com.rmsftc.utils.*`). Some module READMEs still say `util`; the code and `build.gradle.kts` files are the authority.
-- **Triggers stop firing after a reset.** `resetAndInitialize()` drops the triggers registered on the old scheduler — re-register them afterward.
+## My state machine does nothing, or finishes right away
+
+You probably forgot to start it. Call `machine.start()` once when your OpMode starts, or `manager.startAll()` if you use the manager. A machine that was never started reports that it is finished, which makes it look like it ran and completed instantly.
+
+Then check that you call `machine.update()` once per loop, or `manager.tickAll()`.
+
+## My state machine is stuck on one step
+
+The current step cannot finish. The usual causes:
+
+- A `RunCase` or `StartEndCase` step. These never move on by themselves.
+- A step you wrote with `CaseBuilder` that never calls `transitionToNext()`.
+- A `WaitUntilCase` whose condition never becomes true. Print the condition while you test to see what it actually returns.
+
+Print `machine.getCurrentState()` to see which step it is stuck on.
+
+## I get an error when jumping to a step
+
+If the error says there is no case with that state, the name you jumped to does not match any step in the machine. Check the spelling. `"INTAKE"` and an enum value named `INTAKE` count as the same name, so do not use both for two different steps.
+
+If the error says the machine is not running, you asked for a jump before `start()`, or after the machine finished or was stopped.
+
+## My behavior tree never finishes
+
+Print the tree and look for the node that keeps answering `RUNNING`:
+
+```kotlin
+tree.toTreeString()
+```
+
+That node is waiting for something that never happens. Check its condition. If the goal might not be reachable, give it a time limit or a way to fail.
+
+If a more important branch should take over but does not, check which node you used. A `selector` re-checks from the top every loop, so an important branch can take over. A `fallback` does not: once a branch is running, it keeps running.
+
+## Something runs twice every loop
+
+It is being run in two places. Common pairs:
+
+- `manager.tickAll()` in your loop, plus your own `machine.update()`, `tree.tick()`, or scheduler `execute()` call.
+- `tickAll()` inside `ArchitecturalOpMode`, which already calls it for you.
+
+Pick one place and remove the other.
+
+## My button trigger never fires
+
+The trigger must watch the scheduler that is actually running. If you use the manager, pass `manager.scheduler()` when you make the trigger, and make sure `tickAll()` is called once per loop. See [Buttons and triggers]({{ '/docs/behavior-architectures/triggers/' | relative_url }}).
+
+## An import is red and will not resolve
+
+Check which version you installed. These pages describe version `v0.2.4`, where the command classes are in `com.rmsftc.cmdlib`. Example code that imports `com.rmsftc.cmd1` is for a newer version that has not been released yet, and it will not work with `v0.2.4`. See [Installation]({{ '/docs/behavior-architectures/installation/' | relative_url }}).
+
+If an import mentions `util`, that part of the library was removed in v0.2.1. Shared values and logging now live in FTCUtils, under `com.rmsftc.utils`. Some older README files still say `util`; they are out of date.
+
+Next, see what changed in each version: [Changelog]({{ '/docs/behavior-architectures/changelog/' | relative_url }}).

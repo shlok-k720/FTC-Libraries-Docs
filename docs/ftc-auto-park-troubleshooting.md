@@ -4,26 +4,61 @@ library: ftc-auto-park
 topic: troubleshooting
 permalink: /docs/ftc-auto-park/troubleshooting/
 title: Troubleshooting
-description: Diagnose publication failures, no-route results, and coordinate mismatches.
+description: Fix common problems with routes and setup.
 ---
 
-| Symptom | Check first |
-| --- | --- |
-| Gradle cannot resolve the artifact | Verify an actual tag and successful JitPack build; as of 2026-12-06 there is no `v0.1.0` tag, so no `0.1.0` coordinate resolves. See [installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}). |
-| Gradle cannot resolve Pedro core | Pedro `com.pedropathing:core:3.0.2` is on Maven Central. Do not add the dairy repository for it, and do not re-add `maven.pedropathing.com` — that domain 302s to a 404. |
-| A park path is empty | Inspect the exact endpoints, inflated obstacles, bounds, and coordinate frame. A start or goal inside the forbidden space (raw obstacles inflated by the half-diagonal + 1.0 in) returns an empty path. |
-| A park path is empty only for Dijkstra | The visibility graph has only the start, the goal, and the 3×3 lattice — a corridor can exist without being represented. Compare with [A*]({{ '/docs/ftc-auto-park/a-star/' | relative_url }}). |
-| A park path is empty only for A* | The endpoint may sit in a blocked grid cell: the planner falls back to the nearest reachable cell, but gives up when none is visible from the exact pose. Check the endpoint against the inflated obstacles. |
-| `NoRouteException` from `parkPath` / `BiobuzzPark` | The planner returned fewer than 2 waypoints. Same checks as an empty path. |
-| A leave request returns only the start | Check the footprint's distance from the wall with `distanceToNearestWall`; it may already be clear. The core returns a 1-point path; the `ftc` wrappers throw `NoRouteException` for it. |
-| A leave request moves the wrong way | Leave planning takes a perimeter, not obstacles, and preserves heading. Verify the perimeter bounds and buffer, and check for obstacles near the starting wall yourself. |
-| A follow route skips targets | Inspect `getUnvisitedTargets()` (or `AutoPark.getLastUnvisitedTargets()`) before passing the route to Pedro. A nonempty route does not imply all targets were reached. |
-| `NoRouteException` from `routePath` / `FollowPedroPath.toPath` | The route is empty — no targets, or none reachable. Also thrown when the control points are not a cubic chain. |
-| `IllegalArgumentException` from a Pedro converter | `ParkPaths` and `IntakeBallPedroPath` need at least 2 poses. Check the list size before converting. |
-| A zone target throws | The robot already overlaps the zone (edge-touching counts). Core `parkTarget` throws `IllegalStateException`; the facade rethrows it as `NoRouteException`. Check with `zone.overlapsRobot(config, start)`. |
-| A zone target lands on the wall | The target is wall-clamped to half a robot from the wall — for a 17 in robot in a 12 in wide zone, only ~70.6% of the body fits. That is the most that fits, not a bug. |
-| Robot motion is inconsistent with a plotted route | Compare localizer axes, heading units (radians in, degrees only in `Waypoint.toString()`), and follower configuration against the planner inputs. Conversion does not fix a frame mismatch. |
-| Balls are estimated in the wrong place | The camera mount and area scale are placeholders until calibrated. Measure the real mount and calibrate the area scale from measured (area, distance) pairs; see [camera detections]({{ '/docs/ftc-auto-park/camera-detections/' | relative_url }}). |
-| A route crosses the midline in autonomous | `AutoPark.biobuzz` does not include the midline. Pass `BiobuzzField.allObstacles(true)` via the full constructor, or `allObstacles(true)` to the core planners directly. |
-| `IllegalStateException: FinalVar can only be set once` | Each `RobotConfig` setter can be called only once per instance. Build a fresh `RobotConfig` when the dimensions change. |
-| `AutoPark` / `ParkZone` symbols do not resolve | They are unreleased on `main` — no tagged release contains them. Build from source or wait for a tag. |
+Find your problem below. Each one says what to check first.
+
+## The library will not download
+
+There is no release yet, so the download lines do not work. This is expected for now. See [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}) for how to check whether a release is out, and how to run the library from source.
+
+## Pedro Pathing will not download
+
+Pedro Pathing comes from Maven Central, a standard download location your project already has. Do not add the Dairy Foundation location for it, and do not add `maven.pedropathing.com` — that address no longer works.
+
+## "No route" error when parking
+
+The parking spot is probably inside an obstacle, or too close to one for a robot your size. The library treats obstacles as bigger than they are, to fit your robot plus 1 inch. Move the spot farther from obstacles and try again. Also check your robot size is correct, and that your positions use inches from the field corner. See [Field and robot size]({{ '/docs/ftc-auto-park/biobuzz-field/' | relative_url }}).
+
+## Leaving throws an error
+
+Your robot is probably already away from every wall, so there is nothing to leave. That error is expected in that case. See [Leaving the starting wall]({{ '/docs/ftc-auto-park/leaving/' | relative_url }}).
+
+## Leaving moves the wrong way, or hits something
+
+Leaving only thinks about walls. It does not avoid obstacles near the wall. Check what is near your starting wall yourself, especially in a corner.
+
+## The route skips some targets
+
+A target that cannot be reached is skipped, and the route continues without it. Check which ones were skipped with `park.getLastUnvisitedTargets()`. A target inside an obstacle is the usual cause. See [Follow targets]({{ '/docs/ftc-auto-park/target-routing/' | relative_url }}).
+
+## Parking in the loading zone throws an error
+
+Your robot is probably already in the zone. That error means you are already parked. Touching the edge of the zone counts as being in it.
+
+## The robot does not fit fully in the loading zone
+
+The zone is narrower than most robots. The library gets as much of the robot in as fits, and keeps the rest on the field. That is the most that fits, not a bug.
+
+## The route crosses the middle line in autonomous
+
+The simple `biobuzz` setup does not include the middle line as an obstacle. See the warning in [Use with Pedro Pathing]({{ '/docs/ftc-auto-park/autopark-facade/' | relative_url }}).
+
+## The robot drives somewhere different from the route
+
+Check your numbers. Positions are inches from the field corner, and headings are in radians, not degrees. When the library prints a place, it shows the heading in degrees — do not copy that number into your code. Also check that your robot's reported position matches where it really is on the field.
+
+## Balls are in the wrong place
+
+The camera numbers are examples until you measure your robot. Measure the camera's height, tilt, and position, and check the distance estimates against a tape measure. See [Follow targets]({{ '/docs/ftc-auto-park/target-routing/' | relative_url }}).
+
+## "FinalVar can only be set once" error
+
+You set your robot's width or length twice. Each can be set only once. Make a new `RobotConfig` instead of changing the old one.
+
+## `AutoPark` is not found
+
+`AutoPark` is not in a release yet. It only exists in the library's source code. See [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}).
+
+Still stuck? Go back to the [quick start]({{ '/docs/ftc-auto-park/quick-start/' | relative_url }}) and check each step in order.
