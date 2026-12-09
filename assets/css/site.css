@@ -81,7 +81,8 @@ pre.highlight { overflow-x: auto; margin: 0; padding: 1.2rem; line-height: 1.6; 
 .highlight .s, .highlight .s1, .highlight .s2, .highlight .sc, .highlight .sd, .highlight .se, .highlight .si, .highlight .sx, .highlight .sr { color: #a6e3a1; }
 .highlight .m, .highlight .mi, .highlight .mf, .highlight .mh, .highlight .il, .highlight .mb { color: #fab387; }
 .highlight .nc, .highlight .nn, .highlight .nt, .highlight .nd, .highlight .na, .highlight .nb, .highlight .nf { color: #89c9f5; }
-.highlight .p, .highlight .n { color: #d7e3ef; }
+.highlight .n { color: #d7e3ef; }
+.highlight .p { color: #8496ab; }
 .highlight .err { color: #ff8e9b; }
 .site-footer { padding: 1rem 3rem; border-top: 1px solid var(--border); color: #8192a7; font-size: .8rem; }
 .site-footer span { margin: 0 .4rem; color: var(--accent); }
