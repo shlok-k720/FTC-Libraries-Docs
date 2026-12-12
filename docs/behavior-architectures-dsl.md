@@ -118,9 +118,22 @@ Save text autos as `.auto` files. One step per line, `#` comments, `parallel { }
 
 **VS Code:** the extension lives in the BehaviorArchitectures repository under `tools/vscode-auto/`. Copy that folder to `~/.vscode/extensions/behavior-architectures-auto`, reload VS Code, and `.auto` files get syntax highlighting, bracket matching, and snippets for `parallel`, `repeat`, and `wait`.
 
-**IntelliJ / Android Studio:** Settings → Editor → File Types → **+**. Name it `BA Auto`, add the pattern `*.auto`, set the line comment to `#`, and add the keywords `parallel`, `repeat`, `wait`.
+**IntelliJ / Android Studio:** exact steps:
 
-**Browser editor:** the [Auto Script Editor]({{ '/tools/script-editor.html' | relative_url }}) on this site checks your script as you type and downloads it as a `.auto` file. Edit the verb list at the top to match your robot.
+1. Open Settings (Cmd+, on Mac, Ctrl+Alt+S on Windows/Linux) → **Editor** → **File Types**.
+2. Click **+** to add a file type. A "New File Type" dialog opens.
+3. **Name:** `BA Auto`. **Description:** anything, or leave it blank.
+4. **Line comment:** `#`. Leave "Only at line start" unchecked, so a comment can follow a step on the same line.
+5. Leave block comment, hex prefix, and number postfixes blank. Plain numbers highlight on their own; only fill number postfixes if your scripts use suffixes like `500ms` (then enter `ms`).
+6. Check **Support paired braces** — blocks use `{ }`, and this gives you brace matching and auto-close. Leave paired brackets, paired parens, and string escapes unchecked.
+7. **Keywords tab 1** (the built-in words), one per line: `parallel`, `repeat`, `wait`.
+8. **Keywords tab 2** (optional): your own verb names, one per line — `drive`, `intake`, `score`, whatever your registry has. They get a different color from the built-ins.
+9. Leave **Ignore case** unchecked, then click **OK**.
+10. Back in the File Types list, select **BA Auto**, click **+** under "File name patterns", and add `*.auto`.
+
+Now `.auto` files open with highlighting, comment toggling (Cmd+/), and brace matching. If a `.auto` file was already open, close and reopen it.
+
+**Browser editor:** the [Auto Script Editor]({{ '/tools/script-editor.html' | relative_url }}) on this site has syntax highlighting, tab/auto-indent, brace auto-close, and verb completion (Ctrl+Space), checks your script as you type, and downloads it as a `.auto` file. Edit the verb list at the top to match your robot.
 
 **Check scripts in tests:** run the checker over every `.auto` file in a unit test, so a typo fails the build instead of the match. (Checker and file parsing arrive in the next release.)
 
