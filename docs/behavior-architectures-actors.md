@@ -84,3 +84,55 @@ Messages wait in the actor's mailbox until the next tick. The manager ticks acto
 If handling a message throws an error, the actor keeps running and the message goes to the dead-letter list, which you can read with `Actors.deadLetters()` while debugging.
 
 Next: [GOAP]({{ '/docs/behavior-architectures/goap/' | relative_url }}).
+
+
+## The short way: a behavior table
+
+No subclass, no instanceof. Handlers per message type, with state switching:
+
+{% capture java_code %}
+ActorRef<ShooterMessage> shooter = Actors.spawn("shooter", b -> b
+        .on(ShooterMessage.SpinUp.class, (ctx, msg) -> {
+            motor.setVelocity(msg.velocity);
+            ctx.become(spinning);
+        })
+        .on(ShooterMessage.Stop.class, (ctx, msg) -> motor.setPower(0))
+        .otherwise((ctx, msg) -> ctx.stash(msg)));
+{% endcapture %}
+{% capture kotlin_code %}
+val shooter = actor<ShooterMessage>("shooter") {
+    on<ShooterMessage.SpinUp> { msg ->
+        motor.velocity = msg.velocity
+        become(spinning)
+    }
+    on<ShooterMessage.Stop> { motor.power = 0.0 }
+    otherwise { stash(it) }
+}
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
+
+Inside a handler, `ctx` (Kotlin: `this`) gives you `become`/`unbecome` for state machines, `stash`/`unstashAll` to defer messages until ready, timers for self-messages, and `spawnChild` for supervised children.
+
+## Supervisors
+
+A supervisor owns named child actors, routes messages to them, and restarts them when they stop:
+
+{% capture java_code %}
+Supervisor<Msg> robot = Supervisor.create("robot");
+robot.supervise("shooter", b -> b.on(SpinUp.class, (ctx, msg) -> { }));
+robot.supervise("intake", b -> b.on(Run.class, (ctx, msg) -> { }));
+Actors.spawn(robot);
+
+robot.tell("shooter", new SpinUp(2800));
+robot.broadcast(new StopAll());
+{% endcapture %}
+{% capture kotlin_code %}
+val robot = Supervisor.create<Msg>("robot")
+robot.supervise("shooter") { on<SpinUp> { msg -> } }
+robot.supervise("intake") { on<Run> { msg -> } }
+Actors.spawn(robot)
+
+robot.tell("shooter", SpinUp(2800.0))
+robot.broadcast(StopAll())
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
