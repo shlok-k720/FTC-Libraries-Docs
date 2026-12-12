@@ -121,7 +121,12 @@ Save text autos as `.auto` files. One step per line, `#` comments, `parallel { }
 **IntelliJ / Android Studio:** exact steps:
 
 1. Open Settings (Cmd+, on Mac, Ctrl+Alt+S on Windows/Linux) → **Editor** → **File Types**.
+
+![Editor, File Types settings]({{ '/assets/img/file-types-list.png' | relative_url }})
+
 2. Click **+** to add a file type. A "New File Type" dialog opens.
+
+![New File Type dialog]({{ '/assets/img/new-file-type.png' | relative_url }})
 3. **Name:** `BA Auto`. **Description:** anything, or leave it blank.
 4. **Line comment:** `#`. Leave "Only at line start" unchecked, so a comment can follow a step on the same line.
 5. Leave block comment, hex prefix, and number postfixes blank. Plain numbers highlight on their own; only fill number postfixes if your scripts use suffixes like `500ms` (then enter `ms`).
@@ -130,6 +135,8 @@ Save text autos as `.auto` files. One step per line, `#` comments, `parallel { }
 8. **Keywords tab 2** (optional): your own verb names, one per line — `drive`, `intake`, `score`, whatever your registry has. They get a different color from the built-ins.
 9. Leave **Ignore case** unchecked, then click **OK**.
 10. Back in the File Types list, select **BA Auto**, click **+** under "File name patterns", and add `*.auto`.
+
+![File name pattern *.auto]({{ '/assets/img/auto-pattern.png' | relative_url }})
 
 Now `.auto` files open with highlighting, comment toggling (Cmd+/), and brace matching. If a `.auto` file was already open, close and reopen it.
 
