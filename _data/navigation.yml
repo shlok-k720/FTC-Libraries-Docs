@@ -37,7 +37,7 @@ groups:
           - title: Commands
             topics: [command-lifecycle, command-groups, triggers]
           - title: Streams and more
-            topics: [streams, dataflow, actors, goap]
+            topics: [streams, dsl, dataflow, actors, goap]
           - title: Behavior trees
             topics: [behavior-trees]
           - title: Run it all

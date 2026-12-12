@@ -1,0 +1,86 @@
+---
+layout: page
+library: behavior-architectures
+topic: dsl
+permalink: /docs/behavior-architectures/dsl/
+title: Auto scripts (DSL)
+description: Write an autonomous routine as a readable script.
+---
+
+A script is an auto written top to bottom, like a list of instructions: do this, wait, do that. Blocks group steps together — run these at the same time, repeat these, give these a time limit. The whole script builds into one stream you schedule like any other.
+
+## Step 1: Write the script
+
+{% capture java_code %}
+manager.scheduleStream(AutoScript.script(script -> script
+        .timeout(2000, block -> block.parallel(inner -> inner
+                .step(Streams.run(() -> robot.drive(0.5, 0, 0)))
+                .step(Streams.startEnd(
+                        () -> robot.setIntakePower(1.0),
+                        () -> robot.setIntakePower(0)))))
+        .runOnce(() -> robot.stopAll())
+        .runOnce(() -> robot.openClaw())
+        .waitMs(500)
+        .runOnce(() -> robot.closeClaw())));
+{% endcapture %}
+{% capture kotlin_code %}
+manager.scheduleStream(autoScript {
+    timeout(2000) {
+        parallel {
+            step(Streams.run(Runnable { robot.drive(0.5, 0.0, 0.0) }))
+            step(Streams.startEnd({ robot.setIntakePower(1.0) }, { robot.setIntakePower(0.0) }))
+        }
+    }
+    runOnce { robot.stopAll() }
+    runOnce { robot.openClaw() }
+    waitMs(500)
+    runOnce { robot.closeClaw() }
+})
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
+
+This drives forward while intaking for at most 2 seconds, stops, then scores.
+
+## The blocks
+
+- `step(stream)` — run one stream and wait for it to finish.
+- `runOnce(() -> ...)` — do something once.
+- `waitMs(500)` / `waitUntil(() -> ...)` — wait.
+- `parallel { ... }` — run the block's steps at the same time.
+- `race { ... }` — run together, stop when the first finishes.
+- `timeout(2000) { ... }` — give the block a time limit.
+- `repeatTimes(3) { ... }` / `repeatUntil(() -> done) { ... }` — repeat.
+- `either(() -> condition, { ... }, { ... })` — pick a block by condition.
+
+## Text scripts you can edit in the pit
+
+You can also write the auto as plain text and change it without recompiling. Register your verbs once:
+
+{% capture java_code %}
+VerbRegistry verbs = new VerbRegistry()
+        .verb("drive", args -> Streams.run(() -> robot.drive(0.5, 0, 0))
+                .withTimeout(Long.parseLong(args[0])))
+        .verb("score", args -> Streams.runOnce(() -> robot.openClaw()));
+
+Stream<Boolean> auto = TextScript.parse(verbs,
+        "drive 2000\n" +
+        "score\n" +
+        "wait 500\n");
+{% endcapture %}
+{% capture kotlin_code %}
+val verbs = VerbRegistry()
+    .verb("drive") { args -> Streams.run(Runnable { robot.drive(0.5, 0.0, 0.0) })
+        .withTimeout(args[0].toLong()) }
+    .verb("score") { Streams.runOnce(Runnable { robot.openClaw() }) }
+
+val auto = TextScript.parse(verbs, """
+    drive 2000
+    score
+    wait 500
+""".trimIndent())
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
+
+One step per line. Lines starting with `#` are comments. `parallel { }` and `repeat 3 { }` blocks work in text too.
+
+Next: [GOAP]({{ '/docs/behavior-architectures/goap/' | relative_url }}) if you want the auto to plan its own steps instead.
