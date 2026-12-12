@@ -28,10 +28,10 @@ maven { url = uri("https://repo.dairy.foundation/releases") }
 Open `TeamCode/build.gradle` and add this line inside the `dependencies { }` block:
 
 {% capture java_code %}
-implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v0.2.4'
+implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v0.3.0'
 {% endcapture %}
 {% capture kotlin_code %}
-implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v0.2.4")
+implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v0.3.0")
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code java_label="Groovy" kotlin_label="Kotlin DSL" java_language="groovy" kotlin_language="kotlin" %}
 
@@ -47,4 +47,4 @@ Next, [run your first state machine]({{ '/docs/behavior-architectures/quick-star
 
 ## One thing to know
 
-Use version `v0.2.4`, as shown above. In this version, the command classes are in the package `com.rmsftc.cmdlib`. If you see example code online that imports `com.rmsftc.cmd1`, that code is for a newer version that has not been released yet, and it will not work with `v0.2.4`.
+Use version `v0.3.0`, as shown above. In this version the command classes are in the package `com.rmsftc.cmd1`, and the stream, dataflow, actor, and GOAP modules are included.

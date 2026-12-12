@@ -7,9 +7,13 @@ title: Changelog
 description: What changed in each version of FTCUtils.
 ---
 
-This page lists what changed in each version. The current version is `v0.1.3`. Full notes for every version are on the [releases page](https://github.com/shlok-k720/FTCUtils/releases).
+This page lists what changed in each version. The current version is `v0.1.4`. Full notes for every version are on the [releases page](https://github.com/shlok-k720/FTCUtils/releases).
 
-## v0.1.3 — 2026-11-24 (current)
+## v0.1.4 — 2026-12-12 (current)
+
+- The logger gained levels (DEBUG, INFO, WARN, ERROR) with a minimum-level filter, lazy messages that are only built when someone is listening, and a sink adapter for other libraries. One broken log sink no longer breaks the others. See [Logging]({{ '/docs/ftcutils/logging/' | relative_url }}).
+
+## v0.1.3 — 2026-11-24
 
 - Fixed field-centric driving going the wrong way. It now turns the correct direction.
 - Fixed PID controllers. They now work out the difference between the target and the measurement themselves, as documented. Before, parts of the controller used the wrong number.

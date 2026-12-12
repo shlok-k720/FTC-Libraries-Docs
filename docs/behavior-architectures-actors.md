@@ -1,0 +1,86 @@
+---
+layout: page
+library: behavior-architectures
+topic: actors
+permalink: /docs/behavior-architectures/actors/
+title: Actors
+description: Parts of the robot that talk by sending messages.
+---
+
+An actor is a part of your robot that only talks by messages. You do not call its methods directly. You send it a message like "spin up to 2800", and it handles messages one at a time, in order.
+
+Use actors when several parts of your code want to control the same thing and you want one place that decides what happens. The actor owns its state, so nothing else can change it behind its back.
+
+## Step 1: Define the messages
+
+Messages are a closed list: every message your actor accepts is written in one place.
+
+{% capture java_code %}
+public abstract class ShooterMessage {
+    private ShooterMessage() {}
+
+    public static final class SpinUp extends ShooterMessage {
+        public final double velocity;
+        public SpinUp(double velocity) { this.velocity = velocity; }
+    }
+
+    public static final class Stop extends ShooterMessage {}
+}
+{% endcapture %}
+{% capture kotlin_code %}
+sealed class ShooterMessage {
+    class SpinUp(val velocity: Double) : ShooterMessage()
+    class Stop : ShooterMessage()
+}
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
+
+## Step 2: Write the actor
+
+{% capture java_code %}
+public class ShooterActor extends Actor<ShooterMessage> {
+    private double target;
+
+    public ShooterActor() { super("shooter"); }
+
+    @Override
+    protected void receive(ShooterMessage message) {
+        if (message instanceof ShooterMessage.SpinUp) {
+            target = ((ShooterMessage.SpinUp) message).velocity;
+        } else if (message instanceof ShooterMessage.Stop) {
+            target = 0;
+        }
+    }
+}
+{% endcapture %}
+{% capture kotlin_code %}
+class ShooterActor : Actor<ShooterMessage>("shooter") {
+    private var target = 0.0
+
+    override fun receive(message: ShooterMessage) {
+        when (message) {
+            is ShooterMessage.SpinUp -> target = message.velocity
+            is ShooterMessage.Stop -> target = 0.0
+        }
+    }
+}
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
+
+## Step 3: Send messages
+
+{% capture java_code %}
+ActorRef<ShooterMessage> shooter = Actors.spawn(new ShooterActor());
+shooter.tell(new ShooterMessage.SpinUp(2800));
+{% endcapture %}
+{% capture kotlin_code %}
+val shooter = Actors.spawn(ShooterActor())
+shooter.tell(ShooterMessage.SpinUp(2800.0))
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
+
+Messages wait in the actor's mailbox until the next tick. The manager ticks actors every loop for you.
+
+If handling a message throws an error, the actor keeps running and the message goes to the dead-letter list, which you can read with `Actors.deadLetters()` while debugging.
+
+Next: [GOAP]({{ '/docs/behavior-architectures/goap/' | relative_url }}).

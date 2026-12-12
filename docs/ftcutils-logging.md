@@ -84,3 +84,33 @@ FTCUtils does not include FTC Dashboard. If you use this, your project needs the
 Watch out: there are two classes both called `Logger`. The one above, `com.rmsftc.utils.telemetry.Logger`, is for telemetry text. The first one on this page, `com.rmsftc.utils.logger.Logger`, is for log events. If you use both in one file, write out the full name for one of them so Android Studio knows which you mean.
 
 Next, learn how to [ask the driver questions before autonomous]({{ '/docs/ftcutils/selection-menus/' | relative_url }}).
+
+## Levels: only see the important messages
+
+Every message has a level: DEBUG, INFO, WARN, or ERROR. Plain `Logger.log(...)` is INFO. The others have their own methods:
+
+{% capture java_code %}
+Logger.debug("shooter", "loop tick");
+Logger.warn("shooter", "speed dropping");
+Logger.error("shooter", "motor not responding");
+Logger.setMinimumLevel(LogLevel.WARN);
+{% endcapture %}
+{% capture kotlin_code %}
+Logger.debug("shooter", "loop tick")
+Logger.warn("shooter", "speed dropping")
+Logger.error("shooter", "motor not responding")
+Logger.setMinimumLevel(LogLevel.WARN)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
+
+After `setMinimumLevel(LogLevel.WARN)`, DEBUG and INFO messages are dropped. Use DEBUG freely while testing, then turn it off for matches.
+
+If building a message is expensive, pass it as code instead of text. It only runs when someone will actually receive it:
+
+{% capture java_code %}
+Logger.log(LogLevel.DEBUG, "shooter", () -> "state: " + shooter.dumpState());
+{% endcapture %}
+{% capture kotlin_code %}
+Logger.log(LogLevel.DEBUG, "shooter") { "state: " + shooter.dumpState() }
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}

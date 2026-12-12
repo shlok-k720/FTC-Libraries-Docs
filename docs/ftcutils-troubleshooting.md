@@ -61,6 +61,6 @@ Do not pass an empty list of readings. It throws an error. Also check your readi
 
 ## Still stuck?
 
-Check which version you installed. These pages describe `v0.1.3`. If you upgraded from an older version, read the [Changelog]({{ '/docs/ftcutils/changelog/' | relative_url }}) — field-centric driving and PID controllers both changed behavior in `v0.1.3`, and workarounds for the old behavior must come out.
+Check which version you installed. These pages describe `v0.1.4`. If you upgraded from an older version, read the [Changelog]({{ '/docs/ftcutils/changelog/' | relative_url }}) — field-centric driving and PID controllers both changed behavior in `v0.1.3`, and workarounds for the old behavior must come out.
 
 Next, see what changed in each version in the [Changelog]({{ '/docs/ftcutils/changelog/' | relative_url }}).
