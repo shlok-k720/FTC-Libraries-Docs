@@ -3,36 +3,80 @@
 <title>Auto Script Editor — BehaviorArchitectures</title>
 <style>
 body{font-family:system-ui;margin:20px;background:#111;color:#eee;max-width:900px}
-textarea{width:100%;height:320px;background:#1c1c1c;color:#eee;font-family:ui-monospace,monospace;font-size:15px;padding:10px;box-sizing:border-box}
-#problems{white-space:pre-wrap;color:#ff8080;font-family:ui-monospace,monospace}
-#ok{color:#7dd87d}button{margin:6px 6px 6px 0;padding:8px 14px}
+.wrap{position:relative;height:340px}
+#hl,#script{position:absolute;inset:0;margin:0;padding:12px;box-sizing:border-box;
+ font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;line-height:1.5;
+ white-space:pre;overflow:auto;border:1px solid #444;border-radius:6px}
+#hl{background:#1c1c1c;color:#eee;pointer-events:none}
+#script{background:transparent;color:transparent;caret-color:#fff;resize:none;outline:none}
+.tok-kw{color:#c792ea;font-weight:600}.tok-verb{color:#82aaff}.tok-num{color:#f78c6c}
+.tok-comment{color:#697098;font-style:italic}.tok-brace{color:#ffcb6b}.tok-bad{color:#ff5370;text-decoration:underline wavy}
+#problems{white-space:pre-wrap;color:#ff8080;font-family:ui-monospace,monospace;margin-top:8px}
+#ok{color:#7dd87d;margin-top:8px}button{margin:6px 6px 6px 0;padding:8px 14px}
 .verb{display:inline-block;background:#2a2a2a;border-radius:10px;padding:2px 10px;margin:2px;cursor:pointer;font-family:ui-monospace,monospace}
 input{background:#1c1c1c;color:#eee;border:1px solid #444;padding:6px;width:420px}
+#complete{position:absolute;background:#252525;border:1px solid #555;border-radius:6px;display:none;z-index:5;min-width:160px}
+#complete div{padding:6px 12px;cursor:pointer;font-family:ui-monospace,monospace}
+#complete div.sel{background:#3a4a6b}
 </style></head><body>
 <h2>Auto Script Editor</h2>
-<p>Write a text auto for BehaviorArchitectures. Click a verb to insert it.
-Checks run as you type. Edit the verb list to match your robot's registry.</p>
+<p>Write a text auto for BehaviorArchitectures. Tab indents, Enter keeps
+indentation and opens blocks, <code>{</code> auto-closes, Ctrl+Space
+completes verbs. Checks run as you type.</p>
 <p>Your verbs: <input id="verbList" value="drive, intake, score, collect, shoot, park"></p>
 <div id="verbs"></div>
+<div class="wrap">
+<pre id="hl" aria-hidden="true"></pre>
 <textarea id="script" spellcheck="false"># collect, then score
 drive 2000
-intake 1000
-score
-wait 300</textarea>
+parallel {
+    intake 1000
+    wait 300
+}
+score</textarea>
+<div id="complete"></div>
+</div>
 <div><button onclick="download()">Download .auto</button>
 <button onclick="copyScript()">Copy</button></div>
 <div id="ok"></div><div id="problems"></div>
 <script>
-const ta=document.getElementById('script');
+const ta=document.getElementById('script'),hl=document.getElementById('hl');
 const verbInput=document.getElementById('verbList');
+const comp=document.getElementById('complete');
+const KW=['parallel','repeat','wait'];
 function verbs(){return verbInput.value.split(',').map(s=>s.trim()).filter(Boolean);}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function highlight(){
+  const known=verbs();
+  hl.innerHTML=ta.value.split('\n').map(line=>{
+    const hash=line.indexOf('#');
+    const code=hash>=0?line.slice(0,hash):line;
+    const comment=hash>=0?line.slice(hash):'';
+    let first=true;
+    const out=code.replace(/(\s+)|([{}])|(\d+(?:\.\d+)?)|([A-Za-z_][A-Za-z0-9_]*)/g,
+      (m,ws,brace,num,word)=>{
+        if(ws)return ws;
+        if(brace)return '<span class="tok-brace">'+brace+'</span>';
+        if(num)return '<span class="tok-num">'+num+'</span>';
+        const isFirst=first;first=false;
+        if(KW.includes(word))return '<span class="tok-kw">'+word+'</span>';
+        if(isFirst&&known.includes(word))return '<span class="tok-verb">'+word+'</span>';
+        if(isFirst)return '<span class="tok-bad">'+word+'</span>';
+        return word;
+      });
+    return out+(comment?'<span class="tok-comment">'+esc(comment)+'</span>':'');
+  }).join('\n')+'\n';
+  hl.scrollTop=ta.scrollTop;hl.scrollLeft=ta.scrollLeft;
+}
 function renderVerbs(){
   const el=document.getElementById('verbs');el.innerHTML='';
-  verbs().concat(['parallel','repeat','wait']).forEach(v=>{
+  verbs().concat(KW).forEach(v=>{
     const s=document.createElement('span');s.className='verb';s.textContent=v;
-    s.onclick=()=>{const p=ta.selectionStart;
-      ta.value=ta.value.slice(0,p)+v+' '+ta.value.slice(p);ta.focus();check();};
-    el.appendChild(s);});
+    s.onclick=()=>insert(v+' ');el.appendChild(s);});
+}
+function insert(text){
+  const p=ta.selectionStart;
+  ta.setRangeText(text,p,ta.selectionEnd,'end');ta.focus();refresh();
 }
 function check(){
   const problems=[];let depth=0;const known=verbs();
@@ -49,9 +93,79 @@ function check(){
   document.getElementById('problems').textContent=problems.join('\n');
   document.getElementById('ok').textContent=problems.length?'':'Script checks out.';
 }
-ta.addEventListener('input',check);
-verbInput.addEventListener('input',()=>{renderVerbs();check();});
-renderVerbs();check();
+function refresh(){highlight();check();}
+ta.addEventListener('input',refresh);
+ta.addEventListener('scroll',()=>{hl.scrollTop=ta.scrollTop;hl.scrollLeft=ta.scrollLeft;});
+verbInput.addEventListener('input',()=>{renderVerbs();refresh();});
+
+// --- editing behavior: tab, auto-indent, brace close, dedent ---
+ta.addEventListener('keydown',e=>{
+  const p=ta.selectionStart,before=ta.value.slice(0,p);
+  const lineStart=before.lastIndexOf('\n')+1;
+  const line=before.slice(lineStart);
+  const indent=(line.match(/^\s*/)||[''])[0];
+  if(e.key==='Tab'){
+    e.preventDefault();
+    if(e.shiftKey){
+      const remove=indent.startsWith('    ')?4:indent.length;
+      ta.setRangeText('',lineStart,lineStart+remove,'preserve');
+      ta.selectionStart=ta.selectionEnd=Math.max(lineStart,p-remove);
+    }else insert('    ');
+    refresh();return;
+  }
+  if(e.key==='Enter'){
+    e.preventDefault();
+    if(line.trimEnd().endsWith('{')){
+      insert('\n'+indent+'    \n'+indent+'}');
+      ta.selectionStart=ta.selectionEnd=p+1+indent.length+4;
+    }else insert('\n'+indent);
+    refresh();return;
+  }
+  if(e.key==='{'){e.preventDefault();insert('{}');ta.selectionStart=ta.selectionEnd=p+1;refresh();return;}
+  if(e.key==='}'){
+    if(line.trim()===''){
+      e.preventDefault();
+      const remove=indent.startsWith('    ')?4:indent.length;
+      ta.setRangeText('}',lineStart,lineStart+indent.length,'end');
+      refresh();return;
+    }
+    if(ta.value[p]==='}'){e.preventDefault();ta.selectionStart=ta.selectionEnd=p+1;return;}
+  }
+  if(e.key===' '&&e.ctrlKey){e.preventDefault();showComplete();return;}
+  if(comp.style.display==='block'){
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();moveComplete(e.key==='ArrowDown'?1:-1);return;}
+    if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();acceptComplete();return;}
+    if(e.key==='Escape'){comp.style.display='none';return;}
+  }
+});
+
+// --- verb autocomplete ---
+let compItems=[],compSel=0,compStart=0;
+function showComplete(){
+  const p=ta.selectionStart,before=ta.value.slice(0,p);
+  const m=before.match(/[A-Za-z_][A-Za-z0-9_]*$/);
+  compStart=m?p-m[0].length:p;
+  const prefix=m?m[0]:'';
+  compItems=verbs().concat(KW).filter(v=>v.startsWith(prefix)&&v!==prefix);
+  if(!compItems.length){comp.style.display='none';return;}
+  compSel=0;renderComplete();
+  const lines=before.split('\n');
+  comp.style.left=(12+lines[lines.length-1].length*9)+'px';
+  comp.style.top=(12+lines.length*22.5)+'px';
+  comp.style.display='block';
+}
+function renderComplete(){
+  comp.innerHTML=compItems.map((v,i)=>'<div class="'+(i===compSel?'sel':'')+'">'+v+'</div>').join('');
+  [...comp.children].forEach((el,i)=>el.onclick=()=>{compSel=i;acceptComplete();});
+}
+function moveComplete(d){compSel=(compSel+d+compItems.length)%compItems.length;renderComplete();}
+function acceptComplete(){
+  ta.setRangeText(compItems[compSel]+' ',compStart,ta.selectionStart,'end');
+  comp.style.display='none';ta.focus();refresh();
+}
+ta.addEventListener('blur',()=>setTimeout(()=>comp.style.display='none',150));
+
+renderVerbs();refresh();
 function download(){const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([ta.value],{type:'text/plain'}));
   a.download='auto.auto';a.click();}
