@@ -7,17 +7,17 @@ title: Changelog
 description: What changed in each version.
 ---
 
-The latest release is **v0.3.0**, from December 12, 2026. That is the version these pages describe, and the version you should install.
+The latest release is **v1.0.0**, from December 12, 2026. That is the version these pages describe, and the version you should install.
 
 
-For the full list, see the [changelog in the repository](https://github.com/shlok-k720/BehaviorArchitectures/blob/v0.3.0/CHANGELOG.md) and the [release notes](https://github.com/shlok-k720/BehaviorArchitectures/releases).
+For the full list, see the [changelog in the repository](https://github.com/shlok-k720/BehaviorArchitectures/blob/v1.0.0/CHANGELOG.md) and the [release notes](https://github.com/shlok-k720/BehaviorArchitectures/releases).
 
 ## Not released yet
 
 - The command part of the library is being renamed from `cmdlib` to `cmd1`. When that version is released, you will need to change your imports from `com.rmsftc.cmdlib` to `com.rmsftc.cmd1`. Nothing else about how commands work changes.
 - A new part called `cmd2` was added on December 4, 2026. It is an early sketch of a second way to write commands. It is not finished and not ready to use. Do not build robot code on it.
 
-## v0.3.0 — December 12, 2026
+## v1.0.0 — December 12, 2026
 
 - New `cmd2` module: a stream-oriented command framework. Streams are values that update every loop, and actions are built from them. See [Streams]({{ '/docs/behavior-architectures/streams/' | relative_url }}).
 - New `dataflow` module: wire sensor values through math, filters, and PID. See [Dataflow]({{ '/docs/behavior-architectures/dataflow/' | relative_url }}).
