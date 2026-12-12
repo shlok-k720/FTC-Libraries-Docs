@@ -27,7 +27,7 @@ manager.scheduleStream(AutoScript.script(script -> script
 manager.scheduleStream(autoScript {
     timeout(2000) {
         parallel {
-            step(Streams.run(Runnable { robot.drive(0.5, 0.0, 0.0) }))
+            step(Streams.run({ robot.drive(0.5, 0.0, 0.0) }))
             step(Streams.startEnd({ robot.setIntakePower(1.0) }, { robot.setIntakePower(0.0) }))
         }
     }
@@ -69,9 +69,9 @@ Stream<Boolean> auto = TextScript.parse(verbs,
 {% endcapture %}
 {% capture kotlin_code %}
 val verbs = VerbRegistry()
-    .register("drive") { args -> Streams.run(Runnable { robot.drive(0.5, 0.0, 0.0) })
+    .register("drive") { args -> Streams.run({ robot.drive(0.5, 0.0, 0.0) })
         .withTimeout(args[0].toLong()) }
-    .register("score") { Streams.runOnce(Runnable { robot.openClaw() }) }
+    .register("score") { Streams.runOnce({ robot.openClaw() }) }
 
 val auto = TextScript.parse(verbs, """
     drive 2000
