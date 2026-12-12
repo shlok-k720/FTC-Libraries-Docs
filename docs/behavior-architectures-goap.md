@@ -115,4 +115,22 @@ val park = GoapGoal.named("park", WorldState.empty().with(PARKED, true))
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
+## Cap the total cost
+
+If you measure each action's time and use that as its cost, you can cap the whole plan. A plan that costs more than the cap is rejected — the agent does nothing rather than start something it cannot finish:
+
+{% capture java_code %}
+GoapGoal scoreInTime = GoapGoal.named("score", WorldState.empty().with(SCORED, 1))
+        .maxCost(30)
+        .build();
+{% endcapture %}
+{% capture kotlin_code %}
+val scoreInTime = GoapGoal.named("score", WorldState.empty().with(SCORED, 1))
+    .maxCost(30.0)
+    .build()
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
+
+With costs in seconds, `maxCost(30)` means "only plans that fit in a 30-second autonomous."
+
 Next: [Run everything together]({{ '/docs/behavior-architectures/architecture-manager/' | relative_url }}).
