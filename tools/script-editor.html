@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Auto Script Editor — BehaviorArchitectures</title>
+<style>
+body{font-family:system-ui;margin:20px;background:#111;color:#eee;max-width:900px}
+textarea{width:100%;height:320px;background:#1c1c1c;color:#eee;font-family:ui-monospace,monospace;font-size:15px;padding:10px;box-sizing:border-box}
+#problems{white-space:pre-wrap;color:#ff8080;font-family:ui-monospace,monospace}
+#ok{color:#7dd87d}button{margin:6px 6px 6px 0;padding:8px 14px}
+.verb{display:inline-block;background:#2a2a2a;border-radius:10px;padding:2px 10px;margin:2px;cursor:pointer;font-family:ui-monospace,monospace}
+input{background:#1c1c1c;color:#eee;border:1px solid #444;padding:6px;width:420px}
+</style></head><body>
+<h2>Auto Script Editor</h2>
+<p>Write a text auto for BehaviorArchitectures. Click a verb to insert it.
+Checks run as you type. Edit the verb list to match your robot's registry.</p>
+<p>Your verbs: <input id="verbList" value="drive, intake, score, collect, shoot, park"></p>
+<div id="verbs"></div>
+<textarea id="script" spellcheck="false"># collect, then score
+drive 2000
+intake 1000
+score
+wait 300</textarea>
+<div><button onclick="download()">Download .auto</button>
+<button onclick="copyScript()">Copy</button></div>
+<div id="ok"></div><div id="problems"></div>
+<script>
+const ta=document.getElementById('script');
+const verbInput=document.getElementById('verbList');
+function verbs(){return verbInput.value.split(',').map(s=>s.trim()).filter(Boolean);}
+function renderVerbs(){
+  const el=document.getElementById('verbs');el.innerHTML='';
+  verbs().concat(['parallel','repeat','wait']).forEach(v=>{
+    const s=document.createElement('span');s.className='verb';s.textContent=v;
+    s.onclick=()=>{const p=ta.selectionStart;
+      ta.value=ta.value.slice(0,p)+v+' '+ta.value.slice(p);ta.focus();check();};
+    el.appendChild(s);});
+}
+function check(){
+  const problems=[];let depth=0;const known=verbs();
+  ta.value.split(/\r?\n/).forEach((raw,i)=>{
+    const line=raw.split('#')[0].trim();if(!line)return;const n=i+1;
+    if(line==='}'){depth--;if(depth<0){problems.push('line '+n+': } with no open block');depth=0;}return;}
+    const parts=line.split(/\s+/);const head=parts[0];
+    if(head==='parallel')depth++;
+    else if(head==='repeat'){depth++;if(!/^\d+$/.test(parts[1]||''))problems.push('line '+n+': repeat needs a count');}
+    else if(head==='wait'){if(!/^\d+$/.test(parts[1]||''))problems.push('line '+n+': wait needs milliseconds');}
+    else if(!known.includes(head))problems.push('line '+n+': unknown verb '+head);
+  });
+  if(depth>0)problems.push('unclosed block: '+depth+' { without }');
+  document.getElementById('problems').textContent=problems.join('\n');
+  document.getElementById('ok').textContent=problems.length?'':'Script checks out.';
+}
+ta.addEventListener('input',check);
+verbInput.addEventListener('input',()=>{renderVerbs();check();});
+renderVerbs();check();
+function download(){const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([ta.value],{type:'text/plain'}));
+  a.download='auto.auto';a.click();}
+function copyScript(){navigator.clipboard.writeText(ta.value);}
+</script></body></html>
