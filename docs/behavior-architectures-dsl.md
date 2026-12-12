@@ -112,4 +112,16 @@ val auto = TextScript.parse(verbs, """
 
 One step per line. Lines starting with `#` are comments. `parallel { }` and `repeat 3 { }` blocks work in text too.
 
+## Script files and editor setup
+
+Save text autos as `.auto` files. One step per line, `#` comments, `parallel { }`, `repeat N { }`, `wait <ms>`, and your verbs.
+
+**VS Code:** the extension lives in the BehaviorArchitectures repository under `tools/vscode-auto/`. Copy that folder to `~/.vscode/extensions/behavior-architectures-auto`, reload VS Code, and `.auto` files get syntax highlighting, bracket matching, and snippets for `parallel`, `repeat`, and `wait`.
+
+**IntelliJ / Android Studio:** Settings → Editor → File Types → **+**. Name it `BA Auto`, add the pattern `*.auto`, set the line comment to `#`, and add the keywords `parallel`, `repeat`, `wait`.
+
+**Browser editor:** the [Auto Script Editor]({{ '/tools/script-editor.html' | relative_url }}) on this site checks your script as you type and downloads it as a `.auto` file. Edit the verb list at the top to match your robot.
+
+**Check scripts in tests:** run the checker over every `.auto` file in a unit test, so a typo fails the build instead of the match. (Checker and file parsing arrive in the next release.)
+
 Next: [GOAP]({{ '/docs/behavior-architectures/goap/' | relative_url }}) if you want the auto to plan its own steps instead.
