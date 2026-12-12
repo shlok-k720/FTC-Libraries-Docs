@@ -4,7 +4,7 @@ library: behavior-architectures
 topic: architecture-manager
 permalink: /docs/behavior-architectures/architecture-manager/
 title: Run everything together
-description: One manager runs your state machines, commands, and behavior trees.
+description: One manager runs everything — trees, machines, commands, streams, actors, dataflow, and GOAP.
 ---
 
 So far, each tool needed its own call every loop: `update()` for a state machine, `execute()` for commands, `tick()` for a tree. The manager does all of that for you. You build your routines on the manager, start it once, and call one method every loop.
@@ -56,6 +56,38 @@ manager.schedule(Commands.runOnce({ shooter.fire() }, "shooter"))
 
 State machines and behavior trees are built on the manager the same way, with `manager.stateMachine(...)` and `manager.tree(...)`. The manager runs them for you.
 
+## Streams, actors, dataflow, and GOAP
+
+The newer tools plug into the same manager:
+
+{% capture java_code %}
+// Streams: schedule an action stream.
+manager.scheduleStream(Streams.sequence(
+        Streams.waitUntil(() -> shooter.atSpeed()),
+        Streams.runOnce(() -> feeder.feed())));
+
+// GOAP: register an agent; the manager ticks it every loop.
+manager.agent(agent);
+
+// Logging: send stream/actor/dataflow/GOAP logs into the FTCUtils logger.
+manager.wireLogging();
+{% endcapture %}
+{% capture kotlin_code %}
+// Streams: schedule an action stream.
+manager.scheduleStream(Streams.sequence(
+    Streams.waitUntil { shooter.atSpeed() },
+    Streams.runOnce { feeder.feed() }))
+
+// GOAP: register an agent; the manager ticks it every loop.
+manager.agent(agent)
+
+// Logging: send stream/actor/dataflow/GOAP logs into the FTCUtils logger.
+manager.wireLogging()
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
+
+Actors and dataflow need no registration: spawn actors with `Actors.spawn(...)` and build dataflow nodes as usual. `tickAll()` ticks actors and the dataflow clock for you, and `invalidateAll()` / `resetAll()` clean them up between OpModes.
+
 ## Step 3: Start it once, then call it every loop
 
 When your OpMode starts:
@@ -78,7 +110,7 @@ manager.tickAll()
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
-That one call runs every tree, every state machine, and every command. Do not also update them yourself, or they will run twice per loop.
+That one call runs every tree, every state machine, every command, the stream scheduler, actors, the dataflow clock, and every GOAP agent. Do not also update them yourself, or they will run twice per loop.
 
 State machines do not start by themselves. If you forget `startAll()`, your machine does nothing and looks finished right away. Trees start on their own the first time `tickAll()` runs.
 
