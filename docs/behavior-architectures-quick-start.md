@@ -89,4 +89,27 @@ It returns `true` once every step has run.
 
 If nothing prints, you probably forgot one of the three steps. The machine does nothing until you call `start()`, and it does not move to the next step until you call `update()`.
 
+## Or start with a stream
+
+Streams are the main way to write actions in version 1.0.0. This makes an action that waits half a second, prints a word, and finishes:
+
+{% capture java_code %}
+import com.rmsftc.cmd2.frp.Stream;
+import com.rmsftc.cmd2.frp.Streams;
+
+Stream<Boolean> hello = Streams.waitMs(500)
+        .andThen(Streams.runOnce(() -> System.out.println("hello")));
+manager.scheduleStream(hello);
+{% endcapture %}
+{% capture kotlin_code %}
+import com.rmsftc.cmd2.frp.Streams
+
+val hello = Streams.waitMs(500)
+    .andThen(Streams.runOnce { println("hello") })
+manager.scheduleStream(hello)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
+
+The manager runs it for you, the same way it runs state machines, trees, actors, and everything else. See [Streams]({{ '/docs/behavior-architectures/streams/' | relative_url }}) for what else streams can do.
+
 Next, learn how to make steps that wait, repeat, or move to a step you choose: [State machines]({{ '/docs/behavior-architectures/state-machines/' | relative_url }}).
