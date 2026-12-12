@@ -36,8 +36,14 @@ groups:
             topics: [state-machines]
           - title: Commands
             topics: [command-lifecycle, command-groups, triggers]
-          - title: Streams and more
-            topics: [streams, dsl, dataflow, actors, goap]
+          - title: Streams
+            topics: [streams, cmd2-commands, subsystems, dsl]
+          - title: Dataflow
+            topics: [dataflow]
+          - title: Actors
+            topics: [actors]
+          - title: GOAP
+            topics: [goap]
           - title: Behavior trees
             topics: [behavior-trees]
           - title: Run it all
