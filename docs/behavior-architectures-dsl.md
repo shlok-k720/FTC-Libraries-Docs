@@ -58,9 +58,9 @@ You can also write the auto as plain text and change it without recompiling. Reg
 
 {% capture java_code %}
 VerbRegistry verbs = new VerbRegistry()
-        .verb("drive", args -> Streams.run(() -> robot.drive(0.5, 0, 0))
+        .register("drive", args -> Streams.run(() -> robot.drive(0.5, 0, 0))
                 .withTimeout(Long.parseLong(args[0])))
-        .verb("score", args -> Streams.runOnce(() -> robot.openClaw()));
+        .register("score", args -> Streams.runOnce(() -> robot.openClaw()));
 
 Stream<Boolean> auto = TextScript.parse(verbs,
         "drive 2000\n" +
@@ -69,9 +69,9 @@ Stream<Boolean> auto = TextScript.parse(verbs,
 {% endcapture %}
 {% capture kotlin_code %}
 val verbs = VerbRegistry()
-    .verb("drive") { args -> Streams.run(Runnable { robot.drive(0.5, 0.0, 0.0) })
+    .register("drive") { args -> Streams.run(Runnable { robot.drive(0.5, 0.0, 0.0) })
         .withTimeout(args[0].toLong()) }
-    .verb("score") { Streams.runOnce(Runnable { robot.openClaw() }) }
+    .register("score") { Streams.runOnce(Runnable { robot.openClaw() }) }
 
 val auto = TextScript.parse(verbs, """
     drive 2000
