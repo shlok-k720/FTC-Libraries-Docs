@@ -52,6 +52,35 @@ This drives forward while intaking for at most 2 seconds, stops, then scores.
 - `repeatTimes(3) { ... }` / `repeatUntil(() -> done) { ... }` — repeat.
 - `either(() -> condition, { ... }, { ... })` — pick a block by condition.
 
+## Your own verbs
+
+The registry is where your robot's actions get names. Register each action once, as a method that takes the text arguments and returns a stream:
+
+{% capture java_code %}
+private Stream<Boolean> driveFor(long millis, double power) {
+    return Streams.run(() -> robot.drive(power, 0, 0))
+            .withTimeout(millis)
+            .andThen(Streams.runOnce(() -> robot.stopDrive()));
+}
+
+VerbRegistry verbs = new VerbRegistry()
+        .register("drive", args -> driveFor(Long.parseLong(args[0]), 0.5))
+        .register("score", args -> score());
+{% endcapture %}
+{% capture kotlin_code %}
+fun driveFor(millis: Long, power: Double): Stream<Boolean> =
+    Streams.run({ robot.drive(power, 0.0, 0.0) })
+        .withTimeout(millis)
+        .andThen(Streams.runOnce({ robot.stopDrive() }))
+
+val verbs = VerbRegistry()
+    .register("drive") { args -> driveFor(args[0].toLong(), 0.5) }
+    .register("score") { score() }
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
+
+Now `drive 2000` and `score` mean your actions, in text scripts and anywhere else verbs are used.
+
 ## Text scripts you can edit in the pit
 
 You can also write the auto as plain text and change it without recompiling. Register your verbs once:
