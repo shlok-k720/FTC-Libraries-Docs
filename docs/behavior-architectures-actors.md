@@ -101,12 +101,12 @@ ActorRef<ShooterMessage> shooter = Actors.spawn("shooter", b -> b
 {% endcapture %}
 {% capture kotlin_code %}
 val shooter = actor<ShooterMessage>("shooter") {
-    on(ShooterMessage.SpinUp::class.java) { ctx, msg ->
+    onMessage<ShooterMessage, ShooterMessage.SpinUp> { msg ->
         motor.velocity = msg.velocity
-        ctx.become(spinning)
+        become(spinning)
     }
-    on(ShooterMessage.Stop::class.java) { _, _ -> motor.power = 0.0 }
-    otherwise { ctx, msg -> ctx.stash(msg) }
+    onMessage<ShooterMessage, ShooterMessage.Stop> { motor.power = 0.0 }
+    otherwise { stash(it) }
 }
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
@@ -128,8 +128,8 @@ robot.broadcast(new StopAll());
 {% endcapture %}
 {% capture kotlin_code %}
 val robot = Supervisor.create<Msg>("robot")
-robot.supervise("shooter") { on(SpinUp::class.java) { _, msg -> } }
-robot.supervise("intake") { on(Run::class.java) { _, msg -> } }
+robot.supervise("shooter") { onMessage<Msg, SpinUp> { msg -> } }
+robot.supervise("intake") { onMessage<Msg, Run> { msg -> } }
 Actors.spawn(robot)
 
 robot.tell("shooter", SpinUp(2800.0))

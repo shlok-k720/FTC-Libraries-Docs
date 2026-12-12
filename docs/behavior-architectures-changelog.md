@@ -17,6 +17,11 @@ For the full list, see the [changelog in the repository](https://github.com/shlo
 - The command part of the library is being renamed from `cmdlib` to `cmd1`. When that version is released, you will need to change your imports from `com.rmsftc.cmdlib` to `com.rmsftc.cmd1`. Nothing else about how commands work changes.
 - A new part called `cmd2` was added on December 4, 2026. It is an early sketch of a second way to write commands. It is not finished and not ready to use. Do not build robot code on it.
 
+## v1.0.2 — December 12, 2026
+
+- Kotlin actor DSL: `onMessage<...>` replaces the `on<...>` extension (the member `on()` shadowed it, so it never compiled).
+- Kotlin `become { }` / `becomeStacked { }` handler-table lambdas.
+
 ## v1.0.1 — December 12, 2026
 
 - Default commands/streams start on their own (setting one registers the subsystem).
