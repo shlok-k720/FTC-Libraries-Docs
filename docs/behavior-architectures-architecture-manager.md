@@ -114,6 +114,17 @@ This cancels every command scheduled through the manager. Their cleanup code run
 
 If you want the loop wiring done for you, extend `ArchitecturalOpMode` instead of `LinearOpMode`. Put your hardware setup in `onInit()`, build your routines in `build(manager)`, and the base class starts the manager and calls `tickAll()` every loop for you.
 
+There are six places you can put code. They run in this order:
+
+- `onInit()` — once, for hardware setup.
+- `build(manager)` — once, to build your routines.
+- `onInitLoop()` — over and over while you wait to press start. Good for showing sensor readings or a settings menu. Your routines do not run yet.
+- `onStart()` — once, right after you press start, before the first loop.
+- `onLoop()` — once per loop, after your routines run.
+- `onStop()` — once, when the OpMode stops, for cleanup.
+
+You only write the ones you need. The rest do nothing.
+
 Here is a complete OpMode. `intake` and `shooter` are your own objects — use your real ones:
 
 {% capture java_code %}
@@ -163,12 +174,11 @@ class MyAuto : ArchitecturalOpMode() {
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
-That is all you write. The library starts everything when the OpMode starts, runs it every loop, and stops it when the OpMode ends.
+That is all you write. The library starts everything when the OpMode starts, runs it every loop, and stops it when the OpMode ends. Stopping is automatic: your routines are stopped for you before `onStop()` runs, so your `onStop()` only needs your own cleanup.
 
-Two rules if you use it:
+One rule if you use it:
 
 - Do not call `tickAll()` yourself. It already runs once per loop.
-- If you write your own `onStop()`, call `super.onStop()` inside it. That is what stops your routines when the OpMode ends.
 
 If you would rather keep your own OpMode as it is, use the manager directly, as shown above. Both ways work.
 
