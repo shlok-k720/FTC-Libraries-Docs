@@ -140,6 +140,8 @@ Save text autos as `.auto` files. One step per line, `#` comments, `parallel { }
 
 Now `.auto` files open with highlighting, comment toggling (Cmd+/), and brace matching. If a `.auto` file was already open, close and reopen it.
 
+![A .auto file with highlighting]({{ '/assets/img/auto-highlighting.png' | relative_url }})
+
 **Browser editor:** the [Auto Script Editor]({{ '/tools/script-editor.html' | relative_url }}) on this site has syntax highlighting, tab/auto-indent, brace auto-close, and verb completion (Ctrl+Space), checks your script as you type, and downloads it as a `.auto` file. Edit the verb list at the top to match your robot.
 
 **Check scripts in tests:** run the checker over every `.auto` file in a unit test, so a typo fails the build instead of the match. (Checker and file parsing arrive in the next release.)
