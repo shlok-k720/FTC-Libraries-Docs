@@ -46,10 +46,44 @@ const comp=document.getElementById('complete');
 const KW=['parallel','repeat','wait'];
 function verbs(){return verbInput.value.split(',').map(s=>s.trim()).filter(Boolean);}
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+const BLOCK="'''";
+function cleanLines(){
+  let inBlock=false,blockStart=0;const out=[];
+  ta.value.split(/\r?\n/).forEach((raw,i)=>{
+    let kept='',pos=0;
+    while(pos<raw.length){
+      if(inBlock){
+        const end=raw.indexOf(BLOCK,pos);
+        if(end<0)pos=raw.length;else{inBlock=false;pos=end+BLOCK.length;}
+      }else{
+        const start=raw.indexOf(BLOCK,pos),lc=raw.indexOf('#',pos);
+        if(lc>=0&&(start<0||lc<start)){kept+=raw.slice(pos,lc);pos=raw.length;}
+        else if(start>=0){kept+=raw.slice(pos,start);inBlock=true;blockStart=i+1;pos=start+BLOCK.length;}
+        else{kept+=raw.slice(pos);pos=raw.length;}
+      }
+    }
+    out.push({text:kept.trim(),n:i+1});
+  });
+  if(inBlock)out.push({text:'\u0000',n:blockStart});
+  return out;
+}
 function highlight(){
   const known=verbs();
+  let inBlock=false;
   hl.innerHTML=ta.value.split('\n').map(line=>{
-    const hash=line.indexOf('#');
+    if(inBlock){
+      const end=line.indexOf(BLOCK);
+      if(end<0)return '<span class="tok-comment">'+esc(line)+'</span>';
+      inBlock=false;
+      return '<span class="tok-comment">'+esc(line.slice(0,end+3))+'</span>'+esc(line.slice(end+3));
+    }
+    const start=line.indexOf(BLOCK),hash=line.indexOf('#');
+    if(start>=0&&(hash<0||start<hash)){
+      const end=line.indexOf(BLOCK,start+3);
+      if(end<0){inBlock=true;
+        return esc(line.slice(0,start))+'<span class="tok-comment">'+esc(line.slice(start))+'</span>';}
+      return esc(line.slice(0,start))+'<span class="tok-comment">'+esc(line.slice(start,end+3))+'</span>'+esc(line.slice(end+3));
+    }
     const code=hash>=0?line.slice(0,hash):line;
     const comment=hash>=0?line.slice(hash):'';
     let first=true;
@@ -80,8 +114,9 @@ function insert(text){
 }
 function check(){
   const problems=[];let depth=0;const known=verbs();
-  ta.value.split(/\r?\n/).forEach((raw,i)=>{
-    const line=raw.split('#')[0].trim();if(!line)return;const n=i+1;
+  cleanLines().forEach(({text:line,n})=>{
+    if(line==='\u0000'){problems.push('line '+n+': unclosed multiline comment');return;}
+    if(!line)return;
     if(line==='}'){depth--;if(depth<0){problems.push('line '+n+': } with no open block');depth=0;}return;}
     const parts=line.split(/\s+/);const head=parts[0];
     if(head==='parallel')depth++;

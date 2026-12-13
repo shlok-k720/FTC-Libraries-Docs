@@ -114,7 +114,7 @@ One step per line. Lines starting with `#` are comments. `parallel { }` and `rep
 
 ## Script files and editor setup
 
-Save text autos as `.auto` files. One step per line, `#` comments, `parallel { }`, `repeat N { }`, `wait <ms>`, and your verbs.
+Save text autos as `.auto` files. One step per line, `#` line comments, `'''` multiline comments (like Python), `parallel { }`, `repeat N { }`, `wait <ms>`, and your verbs.
 
 **VS Code:** the extension lives in the BehaviorArchitectures repository under `tools/vscode-auto/`. Copy that folder to `~/.vscode/extensions/behavior-architectures-auto`, reload VS Code, and `.auto` files get syntax highlighting, bracket matching, and snippets for `parallel`, `repeat`, and `wait`.
 
