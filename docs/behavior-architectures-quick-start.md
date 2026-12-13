@@ -91,7 +91,7 @@ If nothing prints, you probably forgot one of the three steps. The machine does 
 
 ## Or start with a stream
 
-Streams are the main way to write actions in version 1.0.0. This makes an action that waits half a second, prints a word, and finishes:
+Streams are the main way to write actions in cmd2. This makes an action that waits half a second, prints a word, and finishes:
 
 {% capture java_code %}
 import com.rmsftc.cmd2.frp.Stream;
@@ -104,7 +104,7 @@ manager.scheduleStream(hello);
 {% capture kotlin_code %}
 import com.rmsftc.cmd2.frp.Streams
 
-val hello = Streams.waitMs(500)
+val hello = Streams.waitMs(500L)
     .andThen(Streams.runOnce { println("hello") })
 manager.scheduleStream(hello)
 {% endcapture %}

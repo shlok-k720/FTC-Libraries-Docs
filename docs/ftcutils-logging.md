@@ -83,8 +83,6 @@ FTCUtils does not include FTC Dashboard. If you use this, your project needs the
 
 Watch out: there are two classes both called `Logger`. The one above, `com.rmsftc.utils.telemetry.Logger`, is for telemetry text. The first one on this page, `com.rmsftc.utils.logger.Logger`, is for log events. If you use both in one file, write out the full name for one of them so Android Studio knows which you mean.
 
-Next, learn how to [ask the driver questions before autonomous]({{ '/docs/ftcutils/selection-menus/' | relative_url }}).
-
 ## Levels: only see the important messages
 
 Every message has a level: DEBUG, INFO, WARN, or ERROR. Plain `Logger.log(...)` is INFO. The others have their own methods:
@@ -114,3 +112,5 @@ Logger.log(LogLevel.DEBUG, "shooter", () -> "state: " + shooter.dumpState());
 Logger.log(LogLevel.DEBUG, "shooter") { "state: " + shooter.dumpState() }
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
+
+Next, learn how to [ask the driver questions before autonomous]({{ '/docs/ftcutils/selection-menus/' | relative_url }}).

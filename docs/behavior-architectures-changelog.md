@@ -7,15 +7,23 @@ title: Changelog
 description: What changed in each version.
 ---
 
-The latest release is **v1.0.1**, from December 12, 2026. That is the version these pages describe, and the version you should install.
+The latest release is **v1.1.0**, from December 13, 2026. That is the version these pages describe, and the version you should install.
 
+For the full list, see the [changelog in the repository](https://github.com/shlok-k720/BehaviorArchitectures/blob/v1.1.0/CHANGELOG.md) and the [release notes](https://github.com/shlok-k720/BehaviorArchitectures/releases).
 
-For the full list, see the [changelog in the repository](https://github.com/shlok-k720/BehaviorArchitectures/blob/v1.0.1/CHANGELOG.md) and the [release notes](https://github.com/shlok-k720/BehaviorArchitectures/releases).
+## v1.1.0 — December 13, 2026
 
-## Not released yet
+A pass over the new modules so Java and Kotlin are both first-class: the same things work, and read well, in both languages.
 
-- The command part of the library is being renamed from `cmdlib` to `cmd1`. When that version is released, you will need to change your imports from `com.rmsftc.cmdlib` to `com.rmsftc.cmd1`. Nothing else about how commands work changes.
-- A new part called `cmd2` was added on December 4, 2026. It is an early sketch of a second way to write commands. It is not finished and not ready to use. Do not build robot code on it.
+- **Java entry points fixed.** `manager.tree(...)`, `manager.stateMachine(...)`, and `manager.commands(...)` now work from Java. Their internal names (`jTree`, `jStateMachine`) were renamed to the plain names. If your Java code called `jTree` or `jStateMachine`, change it to `tree` or `stateMachine`. Kotlin code does not change.
+- **Actors:** in Kotlin, name only the message type: `onMessage<SpinUp> { ... }`. The old two-type form still compiles but is deprecated (marked as on its way out).
+- **Streams:** setting options keeps the stream type, so `Streams.run(...).withName("x").withPriority(5)` still gives you a `Stream<Boolean>`. New helpers: `runUntil`, `runFor`, `waitSeconds`, list forms of the groups, `Streams.and` / `or` / `xor` / `not`, and `SelectBuilder` for picking an action by a value.
+- **Auto scripts:** typed verbs. `registerInt("spinup", ...)` says the verb takes a whole number, and the checker reports `spinup fast` as an error with its line number, before the script runs. Also `registerLong`, `registerDouble`, `registerBoolean`, and `registerString`. Multiline comments with `'''` in `.auto` files, the checker, the generated editor, and the VS Code extension.
+- **Gamepad triggers:** `gamepad1Triggers().getA().onTrue(...)` in an `ArchitecturalOpMode`, with analog trigger thresholds (`leftTrigger(0.5)`). There is a cmd2 (stream) twin, `gamepad1StreamTriggers()`.
+- **GOAP:** named facts, like `Fact.flag("hasPollen")`, so states print readably (`{hasPollen=true}`). `PlanResult` explains a failed plan and names the missing fact. New `requiresTrue` / `effectTrue` shortcuts.
+- **Dataflow:** plain arithmetic on nodes, like `power.plus(0.1).div(TICKS)`, whole-number nodes, and `BooleanNode.all` / `any` / `toggle`.
+- **Bad input fails early.** Negative times, blank names, `clamp(5, 1)`, and similar mistakes now throw an error right away, with a message naming the bad value and how to fix it, instead of failing later on the robot.
+- `CommandBuilder.requiring` now adds to the requirements instead of replacing them. `setName` is deprecated in favor of `named`.
 
 ## v1.0.3 — December 12, 2026
 

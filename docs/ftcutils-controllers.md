@@ -131,4 +131,6 @@ shooterPid.reset()
 
 Otherwise it remembers the last run and the first output can jump.
 
+One warning: on a plain controller made with `Controller.pid(...)`, `reset()` currently does nothing — it is a no-op (a method that exists but has no effect). Calling it is harmless, but it does not clear the controller's memory. If the first output of a new run jumps, make a fresh controller at the start of the run instead of reusing the old one.
+
 Next, learn how to [store values you can tune]({{ '/docs/ftcutils/configuration/' | relative_url }}).

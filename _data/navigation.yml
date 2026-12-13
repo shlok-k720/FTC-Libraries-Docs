@@ -37,7 +37,7 @@ groups:
           - title: Commands
             topics: [command-lifecycle, command-groups, triggers]
           - title: Streams
-            topics: [streams, cmd2-commands, subsystems, dsl]
+            topics: [streams, cmd2-commands, stream-groups, subsystems, dsl]
           - title: Dataflow
             topics: [dataflow]
           - title: Actors

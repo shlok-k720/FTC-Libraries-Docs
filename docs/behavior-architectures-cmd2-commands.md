@@ -7,13 +7,16 @@ title: Making a command in cmd2
 description: Streams first, plain commands as the fallback.
 ---
 
-cmd2 is different from cmd1. In cmd1 you subclass `Command` and write `start` / `loop` / `status` / `end`. In cmd2, **streams are the main way to make actions**, and plain commands are the fallback for when a stream does not fit.
+cmd2 is different from cmd1. In cmd1 you subclass `Command` and write `start` / `loop` / `isRunning` / `end`. In cmd2, **streams are the main way to make actions**, and plain commands are the fallback for when a stream does not fit.
 
 There are four ways, from most to least common:
 
 ## 1. Build it from Streams (the normal way)
 
 {% capture java_code %}
+import com.rmsftc.cmd2.frp.Stream;
+import com.rmsftc.cmd2.frp.Streams;
+
 Stream<Boolean> score = Streams.sequence(
         Streams.waitUntil(() -> shooter.atSpeed()),
         Streams.runOnce(() -> feeder.feed()),
@@ -21,10 +24,12 @@ Stream<Boolean> score = Streams.sequence(
 score.schedule();
 {% endcapture %}
 {% capture kotlin_code %}
+import com.rmsftc.cmd2.frp.Streams
+
 val score = Streams.sequence(
     Streams.waitUntil { shooter.atSpeed() },
     Streams.runOnce { feeder.feed() },
-    Streams.waitMs(500)).requiring(shooter)
+    Streams.waitMs(500L)).requiring(shooter)
 score.schedule()
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
@@ -93,10 +98,10 @@ public class DriveToDistance extends CommandBase {
         addRequirements(driveSubsystem);
     }
 
-    @Override protected void initialize() { robot.resetEncoders(); }
+    @Override public void initialize() { robot.resetEncoders(); }
     @Override protected void loop() { robot.drive(0.5, 0, 0); }
-    @Override protected boolean done() { return robot.distanceDriven() >= inches; }
-    @Override protected void end(EndCondition condition) { robot.stopDrive(); }
+    @Override public boolean done() { return robot.distanceDriven() >= inches; }
+    @Override public void end(EndCondition condition) { robot.stopDrive(); }
 }
 {% endcapture %}
 {% capture kotlin_code %}
@@ -113,6 +118,11 @@ class DriveToDistance(private val robot: Robot, private val inches: Double) :
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
-Note the differences from cmd1: `initialize` instead of `start`, `done()` returning true when finished instead of `status()`, and requirements are subsystems/tokens you pass to `addRequirements`.
+Note the differences from cmd1: `initialize` instead of `start`, `done()` returning `true` when finished instead of `isRunning()` returning `false`, and requirements are subsystems/tokens you pass to `addRequirements`.
 
-Next: [Subsystems]({{ '/docs/behavior-architectures/subsystems/' | relative_url }}) or [auto scripts]({{ '/docs/behavior-architectures/dsl/' | relative_url }}).
+Two rules that save debugging time:
+
+- **Configure before you combine.** When you put actions into a group or add an operator like `andThen`, the group copies each child's requirements (which mechanisms it claims) at that moment. So call `requiring(...)` on a child *before* combining it, or call it on the combined result. Adding a requirement to the child afterwards does nothing to the group.
+- **Something must tick.** Streams and commands only move when the scheduler runs once per loop. If you use the manager, its `tickAll()` does this. Without the manager, call `Streams.tick()` once per loop yourself. Between OpModes, reset the manager (`resetAll()` / `invalidateAll()`) so old actions and state do not leak into the next run.
+
+Next: [Stream groups]({{ '/docs/behavior-architectures/stream-groups/' | relative_url }}), for running several stream actions together.

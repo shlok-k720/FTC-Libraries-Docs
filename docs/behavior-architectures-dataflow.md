@@ -14,6 +14,10 @@ Use it when the math between a sensor and a motor gets complicated. For example:
 ## Step 1: Build the graph
 
 {% capture java_code %}
+import com.rmsftc.dataflow.BooleanNode;
+import com.rmsftc.dataflow.DoubleNode;
+import com.rmsftc.dataflow.Nodes;
+
 DoubleNode distance = Nodes.doubleSource(() -> vision.distanceToGoal());
 DoubleNode targetSpeed = distance.mapDouble(d -> shotTable.speedFor(d));
 DoubleNode smoothSpeed = targetSpeed.lowPass(0.3);
@@ -22,16 +26,20 @@ BooleanNode ready = Nodes.doubleSource(() -> shooter.getVelocity())
         .debounce(100);
 {% endcapture %}
 {% capture kotlin_code %}
+import com.rmsftc.dataflow.Nodes
+
 val distance = Nodes.doubleSource { vision.distanceToGoal() }
 val targetSpeed = distance.mapDouble { shotTable.speedFor(it) }
 val smoothSpeed = targetSpeed.lowPass(0.3)
 val ready = Nodes.doubleSource { shooter.velocity }
     .within(smoothSpeed, 50.0)
-    .debounce(100)
+    .debounce(100L)
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 Each piece is a node. `lowPass` smooths a jumpy value. `within` is true when two values are close. `debounce` waits until a value stays true for a while, so one lucky reading does not count.
+
+Nodes also do plain arithmetic with a fixed number: `power.plus(0.1)`, `distance.div(12.0)`, and so on. Whole-number nodes (`IntNode`, `LongNode`) work the same way, and `BooleanNode.all(...)` / `any(...)` combine true/false nodes.
 
 ## Step 2: Read it every loop
 

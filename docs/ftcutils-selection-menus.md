@@ -90,4 +90,4 @@ There is no built-in default answer. If the driver presses Start without answeri
 
 Decide what to do in that case before you read the answers. A common choice is to fall back to the first answer of each question, since that is the one highlighted at the start.
 
-Next, learn how to [save settings between runs]({{ '/docs/ftcutils/storage/' | relative_url }}).
+Next, if something is not working, check [Troubleshooting]({{ '/docs/ftcutils/troubleshooting/' | relative_url }}).

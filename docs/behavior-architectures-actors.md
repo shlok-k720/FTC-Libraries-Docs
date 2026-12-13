@@ -38,6 +38,8 @@ sealed class ShooterMessage {
 ## Step 2: Write the actor
 
 {% capture java_code %}
+import com.rmsftc.actors.core.Actor;
+
 public class ShooterActor extends Actor<ShooterMessage> {
     private double target;
 
@@ -54,6 +56,8 @@ public class ShooterActor extends Actor<ShooterMessage> {
 }
 {% endcapture %}
 {% capture kotlin_code %}
+import com.rmsftc.actors.core.Actor
+
 class ShooterActor : Actor<ShooterMessage>("shooter") {
     private var target = 0.0
 
@@ -83,9 +87,6 @@ Messages wait in the actor's mailbox until the next tick. The manager ticks acto
 
 If handling a message throws an error, the actor keeps running and the message goes to the dead-letter list, which you can read with `Actors.deadLetters()` while debugging.
 
-Next: [GOAP]({{ '/docs/behavior-architectures/goap/' | relative_url }}).
-
-
 ## The short way: a behavior table
 
 No subclass, no instanceof. Handlers per message type, with state switching:
@@ -100,16 +101,20 @@ ActorRef<ShooterMessage> shooter = Actors.spawn("shooter", b -> b
         .otherwise((ctx, msg) -> ctx.stash(msg)));
 {% endcapture %}
 {% capture kotlin_code %}
+import com.rmsftc.actors.behavior.actor
+
 val shooter = actor<ShooterMessage>("shooter") {
-    onMessage<ShooterMessage, ShooterMessage.SpinUp> { msg ->
+    onMessage<ShooterMessage.SpinUp> { msg ->
         motor.velocity = msg.velocity
         become(spinning)
     }
-    onMessage<ShooterMessage, ShooterMessage.Stop> { motor.power = 0.0 }
+    onMessage<ShooterMessage.Stop> { motor.power = 0.0 }
     otherwise { stash(it) }
 }
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
+
+In Kotlin, name only the message type in `onMessage<...>` — the actor's message type is already known from `actor<ShooterMessage>`. (Older code wrote both types, `onMessage<ShooterMessage, ShooterMessage.SpinUp>`; that still compiles but is deprecated.)
 
 Inside a handler, `ctx` (Kotlin: `this`) gives you `become`/`unbecome` for state machines, `stash`/`unstashAll` to defer messages until ready, timers for self-messages, and `spawnChild` for supervised children.
 
@@ -128,11 +133,13 @@ robot.broadcast(new StopAll());
 {% endcapture %}
 {% capture kotlin_code %}
 val robot = Supervisor.create<Msg>("robot")
-robot.supervise("shooter") { onMessage<Msg, SpinUp> { msg -> } }
-robot.supervise("intake") { onMessage<Msg, Run> { msg -> } }
+robot.supervise("shooter") { onMessage<SpinUp> { msg -> } }
+robot.supervise("intake") { onMessage<Run> { msg -> } }
 Actors.spawn(robot)
 
 robot.tell("shooter", SpinUp(2800.0))
 robot.broadcast(StopAll())
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
+
+Next: [GOAP]({{ '/docs/behavior-architectures/goap/' | relative_url }}), for autos that plan their own steps.

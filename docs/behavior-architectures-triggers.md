@@ -16,9 +16,13 @@ The scheduler checks every trigger once per loop. That means the scheduler must 
 Add this where you set up your OpMode:
 
 {% capture java_code %}
+import com.rmsftc.cmd1.trigger.Trigger;
+
 new Trigger(() -> gamepad1.a, manager.scheduler())
 {% endcapture %}
 {% capture kotlin_code %}
+import com.rmsftc.cmd1.trigger.Trigger
+
 Trigger({ gamepad1.a }, manager.scheduler())
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
@@ -44,7 +48,8 @@ Trigger({ gamepad1.a }, manager.scheduler())
 The other choices:
 
 - `onFalse(command)` — runs the command once when the button is released.
-- `whileTrue(command)` — starts the command when the button is pressed, and stops it when the button is released. Use this for "hold to run the intake." If the command finishes by itself while you are still holding the button, it starts again.
+- `whileTrue(command)` — starts the command when the button is pressed, and stops it when the button is released. Use this for "hold to run the intake." If the command finishes by itself while you are still holding the button, it does **not** start again. You must release and press again.
+- `whileTrueContinuous(command)` — like `whileTrue`, but if the command finishes while the button is still held, it starts again. Use this when the command is short and should repeat for as long as the button is held. Note: this one is not cancelled when you release the button, so the command must finish on its own.
 - `toggleOnTrue(command)` — press once to start the command, press again to stop it.
 
 ## Watch two things at once
@@ -91,4 +96,26 @@ Trigger({ gamepad1.a }, manager.scheduler())
 
 A trigger that never fires is almost always watching the wrong scheduler, or a scheduler nobody runs. If you use the manager, pass `manager.scheduler()` when you make the trigger, and make sure `tickAll()` is called once per loop.
 
-Next, learn about behavior trees, for decisions your robot must keep re-checking: [Behavior trees]({{ '/docs/behavior-architectures/behavior-trees/' | relative_url }}).
+## The short way: gamepad triggers
+
+If your OpMode extends `ArchitecturalOpMode` (see [Run everything together]({{ '/docs/behavior-architectures/architecture-manager/' | relative_url }})), every button already has a trigger. You do not make `Trigger` objects yourself:
+
+{% capture java_code %}
+gamepad1Triggers().getA()
+        .onTrue(Commands.runOnce(() -> intake.start(), "intake"));
+gamepad1Triggers().leftTrigger(0.5)
+        .whileTrue(Commands.run(() -> shooter.spin(), "shooter"));
+{% endcapture %}
+{% capture kotlin_code %}
+gamepad1Triggers().a
+    .onTrue(Commands.runOnce({ intake.start() }, "intake"))
+gamepad1Triggers().leftTrigger(0.5)
+    .whileTrue(Commands.run({ shooter.spin() }, "shooter"))
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
+
+`gamepad1Triggers()` is for the first gamepad, `gamepad2Triggers()` for the second. Buttons are `getA()` / `a`, `getB()` / `b`, the D-pad, bumpers, and so on. `leftTrigger(0.5)` and `rightTrigger(0.5)` watch the analog triggers: the condition is true while the trigger is pressed more than halfway (0.5). Pick your own number between 0 and 1.
+
+There is a stream (cmd2) version too: `gamepad1StreamTriggers()` and `gamepad2StreamTriggers()`, which take stream actions instead of cmd1 commands.
+
+Next, learn about streams, the cmd2 way to write actions: [Streams]({{ '/docs/behavior-architectures/streams/' | relative_url }}).

@@ -14,10 +14,15 @@ Streams are also how you write actions in the `cmd2` part of this library. A str
 ## Step 1: Make a stream from a sensor
 
 {% capture java_code %}
+import com.rmsftc.cmd2.frp.Stream;
+import com.rmsftc.cmd2.frp.Streams;
+
 Stream<Double> speed = Streams.source(() -> shooter.getVelocity());
 Stream<Boolean> atSpeed = speed.map(v -> v >= 2800);
 {% endcapture %}
 {% capture kotlin_code %}
+import com.rmsftc.cmd2.frp.Streams
+
 val speed = Streams.source { shooter.velocity }
 val atSpeed = speed.map { it >= 2800 }
 {% endcapture %}
@@ -68,10 +73,12 @@ Stream<Boolean> shootWhenReady = Streams
 val shootWhenReady = Streams
     .waitUntil { shooter.atSpeed() }
     .andThen(Streams.runOnce { feeder.feed() })
-    .withTimeout(3000)
+    .withTimeout(3000L)
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 This waits for the shooter, feeds one ball, and gives up after 3 seconds no matter what.
 
-Next: [Dataflow]({{ '/docs/behavior-architectures/dataflow/' | relative_url }}) for sensor math, or [GOAP]({{ '/docs/behavior-architectures/goap/' | relative_url }}) for autos that plan themselves.
+Like cmd2 commands, streams only move when something ticks them once per loop: the manager's `tickAll()`, or `Streams.tick()` if you run without the manager. Reset between OpModes so state does not leak from one run into the next.
+
+Next: [Making a command in cmd2]({{ '/docs/behavior-architectures/cmd2-commands/' | relative_url }}).

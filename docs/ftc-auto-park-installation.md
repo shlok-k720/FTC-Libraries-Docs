@@ -7,7 +7,7 @@ title: Installation
 description: Add FtcAutoPark to your FTC project.
 ---
 
-> **Not released yet.** There is no `v0.1.0` release to download, so the lines below will not work yet. They will work once the release is published. You can check the [tags](https://github.com/shlok-k720/FtcAutoPark/tags), [releases](https://github.com/shlok-k720/FtcAutoPark/releases), and [JitPack builds](https://jitpack.io/#shlok-k720/FtcAutoPark) to see if it is out. Until then, you can only run the library from its source code, explained at the end of this page.
+> **Version `0.1.0` was released on December 11, 2026.** One warning: we have not yet confirmed that JitPack (the download service) can build and serve it, so the sync in Step 3 might fail to download the library. If it does, check the [JitPack builds](https://jitpack.io/#shlok-k720/FtcAutoPark) page, and use the source-code option at the end of this page until the download works.
 
 ## Step 1: Add the download location
 
@@ -35,6 +35,10 @@ implementation("com.github.shlok-k720.FtcAutoPark:ftc:0.1.0")
 
 This one line brings in everything, including the part that plans routes. You do not need to add anything else.
 
+Note the version is written `0.1.0`, with no `v` in front of it. That is different from the other libraries on this site, so copy it exactly.
+
+If you only want the route-planning part, without the Pedro Pathing connection, you can install just that part instead: `com.github.shlok-k720.FtcAutoPark:core:0.1.0`. Most teams want `:ftc` above, which includes `:core`.
+
 Two things you do **not** need to add:
 
 - Pedro Pathing comes with the library (version 3.0.2). Do not add the Dairy Foundation download location for it — that is for a different library.
@@ -44,11 +48,11 @@ Two things you do **not** need to add:
 
 Click **Sync Now** in the blue banner at the top of Android Studio, or click the Gradle elephant icon in the top right corner. Wait for it to finish.
 
-That's it. If the sync ends with no red errors, it worked. Next, [plan your first route]({{ '/docs/ftc-auto-park/quick-start/' | relative_url }}).
+That's it. If the sync ends with no red errors, it worked.
 
 ## Running it from source instead
 
-Until the release is out, you can run the library's own tests from its source code:
+You can also run the library's own tests from its source code. Do this if the JitPack download in Step 3 fails, or if you want to read how the library works:
 
 1. Clone the [FtcAutoPark repository](https://github.com/shlok-k720/FtcAutoPark) and open it in Android Studio. You need JDK 17 and Android SDK 34 installed.
 2. Run this command from the project folder:
@@ -58,3 +62,5 @@ Until the release is out, you can run the library's own tests from its source co
 ```
 
 If the tests pass, the library works on your computer.
+
+Next, [plan your first route]({{ '/docs/ftc-auto-park/quick-start/' | relative_url }}).

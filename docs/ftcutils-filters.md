@@ -65,6 +65,8 @@ smoother.reset()
 
 Otherwise the first readings of the new run get averaged with leftovers from the last run.
 
+One warning: for the moving-average and high-pass filters, `reset()` does not clear the remembered readings (the window of past values). The old readings stay until enough new readings push them out. If that matters — for example, the first second of a run must be clean — make a fresh `FilterState` at the start of the run instead of resetting the old one.
+
 ## Common mistake
 
 Do not use one filter for two sensors. Each filter remembers the readings it has seen, so sharing one mixes the two sensors together. Make a separate filter for each sensor.

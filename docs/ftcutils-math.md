@@ -56,7 +56,7 @@ Small joystick movements near the center are often just noise. `deadband` ignore
 double forward = MathUtils.deadband(gamepad1.left_stick_y, 0.05);
 {% endcapture %}
 {% capture kotlin_code %}
-val forward = MathUtils.deadband(gamepad1.left_stick_y, 0.05)
+val forward = MathUtils.deadband(gamepad1.left_stick_y.toDouble(), 0.05)
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 

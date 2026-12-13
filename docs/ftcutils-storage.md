@@ -77,4 +77,4 @@ storage.remove("practice_mode")
 
 Saving happens in the background. If the app is killed right after you save, the value might not have landed yet. Save settings early, not at the last moment.
 
-Next, learn about [daemons and timing]({{ '/docs/ftcutils/daemons/' | relative_url }}).
+Next, learn how to [log messages]({{ '/docs/ftcutils/logging/' | relative_url }}) so you can see what the robot did.

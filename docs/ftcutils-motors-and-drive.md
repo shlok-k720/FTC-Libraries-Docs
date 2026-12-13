@@ -125,4 +125,4 @@ drive.update(dtSeconds)
 
 The motors do nothing. Almost always, `update(dtSeconds)` is missing, or `dtSeconds` is in milliseconds instead of seconds. Both `setPower` and `drive` only remember what you asked for. `update()` is what moves the motors.
 
-Next, learn how to [log messages]({{ '/docs/ftcutils/logging/' | relative_url }}) so you can see what the robot did.
+Next, learn about [daemons and timing]({{ '/docs/ftcutils/daemons/' | relative_url }}): code that runs every loop, and measuring how long your loop takes.

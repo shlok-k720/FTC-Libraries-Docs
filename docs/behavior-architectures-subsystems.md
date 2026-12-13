@@ -15,6 +15,10 @@ A subsystem is one mechanism on your robot: the drive, the intake, the shooter. 
 ## Step 1: Make a subsystem
 
 {% capture java_code %}
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.rmsftc.cmd2.requirements.Subsystem;
+
 public class Intake extends Subsystem {
     private final DcMotor motor;
 
@@ -29,6 +33,10 @@ public class Intake extends Subsystem {
 }
 {% endcapture %}
 {% capture kotlin_code %}
+import com.qualcomm.robotcore.hardware.DcMotor
+import com.qualcomm.robotcore.hardware.HardwareMap
+import com.rmsftc.cmd2.requirements.Subsystem
+
 class Intake(hardwareMap: HardwareMap) : Subsystem("intake") {
     private val motor = hardwareMap.get(DcMotor::class.java, "intake")
 
@@ -75,4 +83,4 @@ If another action claims the drive, the default stops. When that action finishes
 
 You can also override `periodic()` in your subsystem for code that must run every loop, like updating a sensor cache. The scheduler calls it once per loop.
 
-Next: [Making a command in cmd2]({{ '/docs/behavior-architectures/cmd2-commands/' | relative_url }}).
+Next: [Auto scripts (DSL)]({{ '/docs/behavior-architectures/dsl/' | relative_url }}), for writing an autonomous routine as a readable list of steps.

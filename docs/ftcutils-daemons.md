@@ -80,7 +80,9 @@ val dtSeconds = ClockManager.getDtSeconds()
 
 This is the time since the last loop, in seconds. Pass it to the helpers that ask for it, like motor `update(dtSeconds)`.
 
-If `getDtSeconds()` always gives you 0, your daemons are not running. Go back to Step 2. The very first loop also gives 0, which is normal — there is no previous loop to measure from yet.
+If `getDtSeconds()` always gives you 0, your daemons are not running. Go back to Step 2.
+
+The very first loop of the first OpMode gives 0, which is normal — there is no previous loop to measure from yet. But `ClockManager` remembers the time of the last loop between OpModes. So on the first loop of the *second* OpMode, `dt` is not 0: it is the whole gap since the last OpMode stopped, which can be many seconds. Code that multiplies by `dt` would jump. To avoid that, call `ClockManager.reset()` when your OpMode starts, before the first loop. Then the first loop gives 0 again, like the first OpMode did.
 
 ## Measure time yourself
 
@@ -110,4 +112,4 @@ Make the helper once, where you set up your OpMode. Then call `update()` once pe
 
 `Clock.SYSTEM` is the robot's clock. `Clock.SYSTEM.nowSeconds()` gives you the current time in seconds, which is handy for measuring how long something took: read it before, read it after, subtract.
 
-Next, if something is not working, check [Troubleshooting]({{ '/docs/ftcutils/troubleshooting/' | relative_url }}).
+Next, learn how to [save settings between runs]({{ '/docs/ftcutils/storage/' | relative_url }}).

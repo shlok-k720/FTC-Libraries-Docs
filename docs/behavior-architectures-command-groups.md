@@ -16,7 +16,7 @@ This page assumes you can already make and run a command. If not, start with [Co
 Use `sequence` when each action must finish before the next one starts:
 
 {% capture java_code %}
-import com.rmsftc.cmdlib.cmd.Commands;
+import com.rmsftc.cmd1.cmd.Commands;
 
 Commands.sequence(
         Commands.runOnce(() -> intake.close(), "intake"),
@@ -24,7 +24,7 @@ Commands.sequence(
         Commands.runOnce(() -> shooter.fire(), "shooter"))
 {% endcapture %}
 {% capture kotlin_code %}
-import com.rmsftc.cmdlib.cmd.Commands
+import com.rmsftc.cmd1.cmd.Commands
 
 Commands.sequence(
     Commands.runOnce({ intake.close() }, "intake"),
@@ -122,9 +122,13 @@ The first command is the deadline. Here the intake runs for 1.5 seconds, then bo
 Schedule the group like any other command, and keep calling `execute()` once per loop (or let the manager do it):
 
 {% capture java_code %}
+import com.rmsftc.cmd1.scheduler.IScheduler;
+
 IScheduler.getInstance().schedule(routine);
 {% endcapture %}
 {% capture kotlin_code %}
+import com.rmsftc.cmd1.scheduler.IScheduler
+
 IScheduler.instance.schedule(routine)
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
@@ -133,6 +137,6 @@ Build a fresh group each time you need it. Once a command is inside a group, you
 
 ## Common mistake
 
-A sequence that stops halfway is usually waiting on a command that never finishes: a `run(...)`, a `waitUntil(...)` whose condition never becomes true, or your own command whose `status()` never reports finished. Print a message before each step to find where it stops.
+A sequence that stops halfway is usually waiting on a command that never finishes: a `run(...)`, a `waitUntil(...)` whose condition never becomes true, or your own command whose `isRunning()` never returns `false` (that is how a cmd1 command says it is finished). Print a message before each step to find where it stops.
 
 Next, run a command when a button is pressed: [Buttons and triggers]({{ '/docs/behavior-architectures/triggers/' | relative_url }}).

@@ -16,12 +16,12 @@ Commands are useful when actions overlap. For example, drive forward while the i
 The easiest way is with the ready-made commands in `Commands`:
 
 {% capture java_code %}
-import com.rmsftc.cmdlib.cmd.Commands;
+import com.rmsftc.cmd1.cmd.Commands;
 
 Commands.runOnce(() -> intake.close(), "intake")
 {% endcapture %}
 {% capture kotlin_code %}
-import com.rmsftc.cmdlib.cmd.Commands
+import com.rmsftc.cmd1.cmd.Commands
 
 Commands.runOnce({ intake.close() }, "intake")
 {% endcapture %}
@@ -42,13 +42,13 @@ Other ready-made commands you will use often:
 Give the command to the scheduler:
 
 {% capture java_code %}
-import com.rmsftc.cmdlib.scheduler.IScheduler;
+import com.rmsftc.cmd1.scheduler.IScheduler;
 
 IScheduler.getInstance().schedule(
         Commands.runOnce(() -> intake.close(), "intake"));
 {% endcapture %}
 {% capture kotlin_code %}
-import com.rmsftc.cmdlib.scheduler.IScheduler
+import com.rmsftc.cmd1.scheduler.IScheduler
 
 IScheduler.instance.schedule(
     Commands.runOnce({ intake.close() }, "intake")

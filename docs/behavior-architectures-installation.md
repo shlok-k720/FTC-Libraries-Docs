@@ -28,14 +28,16 @@ maven { url = uri("https://repo.dairy.foundation/releases") }
 Open `TeamCode/build.gradle` and add this line inside the `dependencies { }` block:
 
 {% capture java_code %}
-implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.0.3'
+implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.1.0'
 {% endcapture %}
 {% capture kotlin_code %}
-implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v1.0.3")
+implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v1.1.0")
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code java_label="Groovy" kotlin_label="Kotlin DSL" java_language="groovy" kotlin_language="kotlin" %}
 
-This one line brings in everything: state machines, commands, and behavior trees. You do not need to add anything else.
+This one line brings in everything: state machines, commands, streams, dataflow, actors, GOAP, and behavior trees. You do not need to add anything else.
+
+If you only want one part, each part is also its own download. Replace `:ftc` with one of these names: `:cmd1` (commands), `:cmd2` (streams and auto scripts), `:fsm` (state machines), `:behaviorTrees`, `:dataflow`, `:actors`, or `:goap`. For example, `com.github.shlok-k720.BehaviorArchitectures:cmd2:v1.1.0`. Most teams should just use `:ftc`.
 
 ## Step 3: Sync
 
@@ -43,8 +45,8 @@ Click **Sync Now** in the blue banner at the top of Android Studio, or click the
 
 That's it. You have now installed BehaviorArchitectures. If the sync ends with no red errors, it worked.
 
-Next, [run your first state machine]({{ '/docs/behavior-architectures/quick-start/' | relative_url }}).
-
 ## One thing to know
 
-Use version `v1.0.3`, as shown above. In this version the command classes are in the package `com.rmsftc.cmd1`, and the stream, dataflow, actor, and GOAP modules are included.
+Use version `v1.1.0`, as shown above. In this version the command classes are in the package `com.rmsftc.cmd1`, and the stream, dataflow, actor, and GOAP modules are included.
+
+Next, [run your first state machine]({{ '/docs/behavior-architectures/quick-start/' | relative_url }}).

@@ -11,7 +11,7 @@ Find your problem below. Each one says what to check first.
 
 ## The library will not download
 
-There is no release yet, so the download lines do not work. This is expected for now. See [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}) for how to check whether a release is out, and how to run the library from source.
+Version `0.1.0` was released on December 11, 2026, but we have not yet confirmed that JitPack can build and serve it. If the download fails, that is the likely reason. Check the [JitPack builds](https://jitpack.io/#shlok-k720/FtcAutoPark) page. Also check the version is written `0.1.0` with no `v` in front. See [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}) for how to run the library from source instead.
 
 ## Pedro Pathing will not download
 
@@ -59,6 +59,8 @@ You set your robot's width or length twice. Each can be set only once. Make a ne
 
 ## `AutoPark` is not found
 
-`AutoPark` is not in a release yet. It only exists in the library's source code. See [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}).
+`AutoPark` is in version `0.1.0` (released December 11, 2026). If Android Studio cannot find it, the download probably failed — see "The library will not download" above — or you installed only the `:core` part, which does not include `AutoPark`. Install `:ftc` instead. See [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}).
 
 Still stuck? Go back to the [quick start]({{ '/docs/ftc-auto-park/quick-start/' | relative_url }}) and check each step in order.
+
+Next, see what changed in each version: [Changelog]({{ '/docs/ftc-auto-park/changelog/' | relative_url }}).
