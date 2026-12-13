@@ -94,7 +94,7 @@ When the ready-made commands are not enough, write your own. A command has four 
 
 - `start()` runs once, when the command begins.
 - `loop()` runs once per loop while the command is active.
-- `status()` says whether the command is still running.
+- `isRunning()` says whether the command is still running: `true` means keep going, `false` means done.
 - `end(...)` runs once when the command finishes or is stopped. Put cleanup here, like stopping a motor, so it runs either way.
 
 {% capture java_code %}
@@ -105,8 +105,8 @@ class DriveToTarget extends Command {
 
     @Override public void start() { drivetrain.beginDrive(); }
     @Override public void loop() { drivetrain.update(); }
-    @Override public Status status() {
-        return Status.of(!drivetrain.atTarget());
+    @Override public boolean isRunning() {
+        return !drivetrain.atTarget();
     }
     @Override public void end(EndCondition condition) {
         drivetrain.stop();
@@ -121,8 +121,8 @@ class DriveToTarget : Command() {
 
     override fun start() { drivetrain.beginDrive() }
     override fun loop() { drivetrain.update() }
-    override fun status(): Status {
-        return Status.of(!drivetrain.atTarget())
+    override fun isRunning(): Boolean {
+        return !drivetrain.atTarget()
     }
     override fun end(condition: EndCondition) {
         drivetrain.stop()
