@@ -32,13 +32,13 @@ The first part is the label. The second part is the message.
 On its own, this does nothing. You also need to attach somewhere for the messages to go. Do this once, where you set up your OpMode:
 
 {% capture java_code %}
-import com.rmsftc.utils.logger.LogSystem;
+import com.rmsftc.utils.logger.Logger;
 
 Logger.attachLogger((caption, data, timestampMs) ->
         System.out.println(timestampMs + " [" + caption + "] " + data));
 {% endcapture %}
 {% capture kotlin_code %}
-import com.rmsftc.utils.logger.LogSystem
+import com.rmsftc.utils.logger.Logger
 
 Logger.attachLogger { caption, data, timestampMs ->
         println("" + timestampMs + " [" + caption + "] " + data) }
@@ -61,25 +61,25 @@ Logger.reset()
 
 ## Show messages on telemetry
 
-Telemetry is the text shown on the driver station and on FTC Dashboard. `TelemetryLogger` sends log messages there:
+Telemetry is the text shown on the driver station. `TelemetryLogger` sends log messages there. In the example, `telemetry` is the telemetry object your OpMode already has:
 
 {% capture java_code %}
 import com.rmsftc.utils.ftc.telemetry.TelemetryLogger;
 import com.rmsftc.utils.telemetry.Logger;
 
-Logger logger = new TelemetryLogger(FtcDashboard.getInstance().getTelemetry());
+Logger logger = new TelemetryLogger(telemetry);
 logger.log("Ready");
 {% endcapture %}
 {% capture kotlin_code %}
 import com.rmsftc.utils.ftc.telemetry.TelemetryLogger
 import com.rmsftc.utils.telemetry.Logger
 
-val logger: Logger = TelemetryLogger(FtcDashboard.getInstance().telemetry)
+val logger: Logger = TelemetryLogger(telemetry)
 logger.log("Ready")
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
-FTCUtils does not include FTC Dashboard. If you use this, your project needs the Dashboard added separately. You still need to call `telemetry.update()` once per loop, the same as always. `TelemetryLogger` only adds the lines.
+You still need to call `telemetry.update()` once per loop, the same as always. `TelemetryLogger` only adds the lines.
 
 Watch out: there are two classes both called `Logger`. The one above, `com.rmsftc.utils.telemetry.Logger`, is for telemetry text. The first one on this page, `com.rmsftc.utils.logger.Logger`, is for log events. If you use both in one file, write out the full name for one of them so Android Studio knows which you mean.
 
@@ -88,12 +88,18 @@ Watch out: there are two classes both called `Logger`. The one above, `com.rmsft
 Every message has a level: DEBUG, INFO, WARN, or ERROR. Plain `Logger.log(...)` is INFO. The others have their own methods:
 
 {% capture java_code %}
+import com.rmsftc.utils.logger.LogLevel;
+import com.rmsftc.utils.logger.Logger;
+
 Logger.debug("shooter", "loop tick");
 Logger.warn("shooter", "speed dropping");
 Logger.error("shooter", "motor not responding");
 Logger.setMinimumLevel(LogLevel.WARN);
 {% endcapture %}
 {% capture kotlin_code %}
+import com.rmsftc.utils.logger.LogLevel
+import com.rmsftc.utils.logger.Logger
+
 Logger.debug("shooter", "loop tick")
 Logger.warn("shooter", "speed dropping")
 Logger.error("shooter", "motor not responding")

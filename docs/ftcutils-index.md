@@ -20,10 +20,11 @@ Here is what is in the box:
 - **Menus** — ask the driver questions before autonomous starts, like "Red or Blue?"
 - **Storage** — save a setting so it is still there next time the robot turns on.
 - **Logging** — print messages you can read later to see what the robot did.
+- **Daemons and timing** — run small pieces of code every loop, and measure how long your loop takes.
 
 ## Where to start
 
-1. [Install FTCUtils]({{ '/docs/ftcutils/installation/' | relative_url }}) — add a few lines to your project.
+1. [Install FTCUtils]({{ '/docs/ftcutils/installation/' | relative_url }}) — add version `v0.1.4` to your project.
 2. [Quick start]({{ '/docs/ftcutils/quick-start/' | relative_url }}) — run one small example to check it works.
 
 After that, open the page for the helper you need from the sidebar. Each page explains one helper, step by step.
