@@ -11,7 +11,7 @@ Find your problem below. Each one says what to check first.
 
 ## The library will not download
 
-Version `v0.2.0` was released on December 18, 2026, but we have not yet confirmed that JitPack can build and serve it. If the download fails, that is the likely reason. Check the [JitPack builds](https://jitpack.io/#shlok-k720/FtcAutoPark) page. Also check the version is written `v0.2.0` with a `v` in front. (The first release, `0.1.0`, had no `v`.) See [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}) for how to run the library from source instead.
+Version `v0.2.0` was released on December 18, 2026, and JitPack builds and serves it. If the download fails, check the [JitPack builds](https://jitpack.io/#shlok-k720/FtcAutoPark) page and your internet connection. Also check the version is written `v0.2.0` with a `v` in front. (The first release, `0.1.0`, had no `v`.) See [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}) for how to run the library from source instead.
 
 ## Pedro Pathing will not download
 

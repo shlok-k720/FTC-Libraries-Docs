@@ -7,9 +7,15 @@ title: Changelog
 description: What changed in each version.
 ---
 
-The latest release is **v1.2.0**, from December 18, 2026. That is the version these pages describe, and the version you should install.
+The latest release is **v1.2.1**, from December 19, 2026. That is the version these pages describe, and the version you should install.
 
-For the full list, see the [changelog in the repository](https://github.com/shlok-k720/BehaviorArchitectures/blob/v1.2.0/CHANGELOG.md) and the [release notes](https://github.com/shlok-k720/BehaviorArchitectures/releases).
+For the full list, see the [changelog in the repository](https://github.com/shlok-k720/BehaviorArchitectures/blob/v1.2.1/CHANGELOG.md) and the [release notes](https://github.com/shlok-k720/BehaviorArchitectures/releases).
+
+## v1.2.1 — December 19, 2026
+
+- **Fixed download:** now uses FTCUtils `v0.2.1`. The `v1.2.0`
+  download never worked because FTCUtils `v0.2.0` never built on
+  JitPack. No library changes from `v1.2.0` — use `v1.2.1`.
 
 ## v1.2.0 — December 18, 2026
 

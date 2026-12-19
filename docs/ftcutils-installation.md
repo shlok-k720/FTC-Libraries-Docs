@@ -30,10 +30,10 @@ The second line is needed because one part of FTCUtils is downloaded from there.
 Open `TeamCode/build.gradle` (or `TeamCode/build.gradle.kts`) and add this line inside the `dependencies { }` block. Pick the tab that matches your file:
 
 {% capture java_code %}
-implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.2.0'
+implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.2.1'
 {% endcapture %}
 {% capture kotlin_code %}
-implementation("com.github.shlok-k720.FTCUtils:ftc:v0.2.0")
+implementation("com.github.shlok-k720.FTCUtils:ftc:v0.2.1")
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code java_label="Groovy" kotlin_label="Kotlin DSL" java_language="groovy" kotlin_language="kotlin" %}
 
@@ -55,20 +55,20 @@ Most teams should use the line above. It is the simplest choice.
 If you are writing code that runs without the robot, like a test on your computer, you can add only the math and control helpers instead:
 
 {% capture java_code %}
-implementation 'com.github.shlok-k720.FTCUtils:core:v0.2.0'
+implementation 'com.github.shlok-k720.FTCUtils:core:v0.2.1'
 {% endcapture %}
 {% capture kotlin_code %}
-implementation("com.github.shlok-k720.FTCUtils:core:v0.2.0")
+implementation("com.github.shlok-k720.FTCUtils:core:v0.2.1")
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code java_label="Groovy" kotlin_label="Kotlin DSL" java_language="groovy" kotlin_language="kotlin" %}
 
 Add this line as well if you also want the menus and logging helpers without the robot:
 
 {% capture java_code %}
-implementation 'com.github.shlok-k720.FTCUtils:telemetry:v0.2.0'
+implementation 'com.github.shlok-k720.FTCUtils:telemetry:v0.2.1'
 {% endcapture %}
 {% capture kotlin_code %}
-implementation("com.github.shlok-k720.FTCUtils:telemetry:v0.2.0")
+implementation("com.github.shlok-k720.FTCUtils:telemetry:v0.2.1")
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code java_label="Groovy" kotlin_label="Kotlin DSL" java_language="groovy" kotlin_language="kotlin" %}
 

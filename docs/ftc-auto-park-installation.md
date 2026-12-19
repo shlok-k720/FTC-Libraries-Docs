@@ -7,7 +7,7 @@ title: Installation
 description: Add FtcAutoPark to your FTC project.
 ---
 
-> **Version `v0.2.0` was released on December 18, 2026.** One warning: we have not yet confirmed that JitPack (the download service) can build and serve it, so the sync in Step 3 might fail to download the library. If it does, check the [JitPack builds](https://jitpack.io/#shlok-k720/FtcAutoPark) page, and use the source-code option at the end of this page until the download works.
+> **Version `v0.2.0` was released on December 18, 2026,** and JitPack (the download service) builds and serves it.
 
 ## Step 1: Add the download location
 

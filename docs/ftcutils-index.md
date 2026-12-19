@@ -24,7 +24,7 @@ Here is what is in the box:
 
 ## Where to start
 
-1. [Install FTCUtils]({{ '/docs/ftcutils/installation/' | relative_url }}) — add version `v0.2.0` to your project.
+1. [Install FTCUtils]({{ '/docs/ftcutils/installation/' | relative_url }}) — add version `v0.2.1` to your project.
 2. [Quick start]({{ '/docs/ftcutils/quick-start/' | relative_url }}) — run one small example to check it works.
 
 After that, open the page for the helper you need from the sidebar. Each page explains one helper, step by step.

@@ -7,9 +7,15 @@ title: Changelog
 description: What changed in each version of FTCUtils.
 ---
 
-This page lists what changed in each version. The current version is `v0.2.0`. Full notes for every version are on the [releases page](https://github.com/shlok-k720/FTCUtils/releases).
+This page lists what changed in each version. The current version is `v0.2.1`. Full notes for every version are on the [releases page](https://github.com/shlok-k720/FTCUtils/releases).
 
-## v0.2.0 — 2026-12-18 (current)
+## v0.2.1 — 2026-12-19 (current)
+
+- **Fixed download:** `v0.2.0` never built on JitPack (the download
+  service), so none of its parts could be downloaded. `v0.2.1` is the
+  same library with the build fixed — use `v0.2.1`, not `v0.2.0`.
+
+## v0.2.0 — 2026-12-18
 
 - **Dashboard:** `UtilDashboard` serves a web page from the robot —
   OpMode control, telemetry, graphs, config tuning, logcat, log
