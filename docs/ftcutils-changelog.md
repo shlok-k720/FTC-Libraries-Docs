@@ -7,9 +7,39 @@ title: Changelog
 description: What changed in each version of FTCUtils.
 ---
 
-This page lists what changed in each version. The current version is `v0.1.4`. Full notes for every version are on the [releases page](https://github.com/shlok-k720/FTCUtils/releases).
+This page lists what changed in each version. The current version is `v0.2.0`. Full notes for every version are on the [releases page](https://github.com/shlok-k720/FTCUtils/releases).
 
-## v0.1.4 — 2026-12-12 (current)
+## v0.2.0 — 2026-12-18 (current)
+
+- **Dashboard:** `UtilDashboard` serves a web page from the robot —
+  OpMode control, telemetry, graphs, config tuning, logcat, log
+  files, gamepad view and browser control, camera pages, and your
+  own custom pages and page groups. See the Dashboard page.
+- **Logging you can leave on:** every message has a type
+  (`LogType`) and a level. Quiet by default — untagged messages plus
+  all warnings and errors; opt types in when debugging. File logs,
+  CSV values for graphing, faults on one telemetry line, crash
+  capture, and a log download server (you choose the port).
+  Logging moved to its own `:logger` module; core re-exports it, so
+  existing installs change nothing.
+- **Motors:** `SmartMotor` is now `MotorEx`, with a power cache that
+  skips hardware writes when the power has not really changed.
+  `SmartMotor` remains as a deprecated subclass for one release.
+- **Telemetry rename (breaking):** the telemetry `Logger` family is
+  now `TelemetryLogger` (`MultipleTelemetryLogger`,
+  `StringTelemetryLogger`, and so on; the FTC one is
+  `FtcTelemetryLogger`). The log system's `Logger` is unchanged.
+- **Daemons (breaking):** `@FTCDaemon` scanning is removed.
+  Register daemons explicitly with `Daemons.register(...)` and
+  `Daemons.start()`; they run on one background thread. `Clock`
+  (`Clock.getInstance()` / `Clock.instance`) keeps time for you —
+  its dt is the daemon tick interval, not your loop time.
+  `ClockManager` / `DaemonManager` / `@FTCDaemon` are deprecated
+  shims for one release.
+- **Test utils:** new `:test-utils` module with fake hardware and a
+  fake clock for unit tests. `testImplementation` only.
+
+## v0.1.4 — 2026-12-12
 
 - The logger gained levels (DEBUG, INFO, WARN, ERROR) with a minimum-level filter, lazy messages that are only built when someone is listening, and a sink adapter for other libraries. One broken log sink no longer breaks the others. See [Logging]({{ '/docs/ftcutils/logging/' | relative_url }}).
 

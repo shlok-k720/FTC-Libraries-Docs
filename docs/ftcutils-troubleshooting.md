@@ -37,7 +37,7 @@ Check the order of the two numbers. The target comes first and the measurement s
 
 ## Loop time is always 0
 
-Your daemons are not running. Marking a method with `@FTCDaemon` does not run it — you must run the daemons yourself once per loop. See [Daemons and timing]({{ '/docs/ftcutils/daemons/' | relative_url }}). The first loop giving 0 is normal.
+Your daemons are not running. Registering a daemon does not run it — call `Daemons.start()` once, and the daemons then run on their own background thread. (In `v0.1.4` and older you ran them yourself once per loop; `@FTCDaemon` scanning is gone in `v0.2.0`.) See [Daemons and timing]({{ '/docs/ftcutils/daemons/' | relative_url }}).
 
 ## A daemon runs twice per loop
 
@@ -61,6 +61,6 @@ Do not pass an empty list of readings. It throws an error. Also check your readi
 
 ## Still stuck?
 
-Check which version you installed. These pages describe `v0.1.4`. If you upgraded from an older version, read the [Changelog]({{ '/docs/ftcutils/changelog/' | relative_url }}) — field-centric driving and PID controllers both changed behavior in `v0.1.3`, and workarounds for the old behavior must come out.
+Check which version you installed. These pages describe `v0.2.0`. If you upgraded from an older version, read the [Changelog]({{ '/docs/ftcutils/changelog/' | relative_url }}) — field-centric driving and PID controllers both changed behavior in `v0.1.3`, and workarounds for the old behavior must come out.
 
 Next, see what changed in each version in the [Changelog]({{ '/docs/ftcutils/changelog/' | relative_url }}).

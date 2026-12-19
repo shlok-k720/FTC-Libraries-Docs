@@ -9,9 +9,16 @@ description: What changed in each version of FtcAutoPark.
 
 This page lists what changed in each version. The full list is in the [project changelog](https://github.com/shlok-k720/FtcAutoPark/blob/main/CHANGELOG.md).
 
-The latest release is **0.1.0**, from December 11, 2026. That is the version these pages describe. Note there is no `v` in front of the version number. See [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}).
+The latest release is **v0.2.0**, from December 18, 2026. That is the version these pages describe. Note the `v` in front of the version number — the first release, `0.1.0`, had none. See [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}).
 
 One warning: we have not yet confirmed that JitPack can build and serve this release, so downloading it might fail for now. The [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}) page explains what to do if it does.
+
+## v0.2.0 — December 18, 2026
+
+- **Logging:** the library can now tell you why a route came back
+  empty. `Log.setSink(...)` wires planner warnings (no route,
+  skipped targets, with reasons) into your logger — one line, no
+  new dependency. Nothing is logged until you set a sink.
 
 ## 0.1.0 — December 11, 2026
 
@@ -29,4 +36,4 @@ The first release.
 - **Camera routes:** estimate where balls are from what a camera reports, then plan a route through them. The camera numbers must be measured on your robot before this works well.
 - **Build setup:** the library can be published through JitPack, and both parts have automated tests.
 
-Next, go back to [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}) to add version `0.1.0` to your project.
+Next, go back to [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}) to add version `v0.2.0` to your project.

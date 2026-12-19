@@ -9,7 +9,7 @@ description: Plan one parking route and hand it to Pedro Pathing.
 
 This page plans one parking route: your robot drives to a parking spot, going around the obstacles. It uses Pedro Pathing to drive. Pedro Pathing is a separate library that drives your robot along a path — a path is the route, in the form Pedro understands. If you do not use Pedro Pathing, this example will not work for you.
 
-`AutoPark` is part of version `0.1.0`, released December 11, 2026. See [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}) to add it to your project.
+`AutoPark` is part of version `v0.2.0`, released December 18, 2026. See [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}) to add it to your project.
 
 ## Step 1: Tell the library how big your robot is
 

@@ -14,25 +14,25 @@ A selection menu asks the driver questions before autonomous starts. For example
 Put this where you set up your OpMode:
 
 {% capture java_code %}
-import com.rmsftc.utils.telemetry.SystemLogger;
+import com.rmsftc.utils.telemetry.SystemTelemetryLogger;
 import com.rmsftc.utils.telemetry.selection.Prompter;
 import com.rmsftc.utils.telemetry.selection.Select;
 
 import static com.rmsftc.utils.telemetry.selection.Select.a;
 import static com.rmsftc.utils.telemetry.selection.Select.q;
 
-Prompter prompter = Select.p(new SystemLogger())
+Prompter prompter = Select.p(new SystemTelemetryLogger())
         .prompt(q("Alliance", a("Red"), a("Blue")))
         .prompt(q("Start position", a("Garden"), a("Loading")));
 {% endcapture %}
 {% capture kotlin_code %}
-import com.rmsftc.utils.telemetry.SystemLogger
+import com.rmsftc.utils.telemetry.SystemTelemetryLogger
 import com.rmsftc.utils.telemetry.selection.Prompter
 import com.rmsftc.utils.telemetry.selection.Select
 import com.rmsftc.utils.telemetry.selection.Select.a
 import com.rmsftc.utils.telemetry.selection.Select.q
 
-val prompter = Select.p(SystemLogger())
+val prompter = Select.p(SystemTelemetryLogger())
         .prompt(q("Alliance", a("Red"), a("Blue")))
         .prompt(q("Start position", a("Garden"), a("Loading")))
 {% endcapture %}
@@ -40,7 +40,7 @@ val prompter = Select.p(SystemLogger())
 
 `q(...)` makes a question. The first part is the question, the rest are the answers the driver can pick. `a(...)` makes one answer. The first answer in each question is highlighted to start with.
 
-The logger is where the questions are shown. `SystemLogger` prints them as plain text. To show the menu on the driver station or FTC Dashboard instead, build the prompter with a `TelemetryLogger`. See [Logging]({{ '/docs/ftcutils/logging/' | relative_url }}).
+The logger is where the questions are shown. `SystemTelemetryLogger` prints them as plain text. To show the menu on the driver station or FTC Dashboard instead, build the prompter with an `FtcTelemetryLogger`. See [Telemetry logger]({{ '/docs/ftcutils/telemetry-logger/' | relative_url }}).
 
 ## Step 2: Let the driver answer
 
@@ -90,4 +90,4 @@ There is no built-in default answer. If the driver presses Start without answeri
 
 Decide what to do in that case before you read the answers. A common choice is to fall back to the first answer of each question, since that is the one highlighted at the start.
 
-Next, if something is not working, check [Troubleshooting]({{ '/docs/ftcutils/troubleshooting/' | relative_url }}).
+Next, learn how to [test your code without a robot]({{ '/docs/ftcutils/test-utils/' | relative_url }}).

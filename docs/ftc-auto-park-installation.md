@@ -7,7 +7,7 @@ title: Installation
 description: Add FtcAutoPark to your FTC project.
 ---
 
-> **Version `0.1.0` was released on December 11, 2026.** One warning: we have not yet confirmed that JitPack (the download service) can build and serve it, so the sync in Step 3 might fail to download the library. If it does, check the [JitPack builds](https://jitpack.io/#shlok-k720/FtcAutoPark) page, and use the source-code option at the end of this page until the download works.
+> **Version `v0.2.0` was released on December 18, 2026.** One warning: we have not yet confirmed that JitPack (the download service) can build and serve it, so the sync in Step 3 might fail to download the library. If it does, check the [JitPack builds](https://jitpack.io/#shlok-k720/FtcAutoPark) page, and use the source-code option at the end of this page until the download works.
 
 ## Step 1: Add the download location
 
@@ -26,18 +26,18 @@ maven { url = uri("https://jitpack.io") }
 Open `TeamCode/build.gradle` and add this line inside the `dependencies { }` block:
 
 {% capture java_code %}
-implementation 'com.github.shlok-k720.FtcAutoPark:ftc:0.1.0'
+implementation 'com.github.shlok-k720.FtcAutoPark:ftc:v0.2.0'
 {% endcapture %}
 {% capture kotlin_code %}
-implementation("com.github.shlok-k720.FtcAutoPark:ftc:0.1.0")
+implementation("com.github.shlok-k720.FtcAutoPark:ftc:v0.2.0")
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code java_label="Groovy" kotlin_label="Kotlin DSL" java_language="groovy" kotlin_language="kotlin" %}
 
 This one line brings in everything, including the part that plans routes. You do not need to add anything else.
 
-Note the version is written `0.1.0`, with no `v` in front of it. That is different from the other libraries on this site, so copy it exactly.
+Note the version is written `v0.2.0`, with a `v` in front of it. (The first release, `0.1.0`, had no `v`.) Copy it exactly.
 
-If you only want the route-planning part, without the Pedro Pathing connection, you can install just that part instead: `com.github.shlok-k720.FtcAutoPark:core:0.1.0`. Most teams want `:ftc` above, which includes `:core`.
+If you only want the route-planning part, without the Pedro Pathing connection, you can install just that part instead: `com.github.shlok-k720.FtcAutoPark:core:v0.2.0`. Most teams want `:ftc` above, which includes `:core`.
 
 Two things you do **not** need to add:
 

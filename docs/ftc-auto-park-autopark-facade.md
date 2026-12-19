@@ -11,7 +11,7 @@ Pedro Pathing is a separate library that drives your robot. FtcAutoPark only fin
 
 You need Pedro Pathing already set up on your robot, with a Follower. The Follower is the part of Pedro that drives the robot along a path. FtcAutoPark does not create it for you, and it never drives the robot itself.
 
-`AutoPark` is part of version `0.1.0`, released December 11, 2026. See [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}) to add it to your project.
+`AutoPark` is part of version `v0.2.0`, released December 18, 2026. See [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}) to add it to your project.
 
 ## Step 1: Set up the planner
 
@@ -89,4 +89,4 @@ val waypoint = PoseConversions.toWaypoint(pose)
 
 The numbers do not change. A waypoint and a pose hold the same inches and the same heading. Converting does not fix a wrong measurement — if a route looks mirrored or turned, the numbers going in were wrong.
 
-Next, if something goes wrong, check [Troubleshooting]({{ '/docs/ftc-auto-park/troubleshooting/' | relative_url }}).
+Next, learn how to [turn logging on]({{ '/docs/ftc-auto-park/logging/' | relative_url }}) so the planner can tell you why a route came back empty.

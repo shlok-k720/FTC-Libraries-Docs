@@ -218,4 +218,4 @@ If you would rather keep your own OpMode as it is, use the manager directly, as 
 
 Routines running twice as fast as expected, or a wait lasting half as long, means something is being run in two places: `tickAll()` in your loop plus your own `update()` or `execute()` call, or `tickAll()` inside `ArchitecturalOpMode`, which already calls it. Pick one place and remove the other.
 
-Next, if something still does not work, check the common problems: [Troubleshooting]({{ '/docs/behavior-architectures/troubleshooting/' | relative_url }}).
+Next, learn how to [turn logging on]({{ '/docs/behavior-architectures/logging/' | relative_url }}) so each part of the library can tell you what it did.

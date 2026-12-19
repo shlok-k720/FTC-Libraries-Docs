@@ -7,9 +7,26 @@ title: Changelog
 description: What changed in each version.
 ---
 
-The latest release is **v1.1.0**, from December 13, 2026. That is the version these pages describe, and the version you should install.
+The latest release is **v1.2.0**, from December 18, 2026. That is the version these pages describe, and the version you should install.
 
-For the full list, see the [changelog in the repository](https://github.com/shlok-k720/BehaviorArchitectures/blob/v1.1.0/CHANGELOG.md) and the [release notes](https://github.com/shlok-k720/BehaviorArchitectures/releases).
+For the full list, see the [changelog in the repository](https://github.com/shlok-k720/BehaviorArchitectures/blob/v1.2.0/CHANGELOG.md) and the [release notes](https://github.com/shlok-k720/BehaviorArchitectures/releases).
+
+## v1.2.0 — December 18, 2026
+
+- **Logging:** every module logs with its own type (`BAType.CMD1`,
+  `BAType.CMD2`, `BAType.FSM`, `BAType.TREES`, `BAType.DATAFLOW`,
+  `BAType.ACTORS`, `BAType.GOAP`, `BAType.DSL`, `BAType.FTC`).
+  `enableLogging(telemetry)` is now quiet — warnings and errors
+  only; name a type to opt that module in, or `wireLogging()` for
+  everything. Rejections, dead letters, GOAP no-plan, loop
+  overruns, and crashes are recorded as faults. Logging is never
+  auto-enabled; you opt in. Requires the new FTCUtils.
+- **Standalone command DSL:** Kotlin and Java builders for
+  standalone FTC commands, trailing-lambda steps, tick-only tree
+  actions.
+- **Fixes:** scheduler cancellation and queue handling; GOAP action
+  endings when goals complete or deactivate. Commands now cancel
+  and queue the way the docs say. No migration needed.
 
 ## v1.1.0 — December 13, 2026
 

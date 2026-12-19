@@ -18,11 +18,11 @@ groups:
           - title: Helpers
             topics: [math, filters, controllers, configuration, blackboard]
           - title: Robot
-            topics: [motors-and-drive, daemons, storage]
+            topics: [motors-and-drive, daemons, storage, dashboard]
           - title: Telemetry
-            topics: [logging, selection-menus]
+            topics: [logging, telemetry-logger, selection-menus]
           - title: Support
-            topics: [troubleshooting, changelog]
+            topics: [test-utils, troubleshooting, changelog]
       - title: BehaviorArchitectures
         id: behavior-architectures
         description: Organize robot actions with state machines, commands, and behavior trees.
@@ -47,7 +47,7 @@ groups:
           - title: Behavior trees
             topics: [behavior-trees]
           - title: Run it all
-            topics: [architecture-manager]
+            topics: [architecture-manager, logging]
           - title: Support
             topics: [troubleshooting, changelog]
       - title: FtcAutoPark
@@ -62,7 +62,7 @@ groups:
           - title: Plan a route
             topics: [parking-algorithms, leaving, target-routing]
           - title: Setup
-            topics: [biobuzz-field, autopark-facade]
+            topics: [biobuzz-field, autopark-facade, logging]
           - title: Support
             topics: [troubleshooting, changelog]
   - title: Guides
