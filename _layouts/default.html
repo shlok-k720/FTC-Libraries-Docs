@@ -55,7 +55,10 @@
         <aside class="right-rail">{% include toc.html %}</aside>
       {% endif %}
     </div>
-    <footer class="site-footer">Made with <span class="footer-heart" role="img" aria-label="love">♥</span> by <a href="https://github.com/shlok-k720">shlok-k720</a></footer>
+    <footer class="site-footer">
+      {% include quick-links.html %}
+      <p class="footer-credit">Made with <span class="footer-heart" role="img" aria-label="love">♥</span> by <a href="https://github.com/shlok-k720">shlok-k720</a></p>
+    </footer>
     <script src="{{ '/assets/js/docs.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
   </body>
 </html>

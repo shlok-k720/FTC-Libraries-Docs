@@ -71,3 +71,5 @@ groups:
         url: /docs/create-a-library/
       - title: Writing documentation
         url: /docs/authoring/
+      - title: Quick Links
+        url: /docs/quick-links/

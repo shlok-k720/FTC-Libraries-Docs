@@ -1,0 +1,84 @@
+groups:
+  - title: Our libraries
+    links:
+      - title: FTCUtils docs
+        url: /docs/ftcutils/
+        internal: true
+      - title: FTCUtils repository
+        url: https://github.com/shlok-k720/FTCUtils
+      - title: BehaviorArchitectures docs
+        url: /docs/behavior-architectures/
+        internal: true
+      - title: BehaviorArchitectures repository
+        url: https://github.com/shlok-k720/BehaviorArchitectures
+      - title: FtcAutoPark docs
+        url: /docs/ftc-auto-park/
+        internal: true
+      - title: FtcAutoPark repository
+        url: https://github.com/shlok-k720/FtcAutoPark
+      - title: BehaviorArchQuickstart
+        url: https://github.com/shlok-k720/BehaviorArchQuickstart
+      - title: AutoTune (fork)
+        url: https://github.com/shlok-k720/AutoTune
+  - title: Websites
+    links:
+      - title: FTC Libraries Docs (this site)
+        url: https://shlok-k720.github.io/FTC-Libraries-Docs/
+      - title: Docs repository
+        url: https://github.com/shlok-k720/FTC-Libraries-Docs
+      - title: shlok-k720 on GitHub
+        url: https://github.com/shlok-k720
+      - title: JitPack
+        url: https://jitpack.io
+      - title: Dairy Foundation docs
+        url: https://docs.dairy.foundation/
+  - title: FTC references
+    links:
+      - title: FTC documentation (FIRST)
+        url: https://ftc-docs.firstinspires.org/
+      - title: FTC SDK (FtcRobotController)
+        url: https://github.com/FIRST-Tech-Challenge/FtcRobotController
+      - title: FTC Dashboard
+        url: https://github.com/acmerobotics/ftc-dashboard
+      - title: Pedro Pathing
+        url: https://pedropathing.com/
+      - title: Pedro Pathing repository
+        url: https://github.com/Pedro-Pathing/PedroPathing
+      - title: Ivy (Pedro commands)
+        url: https://pedropathing.com/docs/ivy
+      - title: Road Runner
+        url: https://rr.brott.dev/
+      - title: Road Runner repository
+        url: https://github.com/acmerobotics/road-runner
+      - title: PsiKit
+        url: https://github.com/PsiLynx/PsiKit
+      - title: SolversScope
+        url: https://github.com/FTC-23511/SolversScope
+      - title: Sloth
+        url: https://github.com/Dairy-Foundation/Sloth
+  - title: Other libraries
+    links:
+      - title: WPILib documentation
+        url: https://docs.wpilib.org/
+      - title: WPILib repository
+        url: https://github.com/wpilibsuite/allwpilib
+      - title: SolversLib documentation
+        url: https://docs.seattlesolvers.com/
+      - title: SolversLib repository
+        url: https://github.com/FTC-23511/SolversLib
+      - title: FTCLib documentation
+        url: https://docs.ftclib.org/
+      - title: FTCLib repository
+        url: https://github.com/FTCLib/FTCLib
+      - title: NextFTC
+        url: https://nextftc.dev/
+      - title: NextFTC repository
+        url: https://github.com/rowan-mcalpin/NextFTC
+      - title: Mercurial documentation
+        url: https://docs.dairy.foundation/Mercurial
+      - title: Mercurial repository
+        url: https://github.com/Dairy-Foundation/Mercurial
+      - title: Marrow documentation
+        url: https://marrow.skeletonarmyftc.com/
+      - title: Marrow repository
+        url: https://github.com/Skeleton-Army/Marrow

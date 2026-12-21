@@ -1,0 +1,15 @@
+<section class="quick-links" aria-labelledby="quick-links-heading">
+  <h2 id="quick-links-heading">Quick Links</h2>
+  <div class="quick-links-grid">
+    {% for group in site.data.quick_links.groups %}
+      <nav class="quick-links-group" aria-label="{{ group.title | escape }}">
+        <h3>{{ group.title | escape }}</h3>
+        <ul>
+          {% for link in group.links %}
+            <li>{% if link.internal %}<a href="{{ link.url | relative_url }}">{{ link.title | escape }}</a>{% else %}<a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.title | escape }} ↗</a>{% endif %}</li>
+          {% endfor %}
+        </ul>
+      </nav>
+    {% endfor %}
+  </div>
+</section>
