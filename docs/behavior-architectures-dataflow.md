@@ -59,7 +59,7 @@ if (ready.asBoolean) {
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
-A node only computes when you read it, and only once per tick. If you use the manager, it ticks dataflow for you.
+A node only computes when you read it, and only once per tick. If you use `ArchitecturalOpMode`, it ticks dataflow for you. (The shared runtime is `DataflowRuntime.getInstance()`; construct a `DataflowRuntimeImpl` only for isolation, like tests.)
 
 ## Step 3: Reset between OpModes
 
@@ -73,6 +73,6 @@ Dataflow.reset()
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
-The manager does this for you in `invalidateAll()` and `resetAll()`.
+The OpMode does this for you in `invalidateAll()` and `resetAll()` — and note the blackboard is cleared on reset too, so values do not persist across OpModes.
 
 Next: [Actors]({{ '/docs/behavior-architectures/actors/' | relative_url }}).

@@ -62,7 +62,7 @@ For Gradle snippets, the Java tab shows Groovy and the Kotlin tab shows Kotlin D
 ```
 {% endraw %}
 
-Both versions must do exactly the same thing. In Java, the scheduler is `IScheduler.getInstance()`; in Kotlin it is `IScheduler.instance`.
+Both versions must do exactly the same thing. In Java, the scheduler is `Scheduler.getInstance()`; in Kotlin it is `Scheduler.instance`.
 
 Use plain fenced Markdown only for output and other non-code text. Jekyll's Rouge highlighter renders code at build time, without a third-party CDN. Use `toml` for `libs.versions.toml` and `properties` for `gradle.properties`.
 

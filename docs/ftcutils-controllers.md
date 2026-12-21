@@ -45,6 +45,63 @@ Then give `power` to your motor.
 
 The order matters. Target first, measurement second. Do not work out the difference yourself and pass that in — the controller does the subtraction for you.
 
+
+## Pedro Pathing style: error, and error with velocity
+
+If you are copying controller code from Pedro Pathing, `Controller`
+also speaks Pedro's way of asking. There are three forms; the
+argument order is the whole point, so read it carefully:
+
+- `evaluate(target, measurement)` — the normal form above. The
+  controller works out the error (`target - measurement`) itself.
+- `evaluate(error)` — one number: you already worked out the error.
+  Feedforward can only add `kS * sign(error)` here, because there is
+  no target for a `kV` term to scale.
+- `evaluateWithVelocity(target, error, velocity)` — Pedro's order.
+  The second number is the **error**, not the measurement, and the
+  third is the measured velocity. The derivative term uses
+  `-kD * velocity`. It has its own name because the three-number
+  `evaluate(target, measurement, dtSeconds)` already means
+  something else here.
+
+{% capture java_code %}
+// target 1400, error 100, measured velocity 0:
+double power = controller.evaluateWithVelocity(1400.0, 100.0, 0.0);
+// Error only (no target, so no kV term):
+double power2 = controller.evaluate(100.0);
+{% endcapture %}
+{% capture kotlin_code %}
+// target 1400, error 100, measured velocity 0:
+val power = controller.evaluateWithVelocity(1400.0, 100.0, 0.0)
+// Error only (no target, so no kV term):
+val power2 = controller.evaluate(100.0)
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
+
+For a shooter-style speed loop, `Controller.pvs(kP, kV, kS)` builds
+the Pedro combination directly and returns a `VelocityController`
+(the same kind a `MotorEx` uses — see
+[Motors, servos, and drive]({{ '/docs/ftcutils/motors-and-drive/' | relative_url }})):
+output is `kP * error + kV * target + kS * sign(target)`.
+
+{% capture java_code %}
+import com.rmsftc.utils.control.Controller;
+import com.rmsftc.utils.control.VelocityController;
+
+VelocityController shooter = Controller.pvs(0.001, 1.0 / 2800.0, 0.05);
+double power = shooter.evaluateWithVelocity(1400.0, 100.0, 0.0); // 0.65
+{% endcapture %}
+{% capture kotlin_code %}
+import com.rmsftc.utils.control.Controller
+
+val shooter = Controller.pvs(0.001, 1.0 / 2800.0, 0.05)
+val power = shooter.evaluateWithVelocity(1400.0, 100.0, 0.0) // 0.65
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
+
+Composed controllers (added, multiplied, piecewise) forward all
+three forms to their parts, so mixing forms does not lose terms.
+
 ## Simpler controllers
 
 PID is not always needed. If your motor just needs a gentle push toward the target, use a proportional controller. It multiplies the difference by one number:
@@ -87,7 +144,7 @@ val controller = pid.controller()
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
-Now changing `pid.p`, `pid.i`, `pid.d`, or `pid.f` changes how the controller behaves right away. Gains you do not set start at 0.
+Now changing `pid.p`, `pid.i`, `pid.d`, or `pid.f` changes how the controller behaves right away. Gains you do not set start at 0. (This plain `PidConfig`/`Controller.pidf(...)` still has an `f` term. The typed `VelocityController` and `PositionController` used by motors and servos do not — there, constant power is `kS`, plus gravity `kG` on the position controller only.)
 
 ## Keep the output in range
 

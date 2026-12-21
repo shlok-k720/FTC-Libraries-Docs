@@ -76,7 +76,7 @@ val shoot = GoapAction.named("shoot")
 The agent needs to sense the real world every loop, and a goal to reach:
 
 {% capture java_code %}
-GoapAgent agent = new GoapAgent(
+GoapAgent agent = new GoapAgentImpl(
         () -> WorldState.empty()
                 .with(HAS_BALL, intake.hasBall())
                 .with(AT_SPEED, shooter.atSpeed())
@@ -84,10 +84,10 @@ GoapAgent agent = new GoapAgent(
         WorldState.empty().with(SCORED, 1),
         Arrays.asList(collect, spinUp, shoot));
 
-manager.agent(agent);
+agent(agent);
 {% endcapture %}
 {% capture kotlin_code %}
-val agent = GoapAgent(
+val agent = GoapAgentImpl(
     {
         WorldState.empty()
             .with(HAS_BALL, intake.hasBall())
@@ -97,11 +97,11 @@ val agent = GoapAgent(
     WorldState.empty().with(SCORED, 1),
     listOf(collect, spinUp, shoot))
 
-manager.agent(agent)
+agent(agent)
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
-The manager ticks the agent every loop. The planner finds collect, then spin up, then shoot on its own. If the shot misses and `SCORED` stays 0, it plans again instead of following a dead script.
+Register it with `agent(agent)` in `build()` and the `ArchitecturalOpMode` ticks it every loop. (`GoapAgent` is the interface — the type you declare; `GoapAgentImpl` is the class you construct. If you pass your own planner, its type is `Planner`.) The planner finds collect, then spin up, then shoot on its own. If the shot misses and `SCORED` stays 0, it plans again instead of following a dead script.
 
 You can also give the agent several goals with priorities — for example, scoring normally, but parking becomes the goal when time is almost out:
 

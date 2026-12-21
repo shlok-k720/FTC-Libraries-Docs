@@ -9,7 +9,7 @@ description: Run a command when a button is pressed, held, or released.
 
 A trigger watches a condition, like a gamepad button, and runs a command when the condition changes. For example: press A to fire the shooter, hold B to run the intake.
 
-The scheduler checks every trigger once per loop. That means the scheduler must be running — either you call `execute()` once per loop, or the manager does it for you. A trigger with no scheduler running never fires, and nothing tells you why.
+The scheduler checks every trigger once per loop. That means the scheduler must be running — either you call `execute()` once per loop, or an `ArchitecturalOpMode` does it for you. A trigger with no scheduler running never fires, and nothing tells you why.
 
 ## Step 1: Make a trigger from a button
 
@@ -18,27 +18,27 @@ Add this where you set up your OpMode:
 {% capture java_code %}
 import com.rmsftc.cmd1.trigger.Trigger;
 
-new Trigger(() -> gamepad1.a, manager.scheduler())
+new Trigger(() -> gamepad1.a, scheduler())
 {% endcapture %}
 {% capture kotlin_code %}
 import com.rmsftc.cmd1.trigger.Trigger
 
-Trigger({ gamepad1.a }, manager.scheduler())
+Trigger({ gamepad1.a }, scheduler())
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
-The first part is the condition to watch. The second part is the scheduler that will run the command. If you use the manager from [Run everything together]({{ '/docs/behavior-architectures/architecture-manager/' | relative_url }}), pass `manager.scheduler()` as shown. If you run the scheduler yourself, pass that scheduler instead.
+The first part is the condition to watch. The second part is the scheduler that will run the command. If you use `ArchitecturalOpMode` from [Run everything together]({{ '/docs/behavior-architectures/architecture-manager/' | relative_url }}), pass `scheduler()` as shown — it returns the shared scheduler as `SchedulerImpl`, so impl-only methods need no cast. If you run the scheduler yourself, pass that scheduler instead.
 
 ## Step 2: Say what happens
 
 Add one of these to the end:
 
 {% capture java_code %}
-new Trigger(() -> gamepad1.a, manager.scheduler())
+new Trigger(() -> gamepad1.a, scheduler())
         .onTrue(Commands.runOnce(() -> shooter.fire(), "shooter"));
 {% endcapture %}
 {% capture kotlin_code %}
-Trigger({ gamepad1.a }, manager.scheduler())
+Trigger({ gamepad1.a }, scheduler())
     .onTrue(Commands.runOnce({ shooter.fire() }, "shooter"))
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
@@ -57,15 +57,15 @@ The other choices:
 You can combine conditions. For example, only fire when A is pressed and the shooter is ready:
 
 {% capture java_code %}
-Trigger aButton = new Trigger(() -> gamepad1.a, manager.scheduler());
-Trigger ready = new Trigger(() -> shooter.atSpeed(), manager.scheduler());
+Trigger aButton = new Trigger(() -> gamepad1.a, scheduler());
+Trigger ready = new Trigger(() -> shooter.atSpeed(), scheduler());
 
 aButton.and(ready)
         .onTrue(Commands.runOnce(() -> shooter.fire(), "shooter"));
 {% endcapture %}
 {% capture kotlin_code %}
-val aButton = Trigger({ gamepad1.a }, manager.scheduler())
-val ready = Trigger({ shooter.atSpeed() }, manager.scheduler())
+val aButton = Trigger({ gamepad1.a }, scheduler())
+val ready = Trigger({ shooter.atSpeed() }, scheduler())
 
 aButton.and(ready)
     .onTrue(Commands.runOnce({ shooter.fire() }, "shooter"))
@@ -79,12 +79,12 @@ aButton.and(ready)
 Real buttons can flicker for a few milliseconds when pressed. If one press sometimes counts twice, add a short wait for the button to settle:
 
 {% capture java_code %}
-new Trigger(() -> gamepad1.a, manager.scheduler())
+new Trigger(() -> gamepad1.a, scheduler())
         .debounce(50, DebounceType.BOTH)
         .onTrue(Commands.runOnce(() -> shooter.fire(), "shooter"));
 {% endcapture %}
 {% capture kotlin_code %}
-Trigger({ gamepad1.a }, manager.scheduler())
+Trigger({ gamepad1.a }, scheduler())
     .debounce(50L, DebounceType.BOTH)
     .onTrue(Commands.runOnce({ shooter.fire() }, "shooter"))
 {% endcapture %}
@@ -94,7 +94,7 @@ Trigger({ gamepad1.a }, manager.scheduler())
 
 ## Common mistake
 
-A trigger that never fires is almost always watching the wrong scheduler, or a scheduler nobody runs. If you use the manager, pass `manager.scheduler()` when you make the trigger, and make sure `tickAll()` is called once per loop.
+A trigger that never fires is almost always watching the wrong scheduler, or a scheduler nobody runs. If you use `ArchitecturalOpMode`, pass `scheduler()` when you make the trigger; the OpMode ticks it once per loop for you — do not also tick it yourself (a second tick throws).
 
 ## The short way: gamepad triggers
 

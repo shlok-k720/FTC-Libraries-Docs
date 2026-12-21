@@ -36,17 +36,17 @@ val atSpeed = speed.map { it >= 2800 }
 atSpeed.subscribe(ready -> {
     if (ready) telemetry.addData("Shooter", "ready");
 });
-manager.scheduleStream(atSpeed.requiring(shooterSubsystem));
+scheduleStream(atSpeed.requiring(shooterSubsystem));
 {% endcapture %}
 {% capture kotlin_code %}
 atSpeed.subscribe { ready ->
     if (ready) telemetry.addData("Shooter", "ready")
 }
-manager.scheduleStream(atSpeed.requiring(shooterSubsystem))
+scheduleStream(atSpeed.requiring(shooterSubsystem))
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
-`requiring` says this stream owns the shooter while it runs. If another action needs the shooter, this one is stopped first.
+`scheduleStream(...)` here is the `ArchitecturalOpMode` delegate, called in `build()` (see [Run everything together]({{ '/docs/behavior-architectures/architecture-manager/' | relative_url }})). `requiring` says this stream owns the shooter while it runs. If another action needs the shooter, this one is stopped first.
 
 ## Step 3: Build actions from streams
 
@@ -79,6 +79,6 @@ val shootWhenReady = Streams
 
 This waits for the shooter, feeds one ball, and gives up after 3 seconds no matter what.
 
-Like cmd2 commands, streams only move when something ticks them once per loop: the manager's `tickAll()`, or `Streams.tick()` if you run without the manager. Reset between OpModes so state does not leak from one run into the next.
+Like cmd2 commands, streams only move when something ticks them once per loop: an `ArchitecturalOpMode`'s loop (it calls `tickAll()` for you), or `Streams.tick()` if you run streams yourself. Reset between OpModes so state does not leak from one run into the next.
 
 Next: [Making a command in cmd2]({{ '/docs/behavior-architectures/cmd2-commands/' | relative_url }}).

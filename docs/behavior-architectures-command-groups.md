@@ -119,17 +119,17 @@ The first command is the deadline. Here the intake runs for 1.5 seconds, then bo
 
 ## Run the group
 
-Schedule the group like any other command, and keep calling `execute()` once per loop (or let the manager do it):
+Schedule the group like any other command, and keep calling `execute()` once per loop (or let `ArchitecturalOpMode` do it):
 
 {% capture java_code %}
-import com.rmsftc.cmd1.scheduler.IScheduler;
+import com.rmsftc.cmd1.scheduler.Scheduler;
 
-IScheduler.getInstance().schedule(routine);
+Scheduler.getInstance().schedule(routine);
 {% endcapture %}
 {% capture kotlin_code %}
-import com.rmsftc.cmd1.scheduler.IScheduler
+import com.rmsftc.cmd1.scheduler.Scheduler
 
-IScheduler.instance.schedule(routine)
+Scheduler.instance.schedule(routine)
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 

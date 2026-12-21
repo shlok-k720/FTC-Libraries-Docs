@@ -42,15 +42,15 @@ Other ready-made commands you will use often:
 Give the command to the scheduler:
 
 {% capture java_code %}
-import com.rmsftc.cmd1.scheduler.IScheduler;
+import com.rmsftc.cmd1.scheduler.Scheduler;
 
-IScheduler.getInstance().schedule(
+Scheduler.getInstance().schedule(
         Commands.runOnce(() -> intake.close(), "intake"));
 {% endcapture %}
 {% capture kotlin_code %}
-import com.rmsftc.cmd1.scheduler.IScheduler
+import com.rmsftc.cmd1.scheduler.Scheduler
 
-IScheduler.instance.schedule(
+Scheduler.instance.schedule(
     Commands.runOnce({ intake.close() }, "intake")
 )
 {% endcapture %}
@@ -59,16 +59,18 @@ IScheduler.instance.schedule(
 Then call this once per loop, for as long as your OpMode runs:
 
 {% capture java_code %}
-IScheduler.getInstance().execute();
+Scheduler.getInstance().execute();
 {% endcapture %}
 {% capture kotlin_code %}
-IScheduler.instance.execute()
+Scheduler.instance.execute()
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
 This is the step people forget. Nothing runs your commands for you. If you schedule a command but never call `execute()`, the command never runs and nothing tells you why.
 
-If you use the manager from [Run everything together]({{ '/docs/behavior-architectures/architecture-manager/' | relative_url }}), schedule through the manager instead, and its `tickAll()` call runs the scheduler for you. Do not do both, or every command runs twice per loop.
+If you use `ArchitecturalOpMode` from [Run everything together]({{ '/docs/behavior-architectures/architecture-manager/' | relative_url }}), schedule with its `schedule(...)` delegate instead; it ticks the scheduler for you. Do not do both — a second tick now throws `IllegalStateException` instead of running everything twice.
+
+`Command` is the interface (the type commands are declared as); `CommandBase` is the class you extend to write your own, as below. The shared scheduler is `Scheduler.getInstance()` in Java and `Scheduler.instance` in Kotlin; construct a `SchedulerImpl` directly only for isolation, like tests.
 
 ## Step 3: Name the mechanism each command uses
 
@@ -98,7 +100,7 @@ When the ready-made commands are not enough, write your own. A command has four 
 - `end(...)` runs once when the command finishes or is stopped. Put cleanup here, like stopping a motor, so it runs either way.
 
 {% capture java_code %}
-class DriveToTarget extends Command {
+class DriveToTarget extends CommandBase {
     DriveToTarget() {
         addRequirements("drivetrain");
     }
@@ -114,7 +116,7 @@ class DriveToTarget extends Command {
 }
 {% endcapture %}
 {% capture kotlin_code %}
-class DriveToTarget : Command() {
+class DriveToTarget : CommandBase() {
     init {
         addRequirements("drivetrain")
     }
@@ -138,14 +140,14 @@ Do not start a motor before you schedule the command, for example in the constru
 ## Stop a command
 
 {% capture java_code %}
-IScheduler.getInstance().cancel(command);
+Scheduler.getInstance().cancel(command);
 {% endcapture %}
 {% capture kotlin_code %}
-IScheduler.instance.cancel(command)
+Scheduler.instance.cancel(command)
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
-The command's `end(...)` runs, so its cleanup happens. To stop everything at once, call `cancelAll()` on the scheduler (`IScheduler.getInstance().cancelAll()` in Java, `IScheduler.instance.cancelAll()` in Kotlin).
+The command's `end(...)` runs, so its cleanup happens. To stop everything at once, call `cancelAll()` on the scheduler (`Scheduler.getInstance().cancelAll()` in Java, `Scheduler.instance.cancelAll()` in Kotlin).
 
 ## Common mistake
 

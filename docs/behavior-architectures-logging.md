@@ -17,17 +17,17 @@ page.)
 
 ## Turn it on
 
-The smallest example is one line in setup:
+The smallest example is one line in `build()`, in an `ArchitecturalOpMode` (the delegate methods are explained in [Run everything together]({{ '/docs/behavior-architectures/architecture-manager/' | relative_url }})):
 
 {% capture java_code %}
 // Quiet: warnings and errors from every module, plus your own
 // untagged messages. No library chatter.
-manager.enableLogging(telemetry);
+enableLogging(telemetry);
 {% endcapture %}
 {% capture kotlin_code %}
 // Quiet: warnings and errors from every module, plus your own
 // untagged messages. No library chatter.
-manager.enableLogging(telemetry)
+enableLogging(telemetry)
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
@@ -46,12 +46,12 @@ behavior trees? Turn trees on and leave the rest quiet:
 {% capture java_code %}
 import com.rmsftc.ftc.BAType;
 
-manager.enableLogging(telemetry, BAType.TREES);
+enableLogging(telemetry, BAType.TREES);
 {% endcapture %}
 {% capture kotlin_code %}
 import com.rmsftc.ftc.BAType
 
-manager.enableLogging(telemetry, BAType.TREES)
+enableLogging(telemetry, BAType.TREES)
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
@@ -67,9 +67,9 @@ The types, one per part of the library:
 | `BAType.ACTORS` | Actors |
 | `BAType.GOAP` | GOAP |
 | `BAType.DSL` | Auto scripts (DSL) |
-| `BAType.FTC` | The FTC glue (manager, OpModes) |
+| `BAType.FTC` | The FTC glue (OpModes) |
 
-`manager.wireLogging()` is the loud version: it connects every
+`wireLogging()` (also a delegate, called in `build()`) is the loud version: it connects every
 module with all types on, and adds no telemetry sink of its own.
 Use it while debugging, not in a match.
 

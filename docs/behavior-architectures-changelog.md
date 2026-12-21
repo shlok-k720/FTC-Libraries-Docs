@@ -7,9 +7,60 @@ title: Changelog
 description: What changed in each version.
 ---
 
-The latest release is **v1.2.1**, from December 19, 2026. That is the version these pages describe, and the version you should install.
+The latest release is **v1.3.0**, from December 21, 2026. That is the version these pages describe, and the version you should install.
 
-For the full list, see the [changelog in the repository](https://github.com/shlok-k720/BehaviorArchitectures/blob/v1.2.1/CHANGELOG.md) and the [release notes](https://github.com/shlok-k720/BehaviorArchitectures/releases).
+For the full list, see the [changelog in the repository](https://github.com/shlok-k720/BehaviorArchitectures/blob/v1.3.0/CHANGELOG.md) and the [release notes](https://github.com/shlok-k720/BehaviorArchitectures/releases).
+
+## v1.3.0 — December 21, 2026
+
+Uses FTCUtils `v0.3.0`.
+
+- **Breaking — interfaces drop the `I` prefix.** The interface
+  takes the plain name; the old concrete class gains `Impl` (or
+  `Base` for the abstract command class). Declared types with the
+  old concrete names now mean the interface; constructions and
+  impl-only methods need the new name, and subclasses extend
+  `CommandBase`:
+
+  | Before | Interface now | Class you construct / extend |
+  | --- | --- | --- |
+  | `ICommand` / `Command` | `Command` | `CommandBase` (extend this) |
+  | `IScheduler` / `Scheduler` | `Scheduler` | `SchedulerImpl` |
+  | `IActorSystem` / `ActorSystem` | `ActorSystem` | `ActorSystemImpl` |
+  | `IMailbox` | `Mailbox` | (your mailbox class) |
+  | `IDataflowRuntime` / `DataflowRuntime` | `DataflowRuntime` | `DataflowRuntimeImpl` |
+  | `IGoapAgent` / `GoapAgent` | `GoapAgent` | `GoapAgentImpl` |
+  | `IPlanner` | `Planner` | (for example `AStarPlanner`) |
+
+- **Shared instances:** use `Scheduler.getInstance()` (Java) /
+  `Scheduler.instance` (Kotlin) for cmd1, plus new
+  `ActorSystem.getInstance()` and `DataflowRuntime.getInstance()`.
+  Construct an `*Impl` directly only for isolation, like tests.
+- **Deprecated — `ArchitectureManager`:** build directly on
+  `ArchitecturalOpMode` with its delegate methods (`tree`,
+  `stateMachine`, `commands`, `schedule`, `enableLogging`,
+  `tickAll`, ...) in `build()`. The deprecated manager (including
+  `build(ArchitectureManager)` and the `manager` field) is now a
+  stateless view of the same internal runtime, so old and new entry
+  points cannot diverge. It also uses the shared
+  `Scheduler.getInstance()` by default instead of making its own.
+  See [Run everything together]({{ '/docs/behavior-architectures/architecture-manager/' | relative_url }}).
+- **Blackboard cleared on reset:** `invalidateAll()`,
+  `resetAll()`, and `resetAndInitialize()` clear blackboard values
+  and callbacks, and `ArchitecturalOpMode` resets before `onInit()`
+  on every run. Board values do not persist across OpModes — copy
+  out anything you need later before stop.
+- **Double-ticking throws:** only one OpMode/manager may tick the
+  shared runtimes at a time. A second `tickAll()` /
+  `executeScheduler()` before the first is invalidated/reset — or a
+  nested one from inside a tree action, case, or command — throws
+  `IllegalStateException` instead of running everything twice.
+  `SchedulerImpl.reset()` also drops event listeners now.
+- **`scheduler()` returns `SchedulerImpl`** (on both
+  `ArchitecturalOpMode` and the deprecated manager), so impl-only
+  methods (`blackboard()`, `runningCommands()`, `clock()`) need no
+  cast. Source-compatible where the result was used as `Scheduler`;
+  recompile against `v1.3.0`.
 
 ## v1.2.1 — December 19, 2026
 

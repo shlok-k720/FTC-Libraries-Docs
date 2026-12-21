@@ -11,8 +11,10 @@ A script is an auto written top to bottom, like a list of instructions: do this,
 
 ## Step 1: Write the script
 
+In an `ArchitecturalOpMode`, write and schedule it in `build()`:
+
 {% capture java_code %}
-manager.scheduleStream(AutoScript.script(script -> script
+scheduleStream(AutoScript.script(script -> script
         .timeout(2000, block -> block.parallel(inner -> inner
                 .step(Streams.run(() -> robot.drive(0.5, 0, 0)))
                 .step(Streams.startEnd(
@@ -29,7 +31,7 @@ import com.rmsftc.cmd2.dsl.parallelBlock
 import com.rmsftc.cmd2.dsl.timeoutBlock
 import com.rmsftc.cmd2.frp.Streams
 
-manager.scheduleStream(autoScript {
+scheduleStream(autoScript {
     timeoutBlock(2000L) {
         parallelBlock {
             step(Streams.run({ robot.drive(0.5, 0.0, 0.0) }))

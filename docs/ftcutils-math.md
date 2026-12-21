@@ -108,7 +108,18 @@ val inInches = distance.convertTo(DistanceUnit.INCH).getValue() // about 59.06
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
-There are also `AngleUnit` (degrees and radians) and `TimeUnit` (seconds, milliseconds, and smaller). You cannot accidentally add a distance to a time — Android Studio will refuse to build it.
+There are also `AngleUnit` (degrees, radians, and — new in
+`v0.3.0` — `REVOLUTION`, one full turn), `TimeUnit` (minutes,
+seconds, milliseconds, and smaller), and the actuator units
+`PositionUnit` / `VelocityUnit`. You cannot accidentally add a
+distance to a time — Android Studio will refuse to build it.
+
+Units can also be divided and multiplied to make compound units
+(angle divided by time is a speed): `unit.divide(other)` /
+`unit.multiply(other)` in Java, `/` and `*` in Kotlin, and
+`value.dividedBy(other)` / `value.times(other)` for values. The
+full story, with motor and servo examples, is on
+[Motors, servos, and drive]({{ '/docs/ftcutils/motors-and-drive/' | relative_url }}).
 
 ## Positions and directions
 

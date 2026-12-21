@@ -11,10 +11,10 @@ description: Fake hardware for unit tests, so you can test robot code on your co
 Add it with `testImplementation`, never `implementation` or `api`:
 
 {% capture java_code %}
-testImplementation 'com.github.shlok-k720.FTCUtils:test-utils:v0.2.1'
+testImplementation 'com.github.shlok-k720.FTCUtils:test-utils:v0.3.0'
 {% endcapture %}
 {% capture kotlin_code %}
-testImplementation("com.github.shlok-k720.FTCUtils:test-utils:v0.2.1")
+testImplementation("com.github.shlok-k720.FTCUtils:test-utils:v0.3.0")
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code java_label="Groovy" kotlin_label="Kotlin DSL" java_language="groovy" kotlin_language="kotlin" %}
 

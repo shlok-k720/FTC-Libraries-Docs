@@ -23,7 +23,7 @@ Do not answer `SUCCESS` just because work started. If a motor is still moving to
 
 ## Build a small tree
 
-The easiest way is through the manager, which also runs the tree for you every loop. See [Run everything together]({{ '/docs/behavior-architectures/architecture-manager/' | relative_url }}) for setting up the manager.
+The easiest way is through `ArchitecturalOpMode`, which also runs the tree for you every loop. See [Run everything together]({{ '/docs/behavior-architectures/architecture-manager/' | relative_url }}).
 
 Here is a small tree:
 
@@ -81,7 +81,7 @@ Read it top to bottom:
 
 The blackboard in this example is a shared place to store values. One part of your code stores a value with a name, like `"target"`, and another part reads it later.
 
-If the manager runs your tree, do not also call `tree.tick()` yourself. The tree would run twice per loop.
+If the OpMode runs your tree, do not also call `tree.tick()` yourself. The tree would run twice per loop.
 
 ## The common node types
 
@@ -116,4 +116,4 @@ It prints every node's name and its latest answer, one per line. Look for the no
 
 A tree that never finishes usually has an action that always answers `RUNNING` — for example, waiting for a target the robot never reaches. Print the tree, find that action, and check its condition. Give it a time limit or a way to fail if the goal cannot be reached.
 
-Next, run state machines, commands, and trees together with one manager: [Run everything together]({{ '/docs/behavior-architectures/architecture-manager/' | relative_url }}).
+Next, run state machines, commands, and trees together in one OpMode: [Run everything together]({{ '/docs/behavior-architectures/architecture-manager/' | relative_url }}).

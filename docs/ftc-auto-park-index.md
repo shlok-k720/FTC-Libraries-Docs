@@ -20,7 +20,7 @@ It is made for the BIOBUZZ field. The field, the hive bases, and the flowers are
 
 ## Where to start
 
-1. [Install the library]({{ '/docs/ftc-auto-park/installation/' | relative_url }}) — add version `v0.2.0` (released December 18, 2026) to your project.
+1. [Install the library]({{ '/docs/ftc-auto-park/installation/' | relative_url }}) — add version `v0.3.0` (released December 21, 2026) to your project.
 2. [Plan your first route]({{ '/docs/ftc-auto-park/quick-start/' | relative_url }}) — one small example: park the robot.
 
 After that, read about the job you need: [parking]({{ '/docs/ftc-auto-park/parking-algorithms/' | relative_url }}), [leaving]({{ '/docs/ftc-auto-park/leaving/' | relative_url }}), or [driving through targets]({{ '/docs/ftc-auto-park/target-routing/' | relative_url }}).

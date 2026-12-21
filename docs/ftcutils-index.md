@@ -14,7 +14,7 @@ Here is what is in the box:
 - **Math** — keep a number in a range, find the shortest turn to a heading, average sensor readings, convert inches to meters.
 - **Filters** — smooth a jumpy sensor reading so it stops bouncing around.
 - **Controllers** — work out how much power to give a motor to reach a target speed or position. A controller that does this is often called a PID controller.
-- **Motors and drive** — run one motor, or all four mecanum wheels, with a limit on how fast the power can change.
+- **Motors, servos, and drive** — run a motor or servo by power, speed, or position, or all four mecanum or swerve wheels together, with a limit on how fast the power can change.
 - **Shared values** — store a value in one place so different parts of your code can read it.
 - **Tunable values** — numbers, like PID gains, that you can change while the code is running.
 - **Menus** — ask the driver questions before autonomous starts, like "Red or Blue?"
@@ -24,7 +24,7 @@ Here is what is in the box:
 
 ## Where to start
 
-1. [Install FTCUtils]({{ '/docs/ftcutils/installation/' | relative_url }}) — add version `v0.2.1` to your project.
+1. [Install FTCUtils]({{ '/docs/ftcutils/installation/' | relative_url }}) — add version `v0.3.0` to your project.
 2. [Quick start]({{ '/docs/ftcutils/quick-start/' | relative_url }}) — run one small example to check it works.
 
 After that, open the page for the helper you need from the sidebar. Each page explains one helper, step by step.

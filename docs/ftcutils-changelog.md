@@ -7,9 +7,83 @@ title: Changelog
 description: What changed in each version of FTCUtils.
 ---
 
-This page lists what changed in each version. The current version is `v0.2.1`. Full notes for every version are on the [releases page](https://github.com/shlok-k720/FTCUtils/releases).
+This page lists what changed in each version. The current version is `v0.3.0`. Full notes for every version are on the [releases page](https://github.com/shlok-k720/FTCUtils/releases).
 
-## v0.2.1 — 2026-12-19 (current)
+## v0.3.0 — 2026-12-21 (current)
+
+Motors and servos grow up: one interface for both, speed and
+position control, typed units, and swerve. Several changes break
+old code — see the **Breaking** items. Full detail is on
+[Motors, servos, and drive]({{ '/docs/ftcutils/motors-and-drive/' | relative_url }}).
+
+- **`Actuator` + `ServoEx`:** `MotorEx` and the new `ServoEx`
+  implement one `Actuator` interface (`setPower` / `setVelocity` /
+  `setPosition` / `update` / `stop`). `ServoEx` wraps a standard
+  servo (position 0..1 or degrees, range) or a continuous servo
+  (power; closed-loop position and velocity with a position
+  sensor), with modes `ServoMode.STANDARD` / `CONTINUOUS` /
+  `POSITION` / `VELOCITY` plus custom modes. Kotlin: `toServoEx()`.
+  A standard servo's `stop()`/`stopNow()` hold its current
+  position — they never snap to zero — and `setPower` /
+  `setVelocity` on a standard servo throw.
+- **Position control:** `MotorMode.POSITION` and a
+  `PositionController` (PID + `kS` + gravity `kG`:
+  `GravityMode.CONSTANT` for an elevator, `COSINE` —
+  `kG * cos(angle)` — for an arm, set with `setGravityConstant` /
+  `setGravityArm` on the controller). `setPosition(ticks)`,
+  `setPositionRevolutions(...)`, `setPositionLimits(...)`,
+  `atTarget(tolerance)` on motors and servos. `getPosition()` now
+  returns `double` ticks (`getCurrentPosition()` stays `int`);
+  `resetEncoder()` added. Targets are clamped to the limits, and
+  `atTarget` measures against the clamped target.
+- **Breaking — `VelocityConfig` is split and removed:**
+  `MotorConfig` holds the motor facts (`ticksPerRev`,
+  `maxVelocity`; shareable between motors) and `VelocityController`
+  is the speed loop (PID + `kS`/`kV`/`kA`; one per motor, `copy()`
+  for the same gains). `MotorEx` constructors take either or both;
+  `getVelocityConfig()` / `setVelocityConfig(...)` become
+  `getMotorConfig()` / `setMotorConfig(...)` plus
+  `getVelocityController()`. Each actuator owns its typed
+  controllers — configure `getPositionController()` /
+  `getVelocityController()` directly; handing a claimed controller
+  to a second actuator throws.
+- **Breaking — no `f`, no gravity on velocity:**
+  `PositionController.f` / `VelocityController.f` and their
+  `pidf()` are removed (use `pid()`). Constant power is `kS`, or
+  gravity `kG` on `PositionController` only — `VelocityController`
+  has no `kG`. (Plain `Controller.pidf(...)` / `PidConfig.f` still
+  exist.)
+- **`Direction`:** `FORWARD` / `REVERSE` with `sign()` /
+  `opposite()`, used by `setDirection(...)` on motors, servos, and
+  mecanum wheels, replacing `setReversed(...)` (**breaking**).
+- **Typed units:** `PositionUnit` / `VelocityUnit` values
+  (`NumericalValue`) convert into each actuator's own units —
+  `setPosition(PositionUnit.REVOLUTION.of(2.0))`,
+  `setVelocity(VelocityUnit.RPM.of(150.0))`, typed limits and
+  `atTarget`. Conversions that do not make sense throw (RPM into a
+  sensorless continuous servo, degrees into a motor with unknown
+  `ticksPerRev`, velocity/power on a standard servo).
+- **Compound units:** `NumericalUnit.divide` / `multiply` and
+  `NumericalValue.dividedBy` / `times` (Kotlin `/` and `*`) make
+  `CompoundUnit` values — angle/time is a speed, speed × time is an
+  angle. `AngleUnit.REVOLUTION` added. Typed shortcuts:
+  `PositionUnit.per(TimeUnit)` gives a `VelocityUnit`;
+  `VelocityUnit.times(TimeUnit)` gives a `PositionUnit`.
+- **Pedro-style controllers:** `Controller.evaluate(error)`
+  (error only; feedforward adds `kS * sign(error)`),
+  `evaluateWithVelocity(target, error, velocity)` — second number
+  is the error, not the measurement — and
+  `Controller.pvs(kP, kV, kS)` returning a `VelocityController`.
+  See [Controllers]({{ '/docs/ftcutils/controllers/' | relative_url }}).
+- **Drive:** `MecanumDrive` holds `Actuator` wheels and gains wheel
+  accessors, deadband + input shaping, velocity mode,
+  heading-supplier field-centric driving, direction / zero-power /
+  encoder-reset fan-out, encoder odometry (`getOdometryPose()`),
+  and current draw. New `SwerveDrive` + `SwerveModule`:
+  kinematics, field-centric, module optimization, X-lock
+  (`lock()`), velocity mode, deadband/shaping.
+
+## v0.2.1 — 2026-12-19
 
 - **Fixed download:** `v0.2.0` never built on JitPack (the download
   service), so none of its parts could be downloaded. `v0.2.1` is the

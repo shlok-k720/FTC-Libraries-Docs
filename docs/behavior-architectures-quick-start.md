@@ -99,17 +99,17 @@ import com.rmsftc.cmd2.frp.Streams;
 
 Stream<Boolean> hello = Streams.waitMs(500)
         .andThen(Streams.runOnce(() -> System.out.println("hello")));
-manager.scheduleStream(hello);
+scheduleStream(hello);
 {% endcapture %}
 {% capture kotlin_code %}
 import com.rmsftc.cmd2.frp.Streams
 
 val hello = Streams.waitMs(500L)
     .andThen(Streams.runOnce { println("hello") })
-manager.scheduleStream(hello)
+scheduleStream(hello)
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
-The manager runs it for you, the same way it runs state machines, trees, actors, and everything else. See [Streams]({{ '/docs/behavior-architectures/streams/' | relative_url }}) for what else streams can do.
+In an `ArchitecturalOpMode`, call `scheduleStream(...)` in `build()` like this — the OpMode runs it for you, the same way it runs state machines, trees, actors, and everything else (see [Run everything together]({{ '/docs/behavior-architectures/architecture-manager/' | relative_url }})). See [Streams]({{ '/docs/behavior-architectures/streams/' | relative_url }}) for what else streams can do.
 
 Next, learn how to make steps that wait, repeat, or move to a step you choose: [State machines]({{ '/docs/behavior-architectures/state-machines/' | relative_url }}).

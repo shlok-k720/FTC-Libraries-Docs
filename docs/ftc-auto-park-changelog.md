@@ -9,9 +9,26 @@ description: What changed in each version of FtcAutoPark.
 
 This page lists what changed in each version. The full list is in the [project changelog](https://github.com/shlok-k720/FtcAutoPark/blob/main/CHANGELOG.md).
 
-The latest release is **v0.2.0**, from December 18, 2026. That is the version these pages describe. Note the `v` in front of the version number — the first release, `0.1.0`, had none. See [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}).
+The latest release is **v0.3.0**, from December 21, 2026. That is the version these pages describe. Note the `v` in front of the version number — the first release, `0.1.0`, had none. See [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}).
 
-One warning: we have not yet confirmed that JitPack can build and serve this release, so downloading it might fail for now. The [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}) page explains what to do if it does.
+## v0.3.0 — December 21, 2026
+
+- **Breaking — logging goes through FTCUtils' `Logger` directly.**
+  The old `com.rmsftc.autopark.logging.Log` wrapper is deleted,
+  along with `Log.setSink(...)` / `wireLogging` / `setMinLevel` /
+  `clearSink`. Planners now log under the typed label
+  `AutoParkLogType.AUTOPARK` (`com.rmsftc.autopark.logging`), the
+  same way BehaviorArchitectures modules log. Warnings and errors
+  show with zero setup; debug plan summaries stay quiet until you
+  call `Logger.enableType(AutoParkLogType.AUTOPARK)`. See
+  [Logging]({{ '/docs/ftc-auto-park/logging/' | relative_url }}).
+  Same events, levels, captions, and messages as `v0.2.0`.
+- **Dependency:** the `:core` part now depends on FTCUtils'
+  `:logger` module (`v0.3.0`) as `api`, because `AutoParkLogType`
+  implements FTCUtils' `LogType` in core's public API — so you get
+  it automatically and do not add it yourself. The `:ftc` part
+  declares it implementation-only, since it already arrives
+  through `:core`.
 
 ## v0.2.0 — December 18, 2026
 
@@ -36,4 +53,4 @@ The first release.
 - **Camera routes:** estimate where balls are from what a camera reports, then plan a route through them. The camera numbers must be measured on your robot before this works well.
 - **Build setup:** the library can be published through JitPack, and both parts have automated tests.
 
-Next, go back to [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}) to add version `v0.2.0` to your project.
+Next, go back to [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}) to add version `v0.3.0` to your project.

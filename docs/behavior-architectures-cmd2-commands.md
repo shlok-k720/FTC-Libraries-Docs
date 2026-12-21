@@ -7,7 +7,7 @@ title: Making a command in cmd2
 description: Streams first, plain commands as the fallback.
 ---
 
-cmd2 is different from cmd1. In cmd1 you subclass `Command` and write `start` / `loop` / `isRunning` / `end`. In cmd2, **streams are the main way to make actions**, and plain commands are the fallback for when a stream does not fit.
+cmd2 is different from cmd1. In cmd1 you subclass `CommandBase` and write `start` / `loop` / `isRunning` / `end`. In cmd2, **streams are the main way to make actions**, and plain commands are the fallback for when a stream does not fit.
 
 There are four ways, from most to least common:
 
@@ -123,6 +123,6 @@ Note the differences from cmd1: `initialize` instead of `start`, `done()` return
 Two rules that save debugging time:
 
 - **Configure before you combine.** When you put actions into a group or add an operator like `andThen`, the group copies each child's requirements (which mechanisms it claims) at that moment. So call `requiring(...)` on a child *before* combining it, or call it on the combined result. Adding a requirement to the child afterwards does nothing to the group.
-- **Something must tick.** Streams and commands only move when the scheduler runs once per loop. If you use the manager, its `tickAll()` does this. Without the manager, call `Streams.tick()` once per loop yourself. Between OpModes, reset the manager (`resetAll()` / `invalidateAll()`) so old actions and state do not leak into the next run.
+- **Something must tick.** Streams and commands only move when the scheduler runs once per loop. If you use `ArchitecturalOpMode`, its loop does this. Without it, call `Streams.tick()` once per loop yourself. Between OpModes, reset (`resetAll()` / `invalidateAll()`) so old actions, state, and blackboard values do not leak into the next run.
 
 Next: [Stream groups]({{ '/docs/behavior-architectures/stream-groups/' | relative_url }}), for running several stream actions together.
