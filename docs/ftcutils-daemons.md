@@ -95,7 +95,19 @@ daemons have stopped or never started, so the time you are reading
 is old.
 
 Tests can swap in their own clock with `Clock.setInstance(...)`
-(Java) — see [Test utils]({{ '/docs/ftcutils/test-utils/' | relative_url }}).
+in Java, or `Clock.instance = ...` in Kotlin — see
+[Test utils]({{ '/docs/ftcutils/test-utils/' | relative_url }}).
+
+Do not confuse this daemon `Clock`
+(`com.rmsftc.utils.ftc.daemons.Clock`) with the core clock,
+`com.rmsftc.utils.Clock`: a plain time source other code can take
+instead of a raw supplier. The core clock has the same shared-instance
+spellings — `Clock.instance` / `Clock.getInstance()` to read it,
+`Clock.instance = ...` / `Clock.setInstance(...)` to swap it (install
+before building anything that captures it). Since `v0.3.1`,
+`Clock.SYSTEM` no longer exists: read `Clock.instance` everywhere so
+a swapped-in fake clock takes effect, and call `Clock.system()` when
+you want a fresh system clock.
 
 ## Coming from @FTCDaemon
 

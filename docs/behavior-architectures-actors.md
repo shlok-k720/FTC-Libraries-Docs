@@ -83,7 +83,7 @@ shooter.tell(ShooterMessage.SpinUp(2800.0))
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
-Messages wait in the actor's mailbox until the next tick. An `ArchitecturalOpMode` ticks actors every loop for you. (The shared runtime is `ActorSystem.getInstance()`; construct an `ActorSystemImpl` only for isolation, like tests. An actor's inbox type is `Mailbox`.)
+Messages wait in the actor's mailbox until the next tick. An `ArchitecturalOpMode` ticks actors every loop for you. (The shared runtime is `ActorSystem.getInstance()`; replace it before spawning anything with `ActorSystem.setInstance(...)`. Construct an `ActorSystemImpl` directly only for isolation, like tests. An actor's inbox type is `Mailbox`.)
 
 If handling a message throws an error, the actor keeps running and the message goes to the dead-letter list, which you can read with `Actors.deadLetters()` while debugging.
 

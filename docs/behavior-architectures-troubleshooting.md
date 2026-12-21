@@ -81,7 +81,7 @@ The trigger must watch the scheduler that is actually running. If you use `Archi
 
 ## An import is red and will not resolve
 
-Check which version you installed. These pages describe version `v1.3.0`. See [Installation]({{ '/docs/behavior-architectures/installation/' | relative_url }}).
+Check which version you installed. These pages describe version `v1.3.1`. See [Installation]({{ '/docs/behavior-architectures/installation/' | relative_url }}).
 
 If an import mentions `util`, that part of the library was removed in v0.2.1. Shared values and logging now live in FTCUtils, under `com.rmsftc.utils`. Some older README files still say `util`; they are out of date.
 

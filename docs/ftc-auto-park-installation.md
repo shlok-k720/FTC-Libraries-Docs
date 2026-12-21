@@ -7,7 +7,7 @@ title: Installation
 description: Add FtcAutoPark to your FTC project.
 ---
 
-> **Version `v0.3.0` was released on December 21, 2026,** and JitPack (the download service) builds and serves it.
+> **Version `v0.3.1` was released on December 21, 2026,** and JitPack (the download service) builds and serves it.
 
 ## Step 1: Add the download location
 
@@ -26,18 +26,18 @@ maven { url = uri("https://jitpack.io") }
 Open `TeamCode/build.gradle` and add this line inside the `dependencies { }` block:
 
 {% capture java_code %}
-implementation 'com.github.shlok-k720.FtcAutoPark:ftc:v0.3.0'
+implementation 'com.github.shlok-k720.FtcAutoPark:ftc:v0.3.1'
 {% endcapture %}
 {% capture kotlin_code %}
-implementation("com.github.shlok-k720.FtcAutoPark:ftc:v0.3.0")
+implementation("com.github.shlok-k720.FtcAutoPark:ftc:v0.3.1")
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code java_label="Groovy" kotlin_label="Kotlin DSL" java_language="groovy" kotlin_language="kotlin" %}
 
-This one line brings in everything, including the part that plans routes. It also brings in FTCUtils' `:logger` part (version `v0.3.0`) for logging, because the `:core` part exposes it in its public API (`api`) — you do not add it separately.
+This one line brings in everything, including the part that plans routes. It also brings in FTCUtils' `:logger` part (version `v0.3.1`) for logging, because the `:core` part exposes it in its public API (`api`) — you do not add it separately.
 
-Note the version is written `v0.3.0`, with a `v` in front of it. (The first release, `0.1.0`, had no `v`.) Copy it exactly.
+Note the version is written `v0.3.1`, with a `v` in front of it. (The first release, `0.1.0`, had no `v`.) Copy it exactly.
 
-If you only want the route-planning part, without the Pedro Pathing connection, you can install just that part instead: `com.github.shlok-k720.FtcAutoPark:core:v0.3.0`. Most teams want `:ftc` above, which includes `:core`.
+If you only want the route-planning part, without the Pedro Pathing connection, you can install just that part instead: `com.github.shlok-k720.FtcAutoPark:core:v0.3.1`. Most teams want `:ftc` above, which includes `:core`.
 
 Two things you do **not** need to add:
 

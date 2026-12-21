@@ -203,11 +203,21 @@ field or storage before the OpMode stops.
 
 ## The scheduler, if you need it
 
-`scheduler()` returns the shared cmd1 scheduler as `SchedulerImpl`
-(the concrete class), so impl-only methods like `blackboard()`,
-`runningCommands()`, and `clock()` need no cast. Code that used the
-result as the `Scheduler` interface keeps working; you only need to
-recompile against `v1.3.0`.
+`scheduler()` returns the shared cmd1 scheduler as the `Scheduler`
+interface (since `v1.3.1` — it returned `SchedulerImpl` in `v1.3.0`),
+because the installed shared instance may not be a `SchedulerImpl`
+at all. For impl-only methods like `blackboard()`,
+`runningCommands()`, and `clock()`, cast the result to
+`SchedulerImpl` first. Code that used the result as the `Scheduler`
+interface keeps working; recompile against `v1.3.1`.
+
+The runtime always uses the shared scheduler instance — there is no
+opt-out (the old use-shared-scheduler switch, `usesSharedScheduler`,
+was deleted in `v1.3.1`). To run a custom scheduler, install it as
+the shared instance before building or scheduling anything:
+`Scheduler.setInstance(...)` in Java, `Scheduler.instance = ...` in
+Kotlin — for example a `QueueScheduler`, or a `SchedulerImpl` built
+with your own clock / active supplier.
 
 ## Stop everything
 

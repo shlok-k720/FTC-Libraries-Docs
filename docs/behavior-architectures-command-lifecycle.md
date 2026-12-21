@@ -70,7 +70,7 @@ This is the step people forget. Nothing runs your commands for you. If you sched
 
 If you use `ArchitecturalOpMode` from [Run everything together]({{ '/docs/behavior-architectures/architecture-manager/' | relative_url }}), schedule with its `schedule(...)` delegate instead; it ticks the scheduler for you. Do not do both — a second tick now throws `IllegalStateException` instead of running everything twice.
 
-`Command` is the interface (the type commands are declared as); `CommandBase` is the class you extend to write your own, as below. The shared scheduler is `Scheduler.getInstance()` in Java and `Scheduler.instance` in Kotlin; construct a `SchedulerImpl` directly only for isolation, like tests.
+`Command` is the interface (the type commands are declared as); `CommandBase` is the class you extend to write your own, as below. The shared scheduler is `Scheduler.getInstance()` in Java and `Scheduler.instance` in Kotlin. To replace it — for example with a `QueueScheduler`, or a `SchedulerImpl` with your own clock — install yours before building or scheduling anything with `Scheduler.setInstance(...)` in Java (`Scheduler.instance = ...` in Kotlin); `ArchitecturalOpMode` always ticks the shared instance (the old `usesSharedScheduler` opt-out was deleted in `v1.3.1`). Construct a `SchedulerImpl` directly only for isolation, like tests.
 
 ## Step 3: Name the mechanism each command uses
 

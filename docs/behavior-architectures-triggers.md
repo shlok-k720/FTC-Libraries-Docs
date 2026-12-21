@@ -27,7 +27,7 @@ Trigger({ gamepad1.a }, scheduler())
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
-The first part is the condition to watch. The second part is the scheduler that will run the command. If you use `ArchitecturalOpMode` from [Run everything together]({{ '/docs/behavior-architectures/architecture-manager/' | relative_url }}), pass `scheduler()` as shown — it returns the shared scheduler as `SchedulerImpl`, so impl-only methods need no cast. If you run the scheduler yourself, pass that scheduler instead.
+The first part is the condition to watch. The second part is the scheduler that will run the command. If you use `ArchitecturalOpMode` from [Run everything together]({{ '/docs/behavior-architectures/architecture-manager/' | relative_url }}), pass `scheduler()` as shown — it returns the shared scheduler as the `Scheduler` interface (since `v1.3.1`; cast to `SchedulerImpl` for impl-only methods). If you run the scheduler yourself, pass that scheduler instead.
 
 ## Step 2: Say what happens
 

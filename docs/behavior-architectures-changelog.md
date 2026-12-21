@@ -7,9 +7,35 @@ title: Changelog
 description: What changed in each version.
 ---
 
-The latest release is **v1.3.0**, from December 21, 2026. That is the version these pages describe, and the version you should install.
+The latest release is **v1.3.1**, from December 21, 2026. That is the version these pages describe, and the version you should install.
 
-For the full list, see the [changelog in the repository](https://github.com/shlok-k720/BehaviorArchitectures/blob/v1.3.0/CHANGELOG.md) and the [release notes](https://github.com/shlok-k720/BehaviorArchitectures/releases).
+For the full list, see the [changelog in the repository](https://github.com/shlok-k720/BehaviorArchitectures/blob/v1.3.1/CHANGELOG.md) and the [release notes](https://github.com/shlok-k720/BehaviorArchitectures/releases).
+
+## v1.3.1 — December 21, 2026
+
+Uses FTCUtils `v0.3.1`.
+
+- **Breaking — `Clock.instance`, not `Clock.SYSTEM`.** The shared
+  core clock is read with `Clock.instance` (Kotlin) /
+  `Clock.getInstance()` (Java) and swapped with
+  `Clock.setInstance(...)` (Java) / `Clock.instance = ...` (Kotlin).
+  `Clock.SYSTEM` was removed in FTCUtils `v0.3.1`.
+- **`setInstance(...)` is back on every shared instance:** cmd1
+  `Scheduler.setInstance(...)` (Kotlin: `Scheduler.instance = ...`),
+  cmd2 `Scheduler.setInstance(...)`, `ActorSystem.setInstance(...)`,
+  and `DataflowRuntime.setInstance(...)` replace the shared instance.
+  Install yours before building or scheduling anything.
+- **Breaking — `scheduler()` returns the `Scheduler` interface,**
+  not `SchedulerImpl` (on both `ArchitecturalOpMode` and the
+  deprecated manager), because the installed shared instance may be
+  a `QueueScheduler`. Cast to `SchedulerImpl` for impl-only methods
+  (`blackboard()`, `runningCommands()`, `clock()`).
+- **Breaking — the runtime always uses the shared scheduler.** The
+  use-shared-scheduler opt-out (`usesSharedScheduler`) is deleted,
+  and with it the second argument of
+  `ArchitectureManager(clock, isOpModeActive)`. Install a custom
+  `SchedulerImpl` (your clock / active supplier) or `QueueScheduler`
+  via `Scheduler.setInstance(...)` instead.
 
 ## v1.3.0 — December 21, 2026
 
@@ -60,7 +86,8 @@ Uses FTCUtils `v0.3.0`.
   `ArchitecturalOpMode` and the deprecated manager), so impl-only
   methods (`blackboard()`, `runningCommands()`, `clock()`) need no
   cast. Source-compatible where the result was used as `Scheduler`;
-  recompile against `v1.3.0`.
+  recompile against `v1.3.0`. (Superseded in `v1.3.1`: it returns
+  the `Scheduler` interface again — see above.)
 
 ## v1.2.1 — December 19, 2026
 

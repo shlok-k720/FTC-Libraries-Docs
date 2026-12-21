@@ -59,7 +59,7 @@ if (ready.asBoolean) {
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
-A node only computes when you read it, and only once per tick. If you use `ArchitecturalOpMode`, it ticks dataflow for you. (The shared runtime is `DataflowRuntime.getInstance()`; construct a `DataflowRuntimeImpl` only for isolation, like tests.)
+A node only computes when you read it, and only once per tick. If you use `ArchitecturalOpMode`, it ticks dataflow for you. (The shared runtime is `DataflowRuntime.getInstance()`; replace it before building nodes with `DataflowRuntime.setInstance(...)`. Construct a `DataflowRuntimeImpl` directly only for isolation, like tests.)
 
 ## Step 3: Reset between OpModes
 

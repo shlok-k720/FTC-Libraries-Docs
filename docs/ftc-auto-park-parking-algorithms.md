@@ -48,7 +48,7 @@ Two things to know:
 - The zone is narrower than most robots, so the whole robot may not fit inside it. The library gets as much of the robot in as fits. That is expected, not a bug.
 - If your robot is already in the zone, `parkPathToZone` throws an error instead of giving you a route. That means there is nothing to do — you are already parked.
 
-Loading-zone parking is part of version `v0.3.0`, released December 21, 2026.
+Loading-zone parking is part of version `v0.3.1`, released December 21, 2026.
 
 ## When there is no route
 

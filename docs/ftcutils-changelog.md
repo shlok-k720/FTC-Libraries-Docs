@@ -7,9 +7,21 @@ title: Changelog
 description: What changed in each version of FTCUtils.
 ---
 
-This page lists what changed in each version. The current version is `v0.3.0`. Full notes for every version are on the [releases page](https://github.com/shlok-k720/FTCUtils/releases).
+This page lists what changed in each version. The current version is `v0.3.1`. Full notes for every version are on the [releases page](https://github.com/shlok-k720/FTCUtils/releases).
 
-## v0.3.0 — 2026-12-21 (current)
+## v0.3.1 — 2026-12-21 (current)
+
+- **Breaking — the shared core clock is `Clock.instance` now.**
+  The core clock (`com.rmsftc.utils.Clock`) is read with
+  `Clock.instance` in Kotlin and `Clock.getInstance()` in Java, and
+  swapped with `Clock.instance = ...` (Kotlin) /
+  `Clock.setInstance(...)` (Java) — for example to install a fake
+  clock in tests. Read `Clock.instance` everywhere so the swap takes
+  effect. `Clock.SYSTEM` is removed; `Clock.system()` makes a fresh
+  system clock. The core `Clock` is now a Kotlin `fun interface`.
+  See [Daemons and timing]({{ '/docs/ftcutils/daemons/' | relative_url }}).
+
+## v0.3.0 — 2026-12-21
 
 Motors and servos grow up: one interface for both, speed and
 position control, typed units, and swerve. Several changes break
