@@ -18,10 +18,11 @@ It gives you several tools. You can use one of them, or all of them together:
 - **Actors** — parts of the robot that talk by sending messages.
 - **GOAP** — autos that plan their own steps and replan when things change.
 - **Behavior trees** — a list of actions the robot checks from the top every loop, like: "if a ball is ready, shoot; otherwise, keep intaking."
+- **Live inspector** — watch schedulers, state machines, trees, and agents live in the browser, read-only.
 
 ## Where to start
 
-1. [Install the library]({{ '/docs/behavior-architectures/installation/' | relative_url }}) — add version `v1.3.1` to your project.
+1. [Install the library]({{ '/docs/behavior-architectures/installation/' | relative_url }}) — add version `v1.4.0` to your project.
 2. [Run your first state machine]({{ '/docs/behavior-architectures/quick-start/' | relative_url }}) — a two-step example you can run right away.
 
 After that, read about the tool you want to use: [state machines]({{ '/docs/behavior-architectures/state-machines/' | relative_url }}), [commands]({{ '/docs/behavior-architectures/command-lifecycle/' | relative_url }}), or [behavior trees]({{ '/docs/behavior-architectures/behavior-trees/' | relative_url }}).

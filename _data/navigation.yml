@@ -8,7 +8,7 @@ groups:
     items:
       - title: FTCUtils
         id: ftcutils
-        description: Small helpers — math, filters, PID controllers, and motor helpers.
+        description: Small helpers — math, filters, PID controllers, motor helpers, health, and power.
         url: /docs/ftcutils/
         repository: https://github.com/shlok-k720/FTCUtils
         old_anchors: {quick-start: [setup-and-usage], math: [features], changelog: [versions-and-changelog]}
@@ -18,7 +18,7 @@ groups:
           - title: Helpers
             topics: [math, filters, controllers, configuration, blackboard]
           - title: Robot
-            topics: [motors-and-drive, daemons, storage, dashboard]
+            topics: [motors-and-drive, sysid-and-profiling, pose-estimator, ballistics, health, power, hardware-caching, daemons, storage, dashboard]
           - title: Telemetry
             topics: [logging, telemetry-logger, selection-menus]
           - title: Support
@@ -47,7 +47,7 @@ groups:
           - title: Behavior trees
             topics: [behavior-trees]
           - title: Run it all
-            topics: [architecture-manager, logging]
+            topics: [architecture-manager, live-inspector, logging]
           - title: Support
             topics: [troubleshooting, changelog]
       - title: FtcAutoPark

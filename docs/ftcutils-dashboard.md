@@ -101,6 +101,15 @@ The arrangement is remembered per browser. `locked(true)` on the
 dashboard or a group stops panels from moving, and Reset puts them
 back.
 
+### Pages you add yourself
+
+These pages are not in the defaults; add the ones you use with `dashboard.addPage(...)`:
+
+- **SysId** (`new SysIdPage(runner)`) — run characterization tests, fit kS/kV/kA, copy constants. See [SysId and motion profiling]({{ '/docs/ftcutils/sysid-and-profiling/' | relative_url }}).
+- **Health** (`new HealthPage()`) — preflight report, active faults, live monitors. See [Health checks]({{ '/docs/ftcutils/health/' | relative_url }}).
+- **Power** (`new PowerPage()`) and **Loop Scheduler** (`new LoopSchedulerPage()`) — brownout state, current allocation, loop timing, task stats. See [Power and loop budget]({{ '/docs/ftcutils/power/' | relative_url }}).
+- **Inspector** — BehaviorArchitectures' read-only live view of schedulers, machines, trees, and agents. See [Live inspector]({{ '/docs/behavior-architectures/live-inspector/' | relative_url }}).
+
 ## Send telemetry and graph values
 
 Dashboard telemetry works like FTC telemetry: add lines, then

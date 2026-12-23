@@ -7,9 +7,70 @@ title: Changelog
 description: What changed in each version of FTCUtils.
 ---
 
-This page lists what changed in each version. The current version is `v0.3.1`. Full notes for every version are on the [releases page](https://github.com/shlok-k720/FTCUtils/releases).
+This page lists what changed in each version. The current version is `v0.4.0`. Full notes for every version are on the [releases page](https://github.com/shlok-k720/FTCUtils/releases).
 
-## v0.3.1 — 2026-12-21 (current)
+## v0.4.0 — 2026-12-22 (current)
+
+Six new helpers. Nothing breaks; everything below is additive.
+
+- **SysId characterization:** measure a mechanism's feedforward
+  gains (`kS`/`kV`/`kA`, optional gravity `kG`) with quasistatic and
+  dynamic tests in both directions, from code or the dashboard
+  SysId page. Safety limits are mandatory — position bounds unless
+  explicitly waived for free-spinning mechanisms, power/voltage
+  caps, timeouts, stall and loop watchdogs. Gains are in power
+  units, with fit quality (R²/RMSE), warnings, paste-ready
+  constants, and `applyTo(...)` for the controllers. See
+  [SysId and motion profiling]({{ '/docs/ftcutils/sysid-and-profiling/' | relative_url }}).
+- **Motion profiling:** trapezoid and jerk-limited S-curve
+  profiles with unit-typed constraints (new `AccelerationUnit` /
+  `JerkUnit`), correct moving and overshoot starts, and
+  `ProfiledPositionController` / `ProfiledActuatorController`
+  tracking with the SysId feedforward.
+- **Pose estimator:** fuse Pinpoint-style odometry with
+  AprilTag/Limelight fixes. Delayed fixes apply at capture time,
+  an innovation gate rejects outliers, a clamp caps each
+  correction, and `setEnabled(false)` falls back to pure odometry.
+  `FusedLocalizer` wraps any Pedro localizer so the follower
+  drives on the fused pose. See
+  [Pose estimator]({{ '/docs/ftcutils/pose-estimator/' | relative_url }}).
+- **New `:health` module:** preflight checklist, typed fault
+  registry (mirroring into the logger's faults), and
+  loop/stall/stale monitors, wired through `HealthSystem` with a
+  Kotlin DSL and a dashboard Health page. See
+  [Health checks]({{ '/docs/ftcutils/health/' | relative_url }}).
+- **New `:power` module:** brownout detection and derating,
+  current-budget priority shedding, a loop profiler, and a
+  hardware scheduler, wired through `PowerSystem` with a Kotlin
+  DSL and Power / Loop Scheduler dashboard pages. The defaults
+  (warn 11.5 V, critical 10.5 V, 18 A) are starting points —
+  tune them on your robot. See
+  [Power and loop budget]({{ '/docs/ftcutils/power/' | relative_url }}).
+- **Photon-style hardware caching** in `:power`: write
+  coalescing (queue all loop, flush once, latest wins, cache
+  tolerance, refresh caps that defer rather than drop,
+  parallel-across-hubs flushing) and bulk-read snapshots, with
+  `LynxBulkCache.install(...)` setting hubs to manual bulk
+  caching. Acknowledgement-skipping Lynx writes were deliberately
+  not borrowed — they need SDK internals and USB hub-to-hub
+  cabling instead of RS485 — and servo parallelizing
+  (`PARALLELIZE_SERVOS`) must be off with a REV Servo Hub or
+  Servo Power Module. See
+  [Hardware caching]({{ '/docs/ftcutils/hardware-caching/' | relative_url }}).
+- **Shooter ballistics** in core: a projectile solver with
+  moving-robot/target lead and typed infeasibility (it says why
+  no shot exists instead of returning a bad number), plus
+  `ShadowShooter`, which compares, logs, and passes your command
+  through — and deliberately cannot drive hardware. Shadow-mode
+  first. See [Shooter ballistics]({{ '/docs/ftcutils/ballistics/' | relative_url }}).
+- **Variables persistence, provenance, and match lock:** named
+  `Var`s persist through a swappable `VarStorage` (file on the
+  robot, in-memory in sim — one-line swap), every change records
+  who/when/old/new/source, and the match lock blocks all sets
+  during a match. See
+  [Tunable values]({{ '/docs/ftcutils/configuration/' | relative_url }}).
+
+## v0.3.1 — 2026-12-21
 
 - **Breaking — the shared core clock is `Clock.instance` now.**
   The core clock (`com.rmsftc.utils.Clock`) is read with

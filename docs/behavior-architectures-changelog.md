@@ -7,9 +7,26 @@ title: Changelog
 description: What changed in each version.
 ---
 
-The latest release is **v1.3.1**, from December 21, 2026. That is the version these pages describe, and the version you should install.
+The latest release is **v1.4.0**, from December 22, 2026. That is the version these pages describe, and the version you should install.
 
-For the full list, see the [changelog in the repository](https://github.com/shlok-k720/BehaviorArchitectures/blob/v1.3.1/CHANGELOG.md) and the [release notes](https://github.com/shlok-k720/BehaviorArchitectures/releases).
+For the full list, see the [changelog in the repository](https://github.com/shlok-k720/BehaviorArchitectures/blob/v1.4.0/CHANGELOG.md) and the [release notes](https://github.com/shlok-k720/BehaviorArchitectures/releases).
+
+## v1.4.0 — December 22, 2026
+
+Uses FTCUtils `v0.4.0` (including its new `:health` and `:power`
+modules).
+
+- **Live inspector:** read-only snapshots of every architecture,
+  plus a UtilDashboard page at `/inspector` that renders them
+  live. Each module gained a typed `snapshot()` (cmd1/cmd2
+  schedulers, state machines, behavior trees, dataflow, actors,
+  GOAP); snapshots are plain copies that never tick or change
+  anything. `ArchitecturalOpMode.enableDashboard()` now also adds
+  the inspector page, and `inspector()` hands you the wired
+  inspector for watched blackboard keys (watched keys only — the
+  blackboard cannot list its keys) and custom values. The page
+  refuses non-GET API calls with 405. See
+  [Live inspector]({{ '/docs/behavior-architectures/live-inspector/' | relative_url }}).
 
 ## v1.3.1 — December 21, 2026
 

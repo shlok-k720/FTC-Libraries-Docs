@@ -242,3 +242,5 @@ OpMode — and remove the other.
 
 Next, learn how to [turn logging on]({{ '/docs/behavior-architectures/logging/' | relative_url }})
 so each part of the library can tell you what it did.
+
+To watch all of this live while the robot runs, turn on the dashboard with `enableDashboard()` and open the [live inspector]({{ '/docs/behavior-architectures/live-inspector/' | relative_url }}) — a read-only browser page showing schedulers, machines, trees, and agents.

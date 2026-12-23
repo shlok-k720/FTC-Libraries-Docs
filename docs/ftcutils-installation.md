@@ -30,14 +30,14 @@ The second line is needed because one part of FTCUtils is downloaded from there.
 Open `TeamCode/build.gradle` (or `TeamCode/build.gradle.kts`) and add this line inside the `dependencies { }` block. Pick the tab that matches your file:
 
 {% capture java_code %}
-implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.3.1'
+implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.4.0'
 {% endcapture %}
 {% capture kotlin_code %}
-implementation("com.github.shlok-k720.FTCUtils:ftc:v0.3.1")
+implementation("com.github.shlok-k720.FTCUtils:ftc:v0.4.0")
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code java_label="Groovy" kotlin_label="Kotlin DSL" java_language="groovy" kotlin_language="kotlin" %}
 
-This one line brings in everything: the math and control helpers, the menus and logging, and the motor helpers. You do not need to add anything else.
+This one line brings in everything: the math and control helpers, the menus and logging, the motor helpers, and the `:health` and `:power` modules (health checks, brownout and current budgeting, hardware caching). You do not need to add anything else.
 
 
 ## Step 3: Sync
@@ -55,21 +55,23 @@ Most teams should use the line above. It is the simplest choice.
 If you are writing code that runs without the robot, like a test on your computer, you can add only the math and control helpers instead:
 
 {% capture java_code %}
-implementation 'com.github.shlok-k720.FTCUtils:core:v0.3.1'
+implementation 'com.github.shlok-k720.FTCUtils:core:v0.4.0'
 {% endcapture %}
 {% capture kotlin_code %}
-implementation("com.github.shlok-k720.FTCUtils:core:v0.3.1")
+implementation("com.github.shlok-k720.FTCUtils:core:v0.4.0")
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code java_label="Groovy" kotlin_label="Kotlin DSL" java_language="groovy" kotlin_language="kotlin" %}
 
 Add this line as well if you also want the menus and logging helpers without the robot:
 
 {% capture java_code %}
-implementation 'com.github.shlok-k720.FTCUtils:telemetry:v0.3.1'
+implementation 'com.github.shlok-k720.FTCUtils:telemetry:v0.4.0'
 {% endcapture %}
 {% capture kotlin_code %}
-implementation("com.github.shlok-k720.FTCUtils:telemetry:v0.3.1")
+implementation("com.github.shlok-k720.FTCUtils:telemetry:v0.4.0")
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code java_label="Groovy" kotlin_label="Kotlin DSL" java_language="groovy" kotlin_language="kotlin" %}
 
 Do not add these lines on top of the first one. The first line already includes them.
+
+If you only want health or power without the robot parts — for a test on your computer, say — each is also its own download: `com.github.shlok-k720.FTCUtils:health:v0.4.0` and `com.github.shlok-k720.FTCUtils:power:v0.4.0`. Do not add them on top of `:ftc`; it already includes them.

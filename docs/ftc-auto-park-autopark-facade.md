@@ -11,7 +11,7 @@ Pedro Pathing is a separate library that drives your robot. FtcAutoPark only fin
 
 You need Pedro Pathing already set up on your robot, with a Follower. The Follower is the part of Pedro that drives the robot along a path. FtcAutoPark does not create it for you, and it never drives the robot itself.
 
-`AutoPark` is part of version `v0.3.1`, released December 21, 2026. See [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}) to add it to your project.
+`AutoPark` is part of version `v0.3.2`, released December 22, 2026. See [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}) to add it to your project.
 
 ## Step 1: Set up the planner
 

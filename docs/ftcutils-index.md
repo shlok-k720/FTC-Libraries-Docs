@@ -21,10 +21,16 @@ Here is what is in the box:
 - **Storage** — save a setting so it is still there next time the robot turns on.
 - **Logging** — print messages you can read later to see what the robot did.
 - **Daemons and timing** — run small pieces of code every loop, and measure how long your loop takes.
+- **SysId and motion profiling** — measure a mechanism's feedforward gains instead of guessing, then move it smoothly.
+- **Pose estimator** — fuse odometry with camera fixes so your pose stops drifting.
+- **Shooter ballistics** — solve the shot from physics, shadow-tested before it ever drives.
+- **Health checks** — a pre-match checklist, a fault list, and monitors that watch the robot while it runs.
+- **Power and loop budget** — brownout protection, a current budget shared by priority, and loop timing.
+- **Hardware caching** — queue motor and servo writes, skip unchanged values, and read sensors in one bulk packet.
 
 ## Where to start
 
-1. [Install FTCUtils]({{ '/docs/ftcutils/installation/' | relative_url }}) — add version `v0.3.1` to your project.
+1. [Install FTCUtils]({{ '/docs/ftcutils/installation/' | relative_url }}) — add version `v0.4.0` to your project.
 2. [Quick start]({{ '/docs/ftcutils/quick-start/' | relative_url }}) — run one small example to check it works.
 
 After that, open the page for the helper you need from the sidebar. Each page explains one helper, step by step.
