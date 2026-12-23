@@ -16,54 +16,121 @@ One warning first: check the current FTC game manual and event rules
 on wireless communication before running a dashboard at a
 competition. The safe default is off.
 
-## Start it
+## Start it once, when the robot app starts
 
-The smallest example starts the dashboard with its default pages:
+Do not start the dashboard from inside an OpMode. Started there, it
+is only reachable while that OpMode runs — so the browser cannot be
+used to pick, init, and start an OpMode in the first place.
+
+Instead, start it once when the robot controller app starts, before
+any OpMode is chosen. The FTC SDK has a hook for exactly that:
+`@OnCreateEventLoop`. An annotation is a label you put on a method.
+This label tells the SDK: "call this method when the event loop is
+created" — the event loop is the part of the robot app that runs
+OpModes, and it is created as the app starts.
+
+The SDK only calls a method with this exact shape: `public static`,
+returning nothing (`void`), taking two arguments — a `Context`
+(Android's handle to the app) and an `FtcEventLoop`. You do not need
+either argument to start the dashboard, but they must be there, or
+the SDK will not call your method.
+
+Put this in its own file, `DashboardStartup`. This is the smallest
+example — it starts the dashboard with its default pages:
+
+{% capture java_code %}
+import android.content.Context;
+
+import com.qualcomm.ftccommon.FtcEventLoop;
+import com.rmsftc.utils.ftc.dashboard.UtilDashboard;
+
+import org.firstinspires.ftc.ftccommon.external.OnCreateEventLoop;
+
+public class DashboardStartup {
+
+    @OnCreateEventLoop
+    public static void startDashboard(Context context,
+                                      FtcEventLoop eventLoop) {
+        UtilDashboard.create()
+                .addDefaultPages()
+                .start();
+    }
+}
+{% endcapture %}
+{% capture kotlin_code %}
+import android.content.Context
+import com.qualcomm.ftccommon.FtcEventLoop
+import com.rmsftc.utils.ftc.dashboard.UtilDashboard
+import org.firstinspires.ftc.ftccommon.external.OnCreateEventLoop
+
+object DashboardStartup {
+
+    // @JvmStatic makes this a real public static method,
+    // which is the shape the SDK looks for.
+    @JvmStatic
+    @OnCreateEventLoop
+    fun startDashboard(context: Context, eventLoop: FtcEventLoop) {
+        UtilDashboard.create()
+            .addDefaultPages()
+            .start()
+    }
+}
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
+
+That is all the setup there is. The dashboard now starts by itself
+every time the robot app starts, and stays up between OpModes. Open
+`http://<robot-ip>:20373/` in a browser on the same network — 20373
+is the dashboard's port (the number after the colon in the address).
+
+Two optional lines can go in the chain before `.addDefaultPages()`:
+`.title("My Team")` sets the name shown on the page, and
+`.logDirectory(new File("/sdcard/FIRST/logs"))` (Kotlin:
+`.logDirectory(File("/sdcard/FIRST/logs"))`) sets which folder the
+Log Files page lists (that line needs `import java.io.File;` in Java, `import java.io.File` in Kotlin).
+
+Because this runs on every app start, it is also how you turn the
+dashboard off: remove the `@OnCreateEventLoop` label (or the whole
+class) and it never starts. There is no login or password — anyone
+on the same network who knows the address can open it — so leave it
+off at a competition unless the current game manual and event rules
+clearly allow it.
+
+## Use it from an OpMode
+
+Your OpModes never create or start the dashboard. They ask for the
+one that is already running with `UtilDashboard.getInstance()` —
+"the shared dashboard" — and use it to show the address, add pages,
+send telemetry, and register tuning values:
 
 {% capture java_code %}
 import com.rmsftc.utils.ftc.dashboard.UtilDashboard;
 
-import java.io.File;
-
-UtilDashboard dashboard = UtilDashboard.create()
-        .title("My Team")
-        .logDirectory(new File("/sdcard/FIRST/logs"))
-        .addDefaultPages()
-        .start();
-
+// in init():
+UtilDashboard dashboard = UtilDashboard.getInstance();
 telemetry.addData("Dashboard", dashboard.url());
 telemetry.update();
-
-// ... when you are done:
-dashboard.stop();
 {% endcapture %}
 {% capture kotlin_code %}
 import com.rmsftc.utils.ftc.dashboard.UtilDashboard
-import java.io.File
 
-val dashboard = UtilDashboard.create()
-    .title("My Team")
-    .logDirectory(File("/sdcard/FIRST/logs"))
-    .addDefaultPages()
-    .start()
-
+// in init():
+val dashboard = UtilDashboard.getInstance()
 telemetry.addData("Dashboard", dashboard.url())
 telemetry.update()
-
-// ... when you are done:
-dashboard.stop()
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
-Open the address it prints (it looks like `http://<robot-ip>:20373/`)
-in a browser on the same network.
+The examples below use that `dashboard` variable. Two things not to
+do in an OpMode:
 
-Where you start it matters:
-
-- Started inside one OpMode, it is only reachable while that OpMode
-  runs, and tuning edits reset on the next run.
-- To init and start OpModes from the browser, start it once outside
-  any single OpMode and leave it running.
+- Do not call `UtilDashboard.create()` there. `create()` makes a
+  brand-new, empty dashboard and makes it the shared one, throwing
+  away the pages and tuning values registered on the running one.
+- Do not call `dashboard.stop()` when the OpMode ends, unless you
+  want the page to go away until the app restarts. Leaving it
+  running is the point: it stays reachable while you pick the next
+  OpMode.
 
 Several dashboards can serve at once on different ports. Starting one
 on a port that is already taken stops only the dashboard on that
@@ -103,7 +170,7 @@ back.
 
 ### Pages you add yourself
 
-These pages are not in the defaults; add the ones you use with `dashboard.addPage(...)`:
+These pages are not in the defaults; add the ones you use from your OpMode's `init()` with `dashboard.addPage(...)` (the shared dashboard from `getInstance()`, above). Adding a page again under the same name replaces the old one, so each OpMode can register its own:
 
 - **SysId** (`new SysIdPage(runner)`) — run characterization tests, fit kS/kV/kA, copy constants. See [SysId and motion profiling]({{ '/docs/ftcutils/sysid-and-profiling/' | relative_url }}).
 - **Health** (`new HealthPage()`) — preflight report, active faults, live monitors. See [Health checks]({{ '/docs/ftcutils/health/' | relative_url }}).
@@ -138,7 +205,7 @@ into your code when you are happy with them.
 // while your loop reads it.
 private volatile double targetRpm = 3200;
 
-// In setup, after starting the dashboard:
+// In init(), on the shared dashboard:
 dashboard.config().registerDouble("Shooter", "targetRpm",
         () -> targetRpm, value -> targetRpm = value, 0, 6000);
 {% endcapture %}
@@ -147,7 +214,7 @@ dashboard.config().registerDouble("Shooter", "targetRpm",
 // while your loop reads it.
 @Volatile private var targetRpm = 3200.0
 
-// In setup, after starting the dashboard:
+// In init(), on the shared dashboard:
 dashboard.config().registerDouble("Shooter", "targetRpm",
     { targetRpm }, { value -> targetRpm = value }, 0.0, 6000.0)
 {% endcapture %}
@@ -174,17 +241,17 @@ default pages; add the one you need:
 
 {% capture java_code %}
 // Limelight feed (proxies http://172.29.0.1:5800/ by default):
-.addPage(new LimelightPage())
+dashboard.addPage(new LimelightPage());
 
 // Your own OpenCV pipeline: push JPEG frames to it.
-.addPage(new OpenCvCameraPage().fps(15).resolution(640, 480))
+dashboard.addPage(new OpenCvCameraPage().fps(15).resolution(640, 480));
 {% endcapture %}
 {% capture kotlin_code %}
 // Limelight feed (proxies http://172.29.0.1:5800/ by default):
-.addPage(LimelightPage())
+dashboard.addPage(LimelightPage())
 
 // Your own OpenCV pipeline: push JPEG frames to it.
-.addPage(OpenCvCameraPage().fps(15).resolution(640, 480))
+dashboard.addPage(OpenCvCameraPage().fps(15).resolution(640, 480))
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
@@ -269,8 +336,9 @@ class BatteryPage : Page() {
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
-Add it next to the default pages with `.addPage(new BatteryPage())`
-(Java) or `.addPage(BatteryPage())` (Kotlin). Each page gets its own
+Add it from your OpMode's `init()` with
+`dashboard.addPage(new BatteryPage())` (Java) or
+`dashboard.addPage(BatteryPage())` (Kotlin). Each page gets its own
 address, `/page/<id>`. Build JSON with `Json.obj()` so values are
 escaped for you.
 
@@ -288,12 +356,12 @@ layout you pick:
 - `AccordionPageGroup` — collapsible sections.
 
 {% capture java_code %}
-.addPage(new TabPageGroup("tuning", "Tuning",
+dashboard.addPage(new TabPageGroup("tuning", "Tuning",
         new TelemetryPage(), new GraphPage())
-        .activeTab("graph"))
+        .activeTab("graph"));
 {% endcapture %}
 {% capture kotlin_code %}
-.addPage(TabPageGroup("tuning", "Tuning",
+dashboard.addPage(TabPageGroup("tuning", "Tuning",
         TelemetryPage(), GraphPage())
         .activeTab("graph"))
 {% endcapture %}

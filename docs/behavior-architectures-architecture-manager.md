@@ -240,7 +240,13 @@ is being run in two places: your own `update()` / `execute()` /
 `tickAll()` call on top of the OpMode's. Pick one place — the
 OpMode — and remove the other.
 
+To watch all of this live while the robot runs, start the dashboard
+once when the robot app starts (an `@OnCreateEventLoop` method — see
+the [Dashboard page]({{ '/docs/ftcutils/dashboard/' | relative_url }})),
+add the inspector page from your OpMode's `init()`, and open the
+[live inspector]({{ '/docs/behavior-architectures/live-inspector/' | relative_url }})
+— a read-only browser page showing schedulers, machines, trees, and
+agents.
+
 Next, learn how to [turn logging on]({{ '/docs/behavior-architectures/logging/' | relative_url }})
 so each part of the library can tell you what it did.
-
-To watch all of this live while the robot runs, turn on the dashboard with `enableDashboard()` and open the [live inspector]({{ '/docs/behavior-architectures/live-inspector/' | relative_url }}) — a read-only browser page showing schedulers, machines, trees, and agents.
