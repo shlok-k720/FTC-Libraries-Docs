@@ -7,9 +7,18 @@ title: Changelog
 description: What changed in each version.
 ---
 
-The latest release is **v1.4.0**, from December 22, 2026. That is the version these pages describe, and the version you should install.
+The latest release is **v1.4.1**, from December 23, 2026. That is the version these pages describe, and the version you should install.
 
-For the full list, see the [changelog in the repository](https://github.com/shlok-k720/BehaviorArchitectures/blob/v1.4.0/CHANGELOG.md) and the [release notes](https://github.com/shlok-k720/BehaviorArchitectures/releases).
+For the full list, see the [changelog in the repository](https://github.com/shlok-k720/BehaviorArchitectures/blob/v1.4.1/CHANGELOG.md) and the [release notes](https://github.com/shlok-k720/BehaviorArchitectures/releases).
+
+## v1.4.1 — December 23, 2026
+
+- The `:ftc` download now explicitly re-exports all FTCUtils runtime
+  modules (`core`, `logger`, `telemetry`, `health`, `power`, `ftc`),
+  so depending on BehaviorArchitectures alone puts FTCUtils on your
+  compile and runtime classpaths — no separate FTCUtils line, even
+  for direct FTCUtils imports. FTCUtils `test-utils` is not
+  re-exported; add it yourself as `testImplementation` if you want it.
 
 ## v1.4.0 — December 22, 2026
 
