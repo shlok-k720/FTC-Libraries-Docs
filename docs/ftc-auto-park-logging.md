@@ -82,6 +82,22 @@ Logger.setMinimumLevel(AutoParkLogType.AUTOPARK, LogLevel.WARN)
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
+## The label itself: `AutoParkLogType`
+
+`AutoParkLogType` is an **enum**: a type with a fixed set of values. It has exactly one value, `AUTOPARK`, covering park, follow, intake, and leave planner events. Its `label()` method returns its name, `"AUTOPARK"`, which is what log sinks print. `AutoParkLogType.values()` lists all values (just the one) and `AutoParkLogType.valueOf("AUTOPARK")` looks one up by name. You will normally only ever write `AutoParkLogType.AUTOPARK`.
+
+You can also write your own log lines under the same label, so your messages sit next to the planner's:
+
+{% capture java_code %}
+Logger.warn(AutoParkLogType.AUTOPARK, "MyAuto", "parking spot moved, replanning");
+{% endcapture %}
+{% capture kotlin_code %}
+Logger.warn(AutoParkLogType.AUTOPARK, "MyAuto", "parking spot moved, replanning")
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
+
+The middle argument is a **caption**: a short title for the message. The last argument is the message itself. `Logger.debug`, `Logger.info`, and `Logger.error` work the same way. Remember the rules above still apply: your debug and info lines under this label stay quiet until the type is enabled, while warnings and errors show anyway. For everything else about `Logger` — sinks, levels, files — see the FTCUtils [Logging]({{ '/docs/ftcutils/logging/' | relative_url }}) page.
+
 There is nothing to clean up when the OpMode stops — no sink was
 attached, so nothing keeps writing to a dead OpMode's telemetry.
 

@@ -61,6 +61,34 @@ You set your robot's width or length twice. Each can be set only once. Make a ne
 
 `AutoPark` is in version `v0.3.2` (released December 22, 2026). If Android Studio cannot find it, the download probably failed — see "The library will not download" above — or you installed only the `:core` part, which does not include `AutoPark`. Install `:ftc` instead. See [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}).
 
+## The route is empty, but nothing threw an error
+
+You are probably using a core planner directly (`calculatePathToPark`, `calculatePathToLeave`, `follow`, `generateIntakePath`). Core planners return an **empty route** when there is none; only the Pedro half (`AutoPark`, `BiobuzzPark`, `FollowPedroPath`) throws `NoRouteException`. Check `result.getPath().isEmpty()` after every core call. One special case: core leaving returns a route with just the start place when the robot is already clear. See [Core types]({{ '/docs/ftc-auto-park/core-types/' | relative_url }}).
+
+## Dijkstra finds no route, but A* does
+
+That is expected sometimes. Dijkstra only tries routes through 9 fixed points on the field. If no chain of those points connects your start to your goal, it gives up, even when a route exists. Use A* (the default) unless you have a reason not to. See [Parking]({{ '/docs/ftc-auto-park/parking-algorithms/' | relative_url }}).
+
+## Routes keep too far from obstacles, or tight routes vanish
+
+Check clearance. Parking planners grow obstacles by half your robot's diagonal plus clearance (1 inch by default). A bigger clearance number, or a robot size bigger than the real robot, pushes routes farther out and can make tight routes stop existing. Also check you did not grow the obstacles yourself before passing them in — pass real sizes. The smooth target planner's clearance is a different number with a different meaning (room beyond the body edge, 4 inches by default); do not copy values between planners. See [Parking]({{ '/docs/ftc-auto-park/parking-algorithms/' | relative_url }}) and [Follow targets]({{ '/docs/ftc-auto-park/target-routing/' | relative_url }}).
+
+## The smooth route's control points look wrong
+
+Control points are the hidden points that define a curve, not places to drive to. Every third one is a place the route passes through; the ones between only bend the curve, and their headings are `NaN` on purpose. Drive the path from `FollowPedroPath.toPath(result)`, not the control points. See [Follow targets]({{ '/docs/ftc-auto-park/target-routing/' | relative_url }}).
+
+## Every ball is filtered out
+
+Check the signs and units first. `pitchDownDegrees` is positive when the camera tilts **down**; the other way drops every ball. `BallDetection` confidence and area are percents (0 to 100) as reported, while `Tunables.minConfidence` and `minTargetArea` are fractions (0 to 1). If you set `acceptLabels`, unlabelled detections are rejected too. Then check `maxForwardDistanceInches` and `maxLateralOffsetInches` against where the balls really are, and turn on [Logging]({{ '/docs/ftc-auto-park/logging/' | relative_url }}) — the debug summary says how many detections were usable. See [Balls your camera sees]({{ '/docs/ftc-auto-park/ball-intake/' | relative_url }}).
+
+## "A Pedro path needs at least 2 poses" error
+
+You handed a converter (`ParkPaths.toPedroPath`, `IntakeBallPedroPath.toPedroPath`, or `park.intakePath`) an empty or 1-pose list — usually an empty route from a core planner. Check the route is not empty before converting. See [Use with Pedro Pathing]({{ '/docs/ftc-auto-park/autopark-facade/' | relative_url }}).
+
+## I cannot find a method I know exists
+
+Check the [API reference]({{ '/docs/ftc-auto-park/api-reference/' | relative_url }}): every public type and method in `v0.3.2` is listed there, with a link to its explanation. If it is not in the list, it is not public in this version — `PathfinderSupport`, `FieldClamp`, and `FinalVar` are internal helpers, not tools for your code.
+
 Still stuck? Go back to the [quick start]({{ '/docs/ftc-auto-park/quick-start/' | relative_url }}) and check each step in order.
 
 ## `Log.setSink` will not resolve, or nothing logs

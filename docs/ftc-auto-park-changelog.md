@@ -65,4 +65,6 @@ The first release.
 - **Camera routes:** estimate where balls are from what a camera reports, then plan a route through them. The camera numbers must be measured on your robot before this works well.
 - **Build setup:** the library can be published through JitPack, and both parts have automated tests.
 
+Every type and method in the current version is listed in the [API reference]({{ '/docs/ftc-auto-park/api-reference/' | relative_url }}).
+
 Next, go back to [Installation]({{ '/docs/ftc-auto-park/installation/' | relative_url }}) to add version `v0.3.2` to your project.

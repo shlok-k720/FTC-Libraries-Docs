@@ -31,7 +31,7 @@ robot.setBotLength(17.0)
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
-The library uses the size to keep your robot from hitting obstacles. If the size is wrong, the route may pass too close to things.
+The library uses the size to keep your robot from hitting obstacles. If the size is wrong, the route may pass too close to things. Set each of width and length only once — setting one twice throws an error. If you set nothing, the library assumes 18 by 18 inches. See [Core types]({{ '/docs/ftc-auto-park/core-types/' | relative_url }}).
 
 ## Step 2: Set up the planner
 
@@ -53,6 +53,8 @@ val park = AutoPark.biobuzz({ currentPose }, robot)
 
 `biobuzz` means the planner is already set up for the BIOBUZZ field, with its obstacles. You do not set up the field yourself.
 
+One warning: this setup does not include the field's middle line as an obstacle, so in autonomous a route could cross to the other alliance's side. If that matters, use the full setup on [Use with Pedro Pathing]({{ '/docs/ftc-auto-park/autopark-facade/' | relative_url }}).
+
 ## Step 3: Ask for a parking route
 
 When you want to park, add this:
@@ -71,7 +73,7 @@ val toPark = park.parkPath(Pose(120.0, 72.0, 0.0))
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
-The numbers are the parking spot: `120.0` and `72.0` are inches on the field, and `0.0` is which way the robot should face at the end. Change them to your parking spot.
+The numbers are the parking spot: `120.0` and `72.0` are inches on the field, and `0.0` is which way the robot should face at the end, in radians (`0` faces east; facing north is about `1.57`, not `90`). Change them to your parking spot. The library only builds this path — it never drives it. Your Follower does the driving, in the next step.
 
 The route starts from wherever your robot is now. You do not pass the start.
 
@@ -90,10 +92,10 @@ follower.follow(toPark)
 Keep running your Follower in your loop the way you already do with Pedro Pathing. To check whether the robot has arrived, use:
 
 {% capture java_code %}
-follower.atParametricEnd()
+boolean arrived = follower.atParametricEnd();
 {% endcapture %}
 {% capture kotlin_code %}
-follower.atParametricEnd()
+val arrived = follower.atParametricEnd()
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
@@ -105,6 +107,24 @@ Run it on the robot, or first check the route on paper: the robot should drive t
 
 ## Common mistake
 
-If `parkPath` throws an error called `NoRouteException`, it means no route exists. Usually the parking spot is inside an obstacle, or too close to one for a robot your size. Move the parking spot and try again.
+If `parkPath` throws an error called `NoRouteException`, it means no route exists. Usually the parking spot is inside an obstacle, or too close to one for a robot your size. Move the parking spot and try again. Be ready for the error so autonomous does not crash:
+
+{% capture java_code %}
+try {
+    follower.follow(park.parkPath(new Pose(120.0, 72.0, 0.0)));
+} catch (NoRouteException noRoute) {
+    // No route: stay where you are, or try a different spot.
+}
+{% endcapture %}
+{% capture kotlin_code %}
+try {
+    follower.follow(park.parkPath(Pose(120.0, 72.0, 0.0)));
+} catch (noRoute: NoRouteException) {
+    // No route: stay where you are, or try a different spot.
+}
+{% endcapture %}
+{% include code-tabs.html java=java_code kotlin=kotlin_code %}
+
+To look at a route before driving it, `park.parkPoses(new Pose(120.0, 72.0, 0.0))` gives the same route as a list of poses. Every other method — loading-zone parking, leaving, target routes, ball routes — is listed on [Use with Pedro Pathing]({{ '/docs/ftc-auto-park/autopark-facade/' | relative_url }}) and in the [API reference]({{ '/docs/ftc-auto-park/api-reference/' | relative_url }}).
 
 Next, learn more about [parking]({{ '/docs/ftc-auto-park/parking-algorithms/' | relative_url }}), including parking in the loading zone.

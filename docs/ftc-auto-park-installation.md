@@ -37,12 +37,24 @@ This one line brings in everything, including the part that plans routes. It als
 
 Note the version is written `v0.3.2`, with a `v` in front of it. (The first release, `0.1.0`, had no `v`.) Copy it exactly.
 
-If you only want the route-planning part, without the Pedro Pathing connection, you can install just that part instead: `com.github.shlok-k720.FtcAutoPark:core:v0.3.2`. Most teams want `:ftc` above, which includes `:core`.
+The library has two parts:
+
+- **`:ftc`** — the Pedro Pathing connection (`AutoPark`, `BiobuzzPark`, the converters), plus everything in `:core`. This is the line above, and what most teams want.
+- **`:core`** — only the route planning: parking, leaving, target, and ball planners, in waypoints, with no Pedro Pathing and no FTC SDK. Install it alone with `com.github.shlok-k720.FtcAutoPark:core:v0.3.2` if you do not use Pedro, or for tests and simulators that run on a computer.
+
+Do not add both lines. `:ftc` already includes `:core`, and adding both can pull in two copies at different versions if you later change one and forget the other.
+
+What comes with it, so you do not add these yourself:
+
+- Pedro Pathing 3.0.2 (with `:ftc`).
+- FTCUtils `:logger` `v0.4.0`, for logging. The `:core` part exposes it in its public API, so it arrives automatically with either line.
+- JTS 1.20.0, the geometry library behind `Obstacle`. Its types appear in the public API, so it also arrives automatically.
+- The Kotlin standard library, which the library's Kotlin parts need. Your FTC project already has it.
 
 Two things you do **not** need to add:
 
-- Pedro Pathing comes with the library (version 3.0.2). Do not add the Dairy Foundation download location for it — that is for a different library.
-- The FTC SDK is already in your robot project.
+- Pedro Pathing comes with the library (version 3.0.2). Do not add the Dairy Foundation download location for it — that is for a different library. Do not add `maven.pedropathing.com` either; that address no longer works. Pedro comes from Maven Central, which your project already has.
+- The FTC SDK is already in your robot project. The library does not bundle it.
 
 ## Step 3: Sync
 

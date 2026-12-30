@@ -60,11 +60,11 @@ groups:
           - title: Get started
             topics: [index, installation, quick-start]
           - title: Plan a route
-            topics: [parking-algorithms, leaving, target-routing]
+            topics: [parking-algorithms, leaving, target-routing, ball-intake]
           - title: Setup
-            topics: [biobuzz-field, autopark-facade, logging]
+            topics: [biobuzz-field, core-types, autopark-facade, logging]
           - title: Support
-            topics: [troubleshooting, changelog]
+            topics: [api-reference, troubleshooting, changelog]
   - title: Guides
     items:
       - title: Create a library
