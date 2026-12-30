@@ -72,8 +72,10 @@ The heading on the path follows the direction of travel. The end heading you pas
 `parkPoses` gives the same route as a list of poses instead of a path. Use it to check a route on paper, print it, or build your own path from it:
 
 {% capture java_code %}
-java.util.List<Pose> places = park.parkPoses(new Pose(120.0, 72.0, 0.0));
-java.util.List<Pose> planned = park.parkPoses(
+import java.util.List;
+
+List<Pose> places = park.parkPoses(new Pose(120.0, 72.0, 0.0));
+List<Pose> planned = park.parkPoses(
         new Pose(24.0, 24.0, 0.0), new Pose(120.0, 72.0, 0.0), new AStarParkAlgorithm());
 {% endcapture %}
 {% capture kotlin_code %}
@@ -191,13 +193,14 @@ import com.rmsftc.autopark.algorithms.ParkAlgorithm;
 import com.rmsftc.autopark.sample.BiobuzzField;
 import com.rmsftc.autopark.util.PathResult;
 import com.rmsftc.autopark.util.Waypoint;
+import java.util.List;
 
 ParkAlgorithm planner = new AStarParkAlgorithm();
 PathResult result = planner.calculatePathToPark(robot,
         new Waypoint(24.0, 24.0, 0.0),      // start
         new Waypoint(120.0, 72.0, 0.0),     // parking spot
         BiobuzzField.obstacles());          // hive bases and flowers
-java.util.List<Waypoint> route = result.getPath();
+List<Waypoint> route = result.getPath();
 boolean noRoute = route.isEmpty(); // empty means: no route exists
 {% endcapture %}
 {% capture kotlin_code %}
@@ -226,10 +229,11 @@ In autonomous, pass `BiobuzzField.allObstacles(true)` instead of `obstacles()`, 
 Each planner also has a `findPath(start, end, forbiddenSpace)` method. **Forbidden space** is the already-grown obstacles as one JTS shape (JTS is the geometry library that comes with FtcAutoPark). `calculatePathToPark` builds that shape from your robot size and obstacles, then calls `findPath`. Call `findPath` yourself only if you need control over exactly how obstacles are grown:
 
 {% capture java_code %}
+import java.util.List;
 import org.locationtech.jts.geom.Geometry;
 
 Geometry forbidden = BiobuzzField.obstacles()[0].geometry().buffer(13.0);
-java.util.List<Waypoint> found = new AStarParkAlgorithm().findPath(
+List<Waypoint> found = new AStarParkAlgorithm().findPath(
         new Waypoint(24.0, 24.0, 0.0), new Waypoint(120.0, 72.0, 0.0), forbidden);
 {% endcapture %}
 {% capture kotlin_code %}
@@ -251,9 +255,10 @@ Because `ParkAlgorithm` is an interface with one method, you can supply your own
 
 {% capture java_code %}
 import com.rmsftc.autopark.util.SimplePathResult;
+import java.util.Arrays;
 
 ParkAlgorithm straightLine = (config, start, end, obstacles) ->
-        SimplePathResult.of(java.util.Arrays.asList(start, end));
+        SimplePathResult.of(Arrays.asList(start, end));
 
 Path custom = park.parkPath(new Pose(120.0, 72.0, 0.0), straightLine);
 {% endcapture %}

@@ -40,8 +40,10 @@ The three fields — `x`, `y`, and `heading` — cannot be changed after you mak
 Two helpers turn a waypoint into a list of its three numbers, in `x`, `y`, `heading` order:
 
 {% capture java_code %}
+import java.util.List;
+
 double[] asArray = place.asArray();              // {24.0, 72.0, 0.0}
-java.util.List<Double> asList = place.asList();  // [24.0, 72.0, 0.0]
+List<Double> asList = place.asList();            // [24.0, 72.0, 0.0]
 String text = place.toString();                  // "(24.00, 72.00, 0.00)"
 {% endcapture %}
 {% capture kotlin_code %}
@@ -135,7 +137,9 @@ Two lower-level pieces, for completeness:
 - `obstacle.geometry()` gives that JTS shape back. The planners use it; you rarely need it.
 
 {% capture java_code %}
-org.locationtech.jts.geom.Geometry shape = box.geometry();
+import org.locationtech.jts.geom.Geometry;
+
+Geometry shape = box.geometry();
 Obstacle sameBox = new Obstacle(shape);
 {% endcapture %}
 {% capture kotlin_code %}
@@ -209,8 +213,9 @@ When a core planner finishes, it hands back a **result**. Every result can give 
 
 {% capture java_code %}
 import com.rmsftc.autopark.util.PathResult;
+import java.util.List;
 
-java.util.List<Waypoint> route = pathResult.getPath();
+List<Waypoint> route = pathResult.getPath();
 boolean noRoute = route.isEmpty();
 {% endcapture %}
 {% capture kotlin_code %}
@@ -232,11 +237,12 @@ Important difference between the two halves of the library:
 
 {% capture java_code %}
 import com.rmsftc.autopark.util.SimplePathResult;
+import java.util.List;
 
 SimplePathResult empty = SimplePathResult.empty();          // no route
 SimplePathResult one = SimplePathResult.of(route);         // wrap a list
 SimplePathResult two = new SimplePathResult(route);        // same, longer form
-java.util.List<Waypoint> back = one.getPath();
+List<Waypoint> back = one.getPath();
 {% endcapture %}
 {% capture kotlin_code %}
 import com.rmsftc.autopark.util.SimplePathResult

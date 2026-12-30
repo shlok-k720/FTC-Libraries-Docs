@@ -18,7 +18,10 @@ This page uses the `park` planner from the [quick start]({{ '/docs/ftc-auto-park
 The smallest example. `targets` is your list of places, as Pedro poses. A pose is a place on the field plus which way the robot faces:
 
 {% capture java_code %}
-java.util.List<Pose> targets = java.util.Arrays.asList(
+import java.util.Arrays;
+import java.util.List;
+
+List<Pose> targets = Arrays.asList(
         new Pose(48.0, 48.0, 0.0),
         new Pose(72.0, 96.0, 0.0),
         new Pose(110.0, 60.0, 0.0));
@@ -56,8 +59,10 @@ A target might be impossible to reach, for example if it is inside an obstacle. 
 So after planning, check what was skipped:
 
 {% capture java_code %}
-java.util.List<Pose> skipped = park.getLastUnvisitedTargets();
-java.util.List<Pose> visited = park.getLastVisitedTargets();
+import java.util.List;
+
+List<Pose> skipped = park.getLastUnvisitedTargets();
+List<Pose> visited = park.getLastVisitedTargets();
 if (!skipped.isEmpty()) {
     // Some targets will not be visited. Decide what to do.
 }
@@ -76,10 +81,12 @@ if (skipped.isNotEmpty()) {
 If **no** target can be reached at all — or your list is empty — `routePath` throws `NoRouteException` instead of returning a path. The visited/unvisited lists above are still recorded, even then, so your error handler can see what was skipped:
 
 {% capture java_code %}
+import java.util.List;
+
 try {
     follower.follow(park.routePath(targets));
 } catch (NoRouteException noRoute) {
-    java.util.List<Pose> unreachable = park.getLastUnvisitedTargets();
+    List<Pose> unreachable = park.getLastUnvisitedTargets();
     // Nothing reachable: stay, or try different targets.
 }
 {% endcapture %}
@@ -196,8 +203,10 @@ Both planners share one method, `follow(robot, start, targets, obstacles)`, in w
 {% capture java_code %}
 import com.rmsftc.autopark.sample.BiobuzzField;
 import com.rmsftc.autopark.util.Waypoint;
+import java.util.Arrays;
+import java.util.List;
 
-java.util.List<Waypoint> targetWaypoints = java.util.Arrays.asList(
+List<Waypoint> targetWaypoints = Arrays.asList(
         new Waypoint(48.0, 48.0, 0.0), new Waypoint(110.0, 60.0, 0.0));
 FollowResult smoothResult = new WeaverRoutePlanner().follow(
         robot, new Waypoint(24.0, 24.0, 0.0), targetWaypoints,
@@ -251,12 +260,16 @@ There is no version that takes a plain pose list, on purpose: that is `ParkPaths
 Because `FollowAlgorithm` is an interface with one method, you can supply your own. The smallest example visits targets in the order given, in straight lines, ignoring obstacles:
 
 {% capture java_code %}
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 FollowAlgorithm inOrder = (config, start, targetsToVisit, obstacles) -> {
-    java.util.List<Waypoint> path = new java.util.ArrayList<>();
+    List<Waypoint> path = new ArrayList<>();
     path.add(start);
     path.addAll(targetsToVisit);
     return new FollowResult(path, targetsToVisit,
-            java.util.Collections.<Waypoint>emptyList());
+            Collections.<Waypoint>emptyList());
 };
 {% endcapture %}
 {% capture kotlin_code %}

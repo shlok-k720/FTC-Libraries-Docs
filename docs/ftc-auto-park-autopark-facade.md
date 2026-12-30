@@ -78,10 +78,14 @@ This example is the `biobuzz` setup with the middle line added. Change one piece
 The setup pieces are fields on the planner:
 
 {% capture java_code %}
+import com.rmsftc.autopark.algorithms.ParkAlgorithm;
+import com.rmsftc.autopark.follow.FollowAlgorithm;
+import com.rmsftc.autopark.leave.algorithms.LeaveAlgorithm;
+
 // Read-only: set at setup, cannot be swapped. Make a new AutoPark to change them.
-com.rmsftc.autopark.algorithms.ParkAlgorithm parking = park.parkAlgorithm;
-com.rmsftc.autopark.leave.algorithms.LeaveAlgorithm leaving = park.leaveAlgorithm;
-com.rmsftc.autopark.follow.FollowAlgorithm following = park.followAlgorithm;
+ParkAlgorithm parking = park.parkAlgorithm;
+LeaveAlgorithm leaving = park.leaveAlgorithm;
+FollowAlgorithm following = park.followAlgorithm;
 
 // Changeable: assign a new value and later calls use it.
 park.obstacles = BiobuzzField.allObstacles(false); // teleop: middle line off
@@ -90,6 +94,8 @@ park.robotConfig = robot;                          // a different robot size
 park.localizer = () -> currentPose;                // a different position supplier
 {% endcapture %}
 {% capture kotlin_code %}
+import java.util.function.Supplier
+
 // Read-only: set at setup, cannot be swapped. Make a new AutoPark to change them.
 val parking = park.parkAlgorithm
 val leaving = park.leaveAlgorithm
@@ -99,7 +105,7 @@ val following = park.followAlgorithm
 park.obstacles = BiobuzzField.allObstacles(false) // teleop: middle line off
 park.fieldPerimeter = BiobuzzField.perimeter(5.0) // leave ends farther from walls
 park.robotConfig = robot                          // a different robot size
-park.localizer = java.util.function.Supplier { currentPose }                  // a different position supplier
+park.localizer = Supplier { currentPose }         // a different position supplier
 {% endcapture %}
 {% include code-tabs.html java=java_code kotlin=kotlin_code %}
 
@@ -227,11 +233,12 @@ You rarely need this. The planner already speaks in Pedro poses. But core planne
 {% capture java_code %}
 import com.rmsftc.autopark.ftc.PoseConversions;
 import com.rmsftc.autopark.util.Waypoint;
+import java.util.List;
 
 Pose pose = PoseConversions.toPedro(waypoint);
 Waypoint waypointAgain = PoseConversions.toWaypoint(pose);
-java.util.List<Pose> poses = PoseConversions.toPedro(waypoints);
-java.util.List<Waypoint> waypointsAgain = PoseConversions.toWaypoints(poses);
+List<Pose> poses = PoseConversions.toPedro(waypoints);
+List<Waypoint> waypointsAgain = PoseConversions.toWaypoints(poses);
 {% endcapture %}
 {% capture kotlin_code %}
 import com.rmsftc.autopark.ftc.PoseConversions

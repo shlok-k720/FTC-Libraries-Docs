@@ -36,12 +36,14 @@ What the move looks like:
 ### The other leave forms
 
 {% capture java_code %}
+import java.util.List;
+
 // From a start you choose (for example, planning ahead of time):
 Path leaveFrom = park.leavePath(new Pose(9.0, 72.0, 0.0));
 
 // The same move as a list of poses, to check before driving:
-java.util.List<Pose> leavePlaces = park.leavePoses();
-java.util.List<Pose> leavePlacesFrom = park.leavePoses(new Pose(9.0, 72.0, 0.0));
+List<Pose> leavePlaces = park.leavePoses();
+List<Pose> leavePlacesFrom = park.leavePoses(new Pose(9.0, 72.0, 0.0));
 {% endcapture %}
 {% capture kotlin_code %}
 // From a start you choose (for example, planning ahead of time):
@@ -126,10 +128,11 @@ val target = leavePlanner.leaveTarget(robot, here, BiobuzzField.perimeter())
 {% capture java_code %}
 import com.rmsftc.autopark.leave.algorithms.LeaveAlgorithm;
 import com.rmsftc.autopark.util.PathResult;
+import java.util.List;
 
 LeaveAlgorithm planner = new LeaveZoneAlgorithm();
 PathResult result = planner.calculatePathToLeave(robot, here, BiobuzzField.perimeter());
-java.util.List<Waypoint> route = result.getPath(); // start, then target
+List<Waypoint> route = result.getPath(); // start, then target
 {% endcapture %}
 {% capture kotlin_code %}
 import com.rmsftc.autopark.leave.algorithms.LeaveAlgorithm

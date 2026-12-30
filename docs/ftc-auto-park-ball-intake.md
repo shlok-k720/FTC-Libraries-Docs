@@ -94,10 +94,12 @@ The smallest example. `3` is the most balls to visit in one route:
 
 {% capture java_code %}
 import com.rmsftc.autopark.util.PathResult;
+import com.rmsftc.autopark.util.Waypoint;
+import java.util.List;
 
 PathResult balls = IntakeBallPath.generateIntakePath(
         robotWaypoint, detections, mount, 3, new IntakeBallPath.Tunables());
-java.util.List<com.rmsftc.autopark.util.Waypoint> route = balls.getPath();
+List<Waypoint> route = balls.getPath();
 {% endcapture %}
 {% capture kotlin_code %}
 import com.rmsftc.autopark.util.PathResult
@@ -151,9 +153,11 @@ A ball estimated inside an obstacle (grown by 1 inch, to allow for estimation er
 Every number that changes how balls are filtered, estimated, and chosen lives in `IntakeBallPath.Tunables`. Make one, change the fields you need, and pass it in. Fields you do not touch keep their defaults.
 
 {% capture java_code %}
+import java.util.Collections;
+
 IntakeBallPath.Tunables tunables = new IntakeBallPath.Tunables();
 tunables.minConfidence = 0.5;                       // stricter: 50% sure or better
-tunables.acceptLabels = java.util.Collections.singleton("pollen"); // pollen only
+tunables.acceptLabels = Collections.singleton("pollen"); // pollen only
 tunables.intakeOffsetInches = 8.0;                  // centre stops 8 in short of each ball
 {% endcapture %}
 {% capture kotlin_code %}
@@ -197,11 +201,13 @@ Set `acceptLabels` if your detector reports classes. Otherwise a bigger nectar b
 The route above is waypoints. To drive it with Pedro Pathing, convert it to poses, then build the smooth intake path. Smooth matters here: straight legs cut corners, so the robot swings wide of a ball sitting at a corner instead of passing over it.
 
 {% capture java_code %}
+import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.rmsftc.autopark.ftc.IntakeBallPedroPath;
 import com.rmsftc.autopark.ftc.PoseConversions;
+import java.util.List;
 
-java.util.List<com.pedropathing.math.Pose> ballPoses = PoseConversions.toPedro(balls.getPath());
+List<Pose> ballPoses = PoseConversions.toPedro(balls.getPath());
 Path intakePath = IntakeBallPedroPath.toPedroPath(ballPoses);
 follower.follow(intakePath);
 {% endcapture %}

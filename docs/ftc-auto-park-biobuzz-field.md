@@ -65,7 +65,9 @@ Use these instead of typing `141.5` and `70.75` through your code, so there is o
 An obstacle is a place the robot must not drive through. The BIOBUZZ setup already includes both hive bases and all four flowers. You do not add them yourself, and you pass them to the planner exactly as they are — the library makes them bigger on its own to fit your robot, as explained in [Parking]({{ '/docs/ftc-auto-park/parking-algorithms/' | relative_url }}).
 
 {% capture java_code %}
-com.rmsftc.autopark.util.Obstacle[] fieldObstacles = BiobuzzField.obstacles();
+import com.rmsftc.autopark.util.Obstacle;
+
+Obstacle[] fieldObstacles = BiobuzzField.obstacles();
 {% endcapture %}
 {% capture kotlin_code %}
 val fieldObstacles = BiobuzzField.obstacles()
@@ -96,11 +98,13 @@ In autonomous, your robot must stay on your alliance's side of the field. The mi
 Most of the time you do not call `midline()` yourself. Use `allObstacles`, which gives the hive bases and flowers, plus the middle line when you ask for it:
 
 {% capture java_code %}
+import com.rmsftc.autopark.util.Obstacle;
+
 // Autonomous: hives, flowers, and the middle line. Stay on your side.
-com.rmsftc.autopark.util.Obstacle[] autoObstacles = BiobuzzField.allObstacles(true);
+Obstacle[] autoObstacles = BiobuzzField.allObstacles(true);
 
 // Teleop: hives and flowers only. Crossing the middle is allowed.
-com.rmsftc.autopark.util.Obstacle[] teleopObstacles = BiobuzzField.allObstacles(false);
+Obstacle[] teleopObstacles = BiobuzzField.allObstacles(false);
 {% endcapture %}
 {% capture kotlin_code %}
 // Autonomous: hives, flowers, and the middle line. Stay on your side.
@@ -116,8 +120,10 @@ Warning: the simple `biobuzz` setup from the [quick start]({{ '/docs/ftc-auto-pa
 ## The loading zones
 
 {% capture java_code %}
-com.rmsftc.autopark.util.ParkZone redZone = BiobuzzField.redLoadingZone();
-com.rmsftc.autopark.util.ParkZone blueZone = BiobuzzField.blueLoadingZone();
+import com.rmsftc.autopark.util.ParkZone;
+
+ParkZone redZone = BiobuzzField.redLoadingZone();
+ParkZone blueZone = BiobuzzField.blueLoadingZone();
 {% endcapture %}
 {% capture kotlin_code %}
 val redZone = BiobuzzField.redLoadingZone()
@@ -135,8 +141,10 @@ Each zone is 12 by 24 inches. Parking in one is covered on the [Parking]({{ '/do
 Leaving needs the field rectangle and the buffer that decides what counts as touching a wall. That is a `FieldPerimeter`:
 
 {% capture java_code %}
-com.rmsftc.autopark.leave.FieldPerimeter perimeter = BiobuzzField.perimeter();
-com.rmsftc.autopark.leave.FieldPerimeter wider = BiobuzzField.perimeter(5.0);
+import com.rmsftc.autopark.leave.FieldPerimeter;
+
+FieldPerimeter perimeter = BiobuzzField.perimeter();
+FieldPerimeter wider = BiobuzzField.perimeter(5.0);
 {% endcapture %}
 {% capture kotlin_code %}
 val perimeter = BiobuzzField.perimeter()
